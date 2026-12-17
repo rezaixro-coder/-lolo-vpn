@@ -1,0 +1,26 @@
+# Attaches the files of a finished Build run to a GitHub release.
+name: Publish test build
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: 'Build run id', required: true}
+      tag: {description: 'Release tag', required: true}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: files
+          merge-multiple: true
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la files
+          gh release upload "${{ inputs.tag }}" files/* --clobber --repo "$GITHUB_REPOSITORY"
