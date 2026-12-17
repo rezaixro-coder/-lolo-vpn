@@ -1,0 +1,25 @@
+# Copies the pinned WARP engine archives into this repository's release
+# warp-engine-2.4.0-1, which .github/actions/warp-engine downloads from.
+name: Mirror WARP engine
+on:
+  workflow_dispatch:
+    inputs:
+      source: {description: 'Source release download URL', required: true}
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ inputs.source }}
+        run: |
+          set -euo pipefail
+          mkdir f && cd f
+          for a in android-arm64-v8a.tar.gz android-armeabi-v7a.tar.gz android-x86_64.tar.gz linux-arm64.tar.gz linux-x86_64.tar.gz macos-arm64.tar.gz macos-x86_64.tar.gz windows-x86_64.zip; do
+            curl -fsSL --retry 3 -o "aether-$a" "$SRC/aether-$a"
+          done
+          gh release view warp-engine-2.4.0-1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create warp-engine-2.4.0-1 --repo "$GITHUB_REPOSITORY" --title "WARP engine 2.4.0-1" --notes "Engine archives used by the build." --prerelease
+          gh release upload warp-engine-2.4.0-1 aether-* --clobber --repo "$GITHUB_REPOSITORY"

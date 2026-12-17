@@ -1,0 +1,28 @@
+{
+  "relays": {
+    "nodes": [
+      {
+        "id": "worker-1",
+        "kind": "worker",
+        "url": "https://super-sound-e970.silver-route-01.workers.dev/",
+        "weight": 1
+      },
+      {
+        "id": "worker-2",
+        "kind": "worker",
+        "url": "https://autumn-sun-0631.salar982020.workers.dev/",
+        "weight": 1
+      }
+    ]
+  },
+  "warp": {
+    "sni": [
+      "android.chat.openai.com",
+      "openai.com",
+      "chatgpt.com",
+      "grok.com",
+      "nodejs.org",
+      "hubspot.com"
+    ]
+  }
+}
