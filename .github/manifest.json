@@ -5,12 +5,18 @@
       "base_url": "https://github.com/rezaixro-coder/-lolo-vpn/releases/download/v1.0.27/",
       "checksums_file": "SHA256SUMS.txt",
       "signature_file": "SHA256SUMS.txt.sig"
+    },
+    "1.0.28": {
+      "release_url": "https://github.com/rezaixro-coder/-lolo-vpn/releases/tag/v1.0.28",
+      "base_url": "https://github.com/rezaixro-coder/-lolo-vpn/releases/download/v1.0.28/",
+      "checksums_file": "SHA256SUMS.txt",
+      "signature_file": "SHA256SUMS.txt.sig"
     }
   },
   "platforms": {
     "android": {
       "stable": {
-        "version": "1.0.27",
+        "version": "1.0.28",
         "mandatory": false,
         "downloads": {
           "universal": {
@@ -28,7 +34,7 @@
         }
       },
       "latest": {
-        "version": "1.0.27",
+        "version": "1.0.28",
         "mandatory": false,
         "downloads": {
           "universal": {
@@ -47,7 +53,7 @@
       }
     },
     "windows": {
-      "version": "1.0.27",
+      "version": "1.0.28",
       "mandatory": false,
       "downloads": {
         "installer-x64": {
@@ -59,7 +65,7 @@
       }
     },
     "linux": {
-      "version": "1.0.27",
+      "version": "1.0.28",
       "mandatory": false,
       "downloads": {
         "amd64": {
@@ -89,7 +95,7 @@
       }
     },
     "macos": {
-      "version": "1.0.27",
+      "version": "1.0.28",
       "mandatory": false,
       "downloads": {
         "installer": {
