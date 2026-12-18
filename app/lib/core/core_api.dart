@@ -549,6 +549,51 @@ class CoreApi {
   Future<List<ProxyConnection>> clearConnections() async =>
       _connections(await _json('DELETE', '/api/connections'));
 
+  /// The sites visited in the last [days] days, kept on this device by the
+  /// core (`GET /api/history`): `enabled`, `connections`, and `sites`, each
+  /// with its host, visits, up, down, first, last, and route.
+  Future<Map<String, Object?>> history({int days = 1, String query = ''}) =>
+      _json(
+        'GET',
+        '/api/history?days=$days&q=${Uri.encodeQueryComponent(query)}',
+      );
+
+  /// Deletes the whole site history.
+  Future<Map<String, Object?>> clearHistory() => _json('DELETE', '/api/history');
+
+  /// Turns the site history on or off.
+  Future<Map<String, Object?>> setHistoryEnabled(bool enabled) =>
+      _json('POST', '/api/history/enabled', {'enabled': enabled});
+
+  /// The last [days] days of the site history as CSV, one row per
+  /// connection.
+  Future<String> historyCsv(int days) async {
+    final uri = endpoint.baseUri.replace(
+      path: '/api/history/export',
+      query: 'days=$days',
+    );
+    try {
+      final req = await _client.getUrl(uri).timeout(_slow);
+      req.headers.set('X-Local-Token', endpoint.token);
+      final res = await req.close().timeout(_slow);
+      final text = await res.transform(utf8.decoder).join().timeout(_slow);
+      if (res.statusCode >= 400) {
+        throw CoreApiException(res.statusCode, 'HTTP ${res.statusCode}');
+      }
+      return text;
+    } on SocketException catch (e) {
+      throw CoreUnavailable(
+        CoreProblem.notAnswering,
+        '${endpoint.baseUri}: ${e.message}',
+      );
+    } on TimeoutException {
+      throw CoreUnavailable(
+        CoreProblem.notAnswering,
+        '${endpoint.baseUri}: timeout',
+      );
+    }
+  }
+
   static List<ProxyConnection> _connections(Map<String, Object?> j) => [
     for (final c in (j['connections'] as List<Object?>? ?? const []))
       if (c is Map<String, Object?>) ProxyConnection.fromJson(c),

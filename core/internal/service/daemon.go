@@ -106,6 +106,8 @@ type Daemon struct {
 	// conns lists the proxy's connections for the dashboard's Connections
 	// (memory only); it too outlives engine restarts.
 	conns *proxy.Connections
+	// history keeps the sites visited on this device (history.go).
+	history *siteHistory
 	// usage counts the data used each day; nil in tests that build a
 	// Daemon by hand.
 	usage *usageRecorder
@@ -310,6 +312,8 @@ func NewDaemon(paths DataPaths, forceVerbose bool) (*Daemon, error) {
 		cfg:          cfg,
 		state:        engineState{Phase: PhaseStarting, Message: "Starting", Since: time.Now()},
 	}
+	d.history = newSiteHistory(paths.Dir)
+	d.conns.OnEnd = d.history.record
 	d.signins = newSignInRegistry(d)
 	d.loadSavedLocations()
 	loadEdges(paths.Edges)

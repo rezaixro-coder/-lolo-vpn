@@ -260,6 +260,10 @@ func (s *dashboardServer) handler() http.Handler {
 	mux.HandleFunc("GET /api/logs", s.handleLogs)
 	mux.HandleFunc("GET /api/connections", s.handleConnections)
 	mux.HandleFunc("DELETE /api/connections", s.handleConnectionsClear)
+	mux.HandleFunc("GET /api/history", s.handleHistory)
+	mux.HandleFunc("GET /api/history/export", s.handleHistoryExport)
+	mux.HandleFunc("DELETE /api/history", s.handleHistoryClear)
+	mux.HandleFunc("POST /api/history/enabled", s.handleHistoryEnabled)
 	mux.HandleFunc("GET /api/logs/stream", s.handleLogStream)
 	return s.guard(mux)
 }

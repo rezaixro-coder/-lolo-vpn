@@ -48,7 +48,7 @@ const downloadColor = Color(0xFF00A3A8);
 const uploadColor = Color(0xFF9CAF00);
 
 abstract final class StatusColors {
-  static const good = Color(0xFF22A06B);
+  static const good = Color(0xFF00E676);
   static const busy = Color(0xFFE2A400);
   static const bad = Color(0xFFE5484D);
   static const idle = Color(0xFF8B8D98);

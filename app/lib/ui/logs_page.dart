@@ -10,6 +10,7 @@ import '../core/core_controller.dart';
 import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import 'connections_view.dart';
+import 'history_view.dart';
 import 'format.dart';
 import 'widgets.dart';
 
@@ -51,8 +52,9 @@ class _LogsPageState extends State<LogsPage> {
   String _text = '';
   bool _follow = true;
 
-  /// The Connections tab is shown (computers only).
-  bool _connections = false;
+  /// The tab shown: 0 the log, 1 the connections (computers only), 2 the
+  /// site history.
+  int _tab = 0;
 
   /// logging.verbose in the core's settings; null until read.
   bool? _verbose;
@@ -327,37 +329,46 @@ class _LogsPageState extends State<LogsPage> {
         children: [
           PageTitle(l.navLogs),
           const SizedBox(height: 16),
-          if (widget.connections ?? !Platform.isAndroid) ...[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SegmentedButton<bool>(
-                showSelectedIcon: false,
-                segments: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: 0,
+                  icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                  label: Text(l.tabLog),
+                ),
+                if (widget.connections ?? !Platform.isAndroid)
                   ButtonSegment(
-                    value: false,
-                    icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                    label: Text(l.tabLog),
-                  ),
-                  ButtonSegment(
-                    value: true,
+                    value: 1,
                     icon: const Icon(Icons.swap_vert_rounded, size: 18),
                     label: Text(l.tabConnections),
                   ),
-                ],
-                selected: {_connections},
-                onSelectionChanged: (v) =>
-                    setState(() => _connections = v.first),
-              ),
+                ButtonSegment(
+                  value: 2,
+                  icon: const Icon(Icons.history_rounded, size: 18),
+                  label: Text(
+                    Localizations.localeOf(context).languageCode == 'fa'
+                        ? 'تاریخچه'
+                        : 'History',
+                  ),
+                ),
+              ],
+              selected: {_tab},
+              onSelectionChanged: (v) => setState(() => _tab = v.first),
             ),
-            const SizedBox(height: 16),
-          ],
-          if (_connections)
+          ),
+          const SizedBox(height: 16),
+          if (_tab == 1)
             Expanded(
               child: ConnectionsView(
                 core: widget.core,
                 settings: widget.settings,
               ),
             )
+          else if (_tab == 2)
+            Expanded(child: HistoryView(core: widget.core))
           else ...[
             LayoutBuilder(
               builder: (context, box) => box.maxWidth < 600

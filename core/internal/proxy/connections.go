@@ -46,6 +46,10 @@ type Connection struct {
 // Connections keeps the open connections and the last closed ones. A nil
 // *Connections keeps nothing.
 type Connections struct {
+	// OnEnd, when set, is told of every connection as it closes, outside
+	// the lock (the site history keeps them on disk).
+	OnEnd func(Connection)
+
 	mu     sync.Mutex
 	nextID uint64
 	open   map[uint64]*trackedConn
@@ -183,8 +187,8 @@ func (l *Connections) end(t *trackedConn) {
 		return
 	}
 	l.mu.Lock()
-	defer l.mu.Unlock()
 	if _, ok := l.open[t.c.ID]; !ok {
+		l.mu.Unlock()
 		return
 	}
 	delete(l.open, t.c.ID)
@@ -194,6 +198,11 @@ func (l *Connections) end(t *trackedConn) {
 		l.closed = append(l.closed[:0], l.closed[1:]...)
 	}
 	l.closed = append(l.closed, c)
+	onEnd := l.OnEnd
+	l.mu.Unlock()
+	if onEnd != nil {
+		onEnd(c)
+	}
 }
 
 // List returns the open connections and the kept closed ones, in the

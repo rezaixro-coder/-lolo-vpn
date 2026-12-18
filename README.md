@@ -19,6 +19,8 @@ For **Android, Windows, macOS, and Linux**; completely free, with no ads.
 
 ⭐ Very easy to use, with a simple interface
 
+🕘 Site history: every site you open through LOLO VPN, with visits, data and route, kept on your device only for 30 days (Logs → History). Search it, copy it as CSV, clear it, or turn it off.
+
 🆓 Free: 50 GB a month for every Firefox Account
 
 🌐 Mozilla's servers: choose a country with a ping test, or let the app pick the best server
