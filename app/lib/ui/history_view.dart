@@ -9,7 +9,7 @@ import 'format.dart';
 import 'widgets.dart';
 
 /// The site history: every site this device reached through LOLO VPN, kept
-/// by the core on this device only (history/<day>.jsonl in its data
+/// by the core on this device only (`history/<day>.jsonl` in its data
 /// folder, for 30 days). One row per site with its visits, data, and when
 /// it was last reached; a period, a filter, copy as CSV, clear, and a
 /// switch that turns the history off.
