@@ -638,3 +638,17 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "LOLO VPN ${{ needs.test.outputs.version }}" \
             --notes-file notes.md
+      # The apps read .github/manifest.json on main when they open: once it
+      # names this version, they show the update notice.
+      - name: Offer the update
+        if: steps.bridge.outputs.bridge != 'true'
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          git fetch --depth=1 origin main
+          git checkout -B main origin/main
+          python3 scripts/make-manifest.py "$v" "$GITHUB_REPOSITORY"
+          git config user.name "LOLO VPN"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/manifest.json
+          git commit -m "Offer $v to the apps"
+          git push origin main

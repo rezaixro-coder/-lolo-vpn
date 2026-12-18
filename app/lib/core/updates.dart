@@ -222,7 +222,9 @@ abstract final class Updates {
           : releaseFromJson(settings.updateDetails);
     }
     core.addListener(_onStatus);
-    _first = Timer(const Duration(minutes: 1), _due);
+    // A look a few seconds after the app opens, so a new version's notice
+    // is there at once; then the daily one.
+    _first = Timer(const Duration(seconds: 3), () => _due(force: true));
     _timer = Timer.periodic(const Duration(hours: 1), (_) => _due());
   }
 
@@ -375,9 +377,10 @@ abstract final class Updates {
     return true;
   }
 
-  static Future<void> _due() async {
+  static Future<void> _due({bool force = false}) async {
     final settings = _settings;
-    if (settings != null &&
+    if (!force &&
+        settings != null &&
         !checkDue(
           settings.updateCheckedAt,
           settings.updateCheckedBy,
