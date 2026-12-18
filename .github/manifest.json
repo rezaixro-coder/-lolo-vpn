@@ -1,4 +1,106 @@
 {
+  "releases": {
+    "1.0.27": {
+      "release_url": "https://github.com/rezaixro-coder/-lolo-vpn/releases/tag/v1.0.27",
+      "base_url": "https://github.com/rezaixro-coder/-lolo-vpn/releases/download/v1.0.27/",
+      "checksums_file": "SHA256SUMS.txt",
+      "signature_file": "SHA256SUMS.txt.sig"
+    }
+  },
+  "platforms": {
+    "android": {
+      "stable": {
+        "version": "1.0.27",
+        "mandatory": false,
+        "downloads": {
+          "universal": {
+            "file": "LOLO-VPN-Android-universal.apk"
+          },
+          "arm64-v8a": {
+            "file": "LOLO-VPN-Android-arm64-v8a.apk"
+          },
+          "armeabi-v7a": {
+            "file": "LOLO-VPN-Android-armeabi-v7a.apk"
+          },
+          "x86_64": {
+            "file": "LOLO-VPN-Android-x86_64.apk"
+          }
+        }
+      },
+      "latest": {
+        "version": "1.0.27",
+        "mandatory": false,
+        "downloads": {
+          "universal": {
+            "file": "LOLO-VPN-Android-universal.apk"
+          },
+          "arm64-v8a": {
+            "file": "LOLO-VPN-Android-arm64-v8a.apk"
+          },
+          "armeabi-v7a": {
+            "file": "LOLO-VPN-Android-armeabi-v7a.apk"
+          },
+          "x86_64": {
+            "file": "LOLO-VPN-Android-x86_64.apk"
+          }
+        }
+      }
+    },
+    "windows": {
+      "version": "1.0.27",
+      "mandatory": false,
+      "downloads": {
+        "installer-x64": {
+          "file": "LOLO-VPN-Windows-Setup-x64.exe"
+        },
+        "archive-x64": {
+          "file": "LOLO-VPN-Windows-x64.zip"
+        }
+      }
+    },
+    "linux": {
+      "version": "1.0.27",
+      "mandatory": false,
+      "downloads": {
+        "amd64": {
+          "file": "LOLO-VPN-Linux-amd64.tar.gz"
+        },
+        "arm64": {
+          "file": "LOLO-VPN-Linux-arm64.tar.gz"
+        },
+        "appimage-amd64": {
+          "file": "LOLO-VPN-Linux-x86_64.AppImage"
+        },
+        "appimage-arm64": {
+          "file": "LOLO-VPN-Linux-aarch64.AppImage"
+        },
+        "deb-amd64": {
+          "file": "LOLO-VPN-Linux-amd64.deb"
+        },
+        "deb-arm64": {
+          "file": "LOLO-VPN-Linux-arm64.deb"
+        },
+        "rpm-amd64": {
+          "file": "LOLO-VPN-Linux-x86_64.rpm"
+        },
+        "rpm-arm64": {
+          "file": "LOLO-VPN-Linux-aarch64.rpm"
+        }
+      }
+    },
+    "macos": {
+      "version": "1.0.27",
+      "mandatory": false,
+      "downloads": {
+        "installer": {
+          "file": "LOLO-VPN-macOS.dmg"
+        },
+        "archive": {
+          "file": "LOLO-VPN-macOS.tar.gz"
+        }
+      }
+    }
+  },
   "relays": {
     "nodes": [
       {
