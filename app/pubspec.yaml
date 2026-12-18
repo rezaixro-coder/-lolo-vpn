@@ -2,7 +2,7 @@ name: lolo_vpn
 description: "Cross-platform shell for the Go VPN core"
 publish_to: 'none'
 
-version: 1.0.27+286
+version: 1.0.28+287
 
 environment:
   sdk: ^3.13.5
@@ -38,6 +38,9 @@ flutter:
     - assets/flags/
     # Cloudflare's cloud, which stands for WARP (its own logo).
     - assets/brand/cloudflare.svg
+    # LOLO, the mascot beside the switch: idle and a clap, one sprite sheet
+    # (art/mascot).
+    - assets/mascot/lolo_clap.png
     - assets/fonts/Inter/OFL.txt
 
   fonts:

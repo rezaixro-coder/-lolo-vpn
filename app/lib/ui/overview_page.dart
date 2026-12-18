@@ -18,6 +18,7 @@ import 'browser_signin.dart';
 import 'bypass_apps_page.dart';
 import 'connection_mode.dart';
 import 'format.dart';
+import 'lolo_mascot.dart';
 import 'port_dialog.dart';
 import 'widgets.dart';
 
@@ -462,17 +463,20 @@ class _DesktopHome extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: _PowerOrb(
-            palette: p,
-            on: on,
-            accent: accent,
-            busy: core.switchingProxy,
-            connecting: confirming || status.state.phase == Phase.starting,
-            tooltip: on ? l.tapToDisconnect : l.tapToConnect,
-            // No account yet: the accounts page, which explains them.
-            onPressed: () => status.totalAccounts == 0
-                ? _openAccounts(context, core, settings, onOpenAccounts)
-                : runShowingErrors(context, () => _power(!on)),
+          child: _OrbWithMascot(
+            connected: connected,
+            orb: _PowerOrb(
+              palette: p,
+              on: on,
+              accent: accent,
+              busy: core.switchingProxy,
+              connecting: confirming || status.state.phase == Phase.starting,
+              tooltip: on ? l.tapToDisconnect : l.tapToConnect,
+              // No account yet: the accounts page, which explains them.
+              onPressed: () => status.totalAccounts == 0
+                  ? _openAccounts(context, core, settings, onOpenAccounts)
+                  : runShowingErrors(context, () => _power(!on)),
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -1324,21 +1328,25 @@ class _PhoneHome extends StatelessWidget {
               const Spacer(),
               SizedBox(height: short ? 4 : 16),
               Center(
-                child: _PowerOrb(
-                  palette: p,
+                child: _OrbWithMascot(
+                  connected: connected,
                   scale: short ? 0.68 : 1,
-                  // A TV starts on the switch, its ring showing.
-                  autofocus: Platform.isAndroid && AndroidCore.isTv,
-                  on: on,
-                  accent: accent,
-                  busy: core.switchingProxy,
-                  connecting: connecting,
-                  tooltip: press,
-                  // No account yet: the accounts page, which explains
-                  // them and links to Mozilla's sign-up.
-                  onPressed: () => status.totalAccounts == 0
-                      ? _openAccounts(context, core, settings, onOpenAccounts)
-                      : runShowingErrors(context, () => _toggle(on)),
+                  orb: _PowerOrb(
+                    palette: p,
+                    scale: short ? 0.68 : 1,
+                    // A TV starts on the switch, its ring showing.
+                    autofocus: Platform.isAndroid && AndroidCore.isTv,
+                    on: on,
+                    accent: accent,
+                    busy: core.switchingProxy,
+                    connecting: connecting,
+                    tooltip: press,
+                    // No account yet: the accounts page, which explains
+                    // them and links to Mozilla's sign-up.
+                    onPressed: () => status.totalAccounts == 0
+                        ? _openAccounts(context, core, settings, onOpenAccounts)
+                        : runShowingErrors(context, () => _toggle(on)),
+                  ),
                 ),
               ),
               SizedBox(height: short ? 8 : 14),
@@ -2032,6 +2040,38 @@ class _HomeDelay extends StatelessWidget {
 /// over wavy contour lines. It stays still: an endless animation redraws the
 /// window every frame, and kept a CPU core busy even with the window hidden
 /// in the tray.
+/// The switch with LOLO, the mascot, standing at its lower corner on the
+/// side the text ends on. He claps when the connection comes up.
+class _OrbWithMascot extends StatelessWidget {
+  const _OrbWithMascot({
+    required this.orb,
+    required this.connected,
+    this.scale = 1,
+  });
+
+  final Widget orb;
+  final bool connected;
+
+  /// The switch's own scale, which the mascot keeps to.
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = 96.0 * scale;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        orb,
+        PositionedDirectional(
+          end: -size * 0.3,
+          bottom: 0,
+          child: LoloMascot(connected: connected, size: size),
+        ),
+      ],
+    );
+  }
+}
+
 class _PowerOrb extends StatelessWidget {
   const _PowerOrb({
     required this.palette,
