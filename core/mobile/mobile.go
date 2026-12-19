@@ -124,6 +124,7 @@ func Start(dataDir string, on bool) error {
 		stopDiagnostics(paths.Dir)
 		return err
 	}
+	d.LicenseServer = service.DefaultLicenseServer
 	logCrashes(crashes)
 	logDiagnostics(previous)
 	runDir = paths.Dir

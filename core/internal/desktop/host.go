@@ -38,6 +38,7 @@ func newHostedDaemon(paths service.DataPaths, verbose bool, exit func()) (*servi
 	if err != nil {
 		return nil, err
 	}
+	d.LicenseServer = service.DefaultLicenseServer
 	d.ExitApp = exit
 	d.OpenFolder = openBrowser
 	d.SystemProxySupported = systemProxySupported()

@@ -275,6 +275,7 @@ func (ui *consoleUI) startOwn() error {
 	if err != nil {
 		return err
 	}
+	d.LicenseServer = service.DefaultLicenseServer
 	d.OpenFolder = openBrowser
 	d.SystemProxySupported = systemProxySupported()
 	runDone := make(chan struct{})

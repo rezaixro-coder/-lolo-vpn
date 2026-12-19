@@ -17,6 +17,7 @@ import '../platform.dart';
 import 'browser_signin.dart';
 import 'bypass_apps_page.dart';
 import 'connection_mode.dart';
+import 'license_card.dart';
 import 'format.dart';
 import 'lolo_mascot.dart';
 import 'port_dialog.dart';
@@ -674,6 +675,7 @@ class _DesktopHome extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
+        LicenseCard(core: core),
         _UpdateNotice(core: core, settings: settings, palette: p),
         _UdpNotice(status: status, settings: settings, palette: p),
         _UpstreamLoopNotice(status: status, palette: p),
@@ -1802,6 +1804,7 @@ class _PhoneHome extends StatelessWidget {
                 ),
               ],
               SizedBox(height: short ? 12 : 20),
+              LicenseCard(core: core),
               _UpdateNotice(core: core, settings: settings, palette: p),
               _UdpNotice(status: status, settings: settings, palette: p),
               _UpstreamLoopNotice(status: status, palette: p),

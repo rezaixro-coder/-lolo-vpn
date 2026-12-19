@@ -558,6 +558,19 @@ class CoreApi {
         '/api/history?days=$days&q=${Uri.encodeQueryComponent(query)}',
       );
 
+  /// This device's access code for the LOLO VPN panel (`GET /api/license`):
+  /// `required`, `has_code`, `code` (partly hidden), and the panel's
+  /// `status` (ok, message, quota_bytes, used_bytes, expires_at).
+  Future<Map<String, Object?>> license() => _json('GET', '/api/license');
+
+  /// Activates [code] with the panel; a [CoreApiException] carries why a
+  /// code was refused.
+  Future<Map<String, Object?>> setLicense(String code) =>
+      _json('POST', '/api/license', {'code': code}, _slow);
+
+  /// Removes the code from this device.
+  Future<Map<String, Object?>> forgetLicense() => _json('DELETE', '/api/license');
+
   /// Deletes the whole site history.
   Future<Map<String, Object?>> clearHistory() => _json('DELETE', '/api/history');
 

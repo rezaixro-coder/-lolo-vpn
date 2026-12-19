@@ -46,6 +46,9 @@ var autoConnectProbe = func(d *Daemon) bool {
 // computer; with the system proxy set, the system proxy waits for a passed
 // connection test (see above).
 func (d *Daemon) AutoConnect() {
+	if d.licenseBlocked() {
+		return
+	}
 	cfg := d.config()
 	// The TUN, which takes every app's traffic, waits like the system
 	// proxy.

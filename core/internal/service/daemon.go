@@ -185,6 +185,12 @@ type Daemon struct {
 	// TunSupported: the process hosting this daemon runs the TUN mode
 	// (system_proxy.mode "tun"; the desktop app's core on Windows).
 	TunSupported bool
+
+	// LicenseServer is the LOLO VPN panel that gives this device its
+	// access code (license.go); empty, no code is needed.
+	LicenseServer string
+	licenseOnce   sync.Once
+	licenseK      *licenseKeeper
 	// TunInstalled reports whether the TUN service is installed, for the
 	// status.
 	TunInstalled func() bool
@@ -388,6 +394,15 @@ func (d *Daemon) Run() error {
 	go d.runRoutingUpdates()
 	go d.watchNetwork()
 	go d.recordUsage()
+	if d.lic() != nil {
+		go d.runLicense()
+		d.mu.Lock()
+		on := !d.off
+		d.mu.Unlock()
+		if on {
+			d.licenseBlocked()
+		}
+	}
 	d.superviseEngine()
 	d.CloseTunListener()
 	d.signInProxy.close()
@@ -562,6 +577,9 @@ func (d *Daemon) waitForNetwork() bool {
 func (d *Daemon) SetOn(on bool) {
 	d.endAutoConnect()
 	d.endConnect()
+	if on && d.licenseBlocked() {
+		return
+	}
 	d.setOn(on)
 }
 

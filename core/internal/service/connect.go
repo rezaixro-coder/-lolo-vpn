@@ -56,7 +56,12 @@ func (d *Daemon) Restart() {
 // Connect turns the proxy on for the user of an app, and gives the connect
 // up after connectWindow (connectWindowWarp with WARP allowed) unless it
 // reaches Mozilla.
-func (d *Daemon) Connect() { d.connect(nil) }
+func (d *Daemon) Connect() {
+	if d.licenseBlocked() {
+		return
+	}
+	d.connect(nil)
+}
 
 // connect is Connect; with stale (Restart's engine) it also restarts the
 // engine, once, and completes only with the new one.
