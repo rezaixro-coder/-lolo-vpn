@@ -1288,6 +1288,19 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return '$version sürümü doğrulanıyor…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return '$version sürümünü kurmak için açılan ayarlarda LOLO VPN\'in uygulama yüklemesine izin verin, sonra geri dönün.';
+  }
+
+  @override
+  String get updateInstall => 'Kur';
+
+  @override
   String updateDone(String version) {
     return '$version sürümüne güncellendi.';
   }
@@ -1749,8 +1762,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'TUN hizmeti bu uygulamadan yeni. TUN modunu kullanmak için uygulamayı güncelleyin.';
 
   @override
-  String get tunBusy =>
-      'LOLO VPN\'in başka bir kopyası TUN modunu kullanıyor.';
+  String get tunBusy => 'LOLO VPN\'in başka bir kopyası TUN modunu kullanıyor.';
 
   @override
   String get tunNoDriver =>

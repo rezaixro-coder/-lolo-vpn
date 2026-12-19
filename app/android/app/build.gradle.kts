@@ -113,4 +113,6 @@ dependencies {
     // ProxyController: the browser sign-in's WebView uses the core's
     // sign-in proxy. The version webview_flutter_android itself uses.
     implementation("androidx.webkit:webkit:1.15.0")
+    // FileProvider: Android's installer reads the app's downloaded update.
+    implementation("androidx.core:core:1.13.1")
 }

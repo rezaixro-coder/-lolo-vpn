@@ -1288,6 +1288,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return 'Đang kiểm tra phiên bản $version…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return 'Để cài phiên bản $version, hãy cho phép LOLO VPN cài ứng dụng trong phần cài đặt vừa mở, rồi quay lại.';
+  }
+
+  @override
+  String get updateInstall => 'Cài đặt';
+
+  @override
   String updateDone(String version) {
     return 'Đã cập nhật lên phiên bản $version.';
   }

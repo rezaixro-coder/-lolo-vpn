@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'app_settings.dart';
 import 'core/android_core.dart';
+import 'core/apk_update.dart';
 import 'core/core_api.dart';
 import 'core/core_controller.dart';
 import 'core/updates.dart';
@@ -71,6 +73,8 @@ Future<void> main(List<String> args) async {
 Future<void> runAndroid() async {
   WidgetsFlutterBinding.ensureInitialized();
   AndroidCore.listenForHomeRequests();
+  AndroidCore.installResults = ApkUpdate.installAnswered;
+  unawaited(ApkUpdate.cleanUp());
   // Edge to edge: the home page's hero colors the status bar.
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(

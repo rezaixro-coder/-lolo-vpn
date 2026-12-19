@@ -125,9 +125,17 @@ class AndroidCore {
   /// A Quick Settings long-press returns the existing UI to Home.
   static final homeRequests = ValueNotifier<int>(0);
 
+  /// What Android says about an update's install by itself: once the user
+  /// comes back from allowing installs, the installer opens ("started"), or
+  /// they did not allow it ("denied"), or why it failed (ApkUpdate).
+  static void Function(String answer)? installResults;
+
   static void listenForHomeRequests() {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'openHome') homeRequests.value++;
+      if (call.method == 'installResult') {
+        installResults?.call('${call.arguments}');
+      }
     });
   }
 
@@ -353,6 +361,23 @@ class AndroidCore {
   /// The phone's main processor type, such as arm64-v8a.
   static Future<String> abi() async =>
       await _channel.invokeMethod<String>('abi') ?? '';
+
+  /// The folder for a downloaded update (in the app's cache).
+  static Future<String> updateDir() async =>
+      await _channel.invokeMethod<String>('updateDir') ?? '';
+
+  /// The SHA-256 of the file at [path], lowercase hex; null when it could
+  /// not be read.
+  static Future<String?> sha256(String path) =>
+      _channel.invokeMethod<String>('sha256', {'path': path});
+
+  /// Opens Android's installer for the APK at [path]: "started", or
+  /// "permission" when the settings page to allow this app to install apps
+  /// opened first (the installer follows by itself once allowed), or why
+  /// it failed.
+  static Future<String> installApk(String path) async =>
+      await _channel.invokeMethod<String>('installApk', {'path': path}) ??
+      'no answer';
 
   /// Opens [url] in the app that handles it (such as a tg:// link).
   static Future<bool> openUrl(String url) async =>

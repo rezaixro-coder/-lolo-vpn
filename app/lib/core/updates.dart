@@ -134,8 +134,9 @@ String? updateProxy(CoreStatus? status) {
 /// runs, and the app closes and opens again as the new version. With
 /// automatic updates (on unless turned off), a version found downloads in
 /// the background and installs the next time the app starts. When the core
-/// cannot install it, and on Android, whose core does not update, the notice
-/// opens the download.
+/// cannot install it, the notice opens the download. On Android, whose core
+/// does not update, Update downloads the APK in the app and opens Android's
+/// installer for it (ApkUpdate).
 abstract final class Updates {
   /// How long a successful look holds.
   static const every = Duration(days: 1);
@@ -179,6 +180,9 @@ abstract final class Updates {
   /// long a slow network makes it take, and tries again later when it
   /// fails ([retryAfter]); the notice says so once it is ready.
   static String? _userAsked;
+
+  /// The proxy for update downloads now ([updateProxy]).
+  static String? get proxy => updateProxy(_core?.status);
 
   /// Whether the user asked for [version] with Update in this run.
   static bool userAsked(String version) => _userAsked == version;

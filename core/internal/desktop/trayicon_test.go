@@ -7,7 +7,7 @@ import (
 )
 
 // Every tray state has its icon in both formats: a PNG with a transparent
-// corner and the shield in the middle, and an ICO.
+// corner and the bot's head in the middle, and an ICO.
 func TestTrayIcons(t *testing.T) {
 	for _, name := range []string{iconRunning, iconRunningAsleep, iconSet, iconSetAsleep, iconWaiting, iconError, iconOff} {
 		data, err := trayFiles.ReadFile("tray/" + name + ".png")
@@ -25,7 +25,7 @@ func TestTrayIcons(t *testing.T) {
 			t.Fatalf("%s: the corner should be transparent", name)
 		}
 		if _, _, _, a := img.At(16, 16).RGBA(); a>>8 < 0xf0 {
-			t.Fatalf("%s: the middle should be the shield", name)
+			t.Fatalf("%s: the middle should be the bot's head", name)
 		}
 		ico, err := trayFiles.ReadFile("tray/" + name + ".ico")
 		if err != nil || !bytes.Equal(ico[:4], []byte{0, 0, 1, 0}) {

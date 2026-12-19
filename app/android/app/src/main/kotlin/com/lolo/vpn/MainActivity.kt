@@ -14,15 +14,19 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
+import androidx.core.content.FileProvider
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
@@ -44,6 +48,9 @@ class MainActivity : FlutterActivity() {
     private var pendingSave: Pair<ByteArray, Result>? = null
     // A backup being picked to open.
     private var pendingOpen: Result? = null
+    // A downloaded update waiting for the user to allow this app to install
+    // apps (Android 8+): installed once they come back with it allowed.
+    private var pendingInstall: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         holdPhoneUpright(resources.configuration)
@@ -255,6 +262,17 @@ class MainActivity : FlutterActivity() {
                         result.error("no_picker", "this device has no file picker", null)
                     }
                 }
+                // The app's own update (lib/core/apk_update.dart): the folder
+                // the APK downloads to, its checksum, and Android's installer.
+                "updateDir" -> result.success(updateDir().absolutePath)
+                "sha256" -> {
+                    val path = call.argument<String>("path") ?: ""
+                    inBackground(result) { sha256(File(path)) }
+                }
+                "installApk" -> {
+                    val path = call.argument<String>("path") ?: ""
+                    result.success(installApk(path))
+                }
                 // The phone's main processor type (arm64-v8a, armeabi-v7a, ...).
                 "abi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "")
                 "isTv" -> result.success(isTv(resources.configuration))
@@ -280,6 +298,73 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /** Where updates download: the cache, which FileProvider shares (xml/update_paths). */
+    private fun updateDir(): File = File(cacheDir, "updates").apply { mkdirs() }
+
+    /** The file's SHA-256 as lowercase hex. */
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /**
+     * Opens Android's installer for the APK at [path] (in [updateDir]):
+     * "started"; "permission" when Android 8+ first needs the user to let
+     * this app install apps, whose settings page opens (the installer
+     * follows in onResume once allowed); else why it could not.
+     */
+    private fun installApk(path: String): String {
+        val file = File(path)
+        if (!file.isFile || file.parentFile?.canonicalPath != updateDir().canonicalPath) {
+            return "the downloaded file is missing"
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            pendingInstall = path
+            val settings = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:$packageName"),
+            )
+            return try {
+                startActivity(settings)
+                "permission"
+            } catch (e: ActivityNotFoundException) {
+                pendingInstall = null
+                "this device has no setting to allow installing apps"
+            }
+        }
+        pendingInstall = null
+        return try {
+            val uri = FileProvider.getUriForFile(this, "$packageName.updates", file)
+            val view = Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            startActivity(view)
+            "started"
+        } catch (e: ActivityNotFoundException) {
+            "this device has no app installer"
+        } catch (e: Exception) {
+            e.message ?: e.toString()
+        }
+    }
+
+    /** Back from allowing installs: the installer opens, or the app hears that it was not allowed. */
+    override fun onResume() {
+        super.onResume()
+        val path = pendingInstall ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        pendingInstall = null
+        val answer = if (packageManager.canRequestPackageInstalls()) installApk(path) else "denied"
+        androidChannel?.invokeMethod("installResult", answer)
     }
 
     private val worker = Executors.newSingleThreadExecutor()

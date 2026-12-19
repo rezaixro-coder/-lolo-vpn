@@ -1286,6 +1286,19 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return 'সংস্করণ $version যাচাই করা হচ্ছে…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return 'সংস্করণ $version ইনস্টল করতে, খোলা সেটিংসে LOLO VPN-কে অ্যাপ ইনস্টল করার অনুমতি দিন, তারপর ফিরে আসুন।';
+  }
+
+  @override
+  String get updateInstall => 'ইনস্টল';
+
+  @override
   String updateDone(String version) {
     return 'সংস্করণ $version-এ আপডেট হয়েছে।';
   }

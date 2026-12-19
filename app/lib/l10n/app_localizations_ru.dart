@@ -1293,6 +1293,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return 'Проверка версии $version…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return 'Чтобы установить версию $version, разрешите LOLO VPN устанавливать приложения в открывшихся настройках и вернитесь.';
+  }
+
+  @override
+  String get updateInstall => 'Установить';
+
+  @override
   String updateDone(String version) {
     return 'Обновлено до версии $version.';
   }

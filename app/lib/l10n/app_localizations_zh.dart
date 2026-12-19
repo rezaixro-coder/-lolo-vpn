@@ -1245,6 +1245,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return '正在校验版本 $version…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return '要安装版本 $version，请在打开的设置中允许 LOLO VPN 安装应用，然后返回。';
+  }
+
+  @override
+  String get updateInstall => '安装';
+
+  @override
   String updateDone(String version) {
     return '已更新到版本 $version。';
   }
@@ -3276,6 +3289,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String updateFailed(String version) {
     return '無法更新至版本 $version。';
   }
+
+  @override
+  String updateVerifying(String version) {
+    return '正在校驗版本 $version…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return '要安裝版本 $version，請在開啟的設定中允許 LOLO VPN 安裝應用程式，然後返回。';
+  }
+
+  @override
+  String get updateInstall => '安裝';
 
   @override
   String updateDone(String version) {

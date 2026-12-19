@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_info.dart';
+import '../core/apk_update.dart';
 import '../core/core_controller.dart';
 import '../core/updates.dart';
 import '../l10n/app_localizations.dart';
@@ -252,6 +253,9 @@ class _UpdateAction extends StatelessWidget {
               label: Text(label),
             ),
           );
+      if (update == null && Platform.isAndroid) {
+        return _ApkUpdateAction(release: release);
+      }
       if (update == null) {
         return release.url.isEmpty
             ? const SizedBox.shrink()
@@ -299,6 +303,85 @@ class _UpdateAction extends StatelessWidget {
                 : Icons.system_update_alt_rounded,
             () => Updates.update(release),
           ),
+        ],
+      );
+    },
+  );
+}
+
+/// Android's Update on the About page (ApkUpdate): downloads the APK in
+/// the app with its progress, then opens Android's installer; when it
+/// fails, why, with Download (the browser) and Try again.
+class _ApkUpdateAction extends StatelessWidget {
+  const _ApkUpdateAction({required this.release});
+
+  final Release release;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<ApkUpdateState>(
+    valueListenable: ApkUpdate.state,
+    builder: (context, s, _) {
+      final l = AppLocalizations.of(context);
+      final theme = Theme.of(context);
+      final muted = theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      );
+      final v = release.version;
+      final phase = s.version == v ? s.phase : ApkPhase.idle;
+      if (phase == ApkPhase.downloading || phase == ApkPhase.verifying) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              phase == ApkPhase.downloading
+                  ? l.updateDownloading(v)
+                  : l.updateVerifying(v),
+              style: muted,
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: phase == ApkPhase.downloading ? s.progress : null,
+            ),
+          ],
+        );
+      }
+      final note = switch (phase) {
+        ApkPhase.ready => l.updateReady(v),
+        ApkPhase.permission => l.updateAllowInstall(v),
+        ApkPhase.failed => '${l.updateFailed(v)} ${s.error}',
+        _ => '',
+      };
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (note.isNotEmpty) ...[
+            Text(note, style: muted),
+            const SizedBox(height: 8),
+          ],
+          FilledButton.icon(
+            onPressed: () => ApkUpdate.start(release),
+            icon: Icon(
+              phase == ApkPhase.failed
+                  ? Icons.refresh_rounded
+                  : Icons.system_update_alt_rounded,
+              size: 18,
+            ),
+            label: Text(
+              phase == ApkPhase.failed
+                  ? l.tryAgain
+                  : phase == ApkPhase.idle
+                  ? l.updateNow
+                  : l.updateInstall,
+            ),
+          ),
+          if (phase == ApkPhase.failed && release.url.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => openDownload(context, release),
+              icon: const Icon(Icons.download_rounded, size: 18),
+              label: Text(l.download),
+            ),
+          ],
         ],
       );
     },

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the update's FileProvider shares: the downloaded APK in the
+     cache's updates folder (MainActivity.updateDir), and nothing else. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

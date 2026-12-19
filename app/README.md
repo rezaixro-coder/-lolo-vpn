@@ -189,17 +189,22 @@ See [Routing](../core/doc/CONFIGURATION.md#routing) for the selection rules.
 
 ## Icons
 
-Every icon of the program is the LOLO logo, a green shield with the word
-LOLO on a near-black tile (`../art/logo/lolo_logo.svg`), drawn by
-`python tool/app_icons.py` (Pillow): the Android launcher icon (adaptive and
-the older PNG), its notification, Quick Settings, themed and widget
-shields, the Android TV banner, the macOS icon set, the Windows
-`app_icon.ico` (also the installer's), the Linux icon, the app's and the
-README's `logo.png`, the web dashboard's `icon.png`, and the core's
-`appicon.ico` (its executable). Up to 32 px the word cannot be read, so
-there the logo is its small mark: the green outline with a smaller solid
-shield inside. The tray icons are that mark too, its inner shield showing
-the connection state, for the app's tray (`assets/tray`) and the core's
+Every icon of the program is the LOLO logo, LOLO Bot: a round black head
+with a green rim, big green eyes and a smile, with a pink ribbon bow on the
+rim's upper left (two puffy loops with soft fold shading and highlights, a
+rounded knot, two notched tails), on a near-black tile
+(`../art/logo/lolo_logo.svg`). `python tool/app_icons.py` (Pillow) draws it
+for the Android launcher icon (adaptive, round, and the older PNG), its
+notification, Quick Settings and themed icons (the bot's white silhouette),
+the Android TV banner, the macOS icon set, the Windows `app_icon.ico` (also
+the installer's), the Linux icon, the app's and the README's `logo.png`,
+the web dashboard's `icon.png`, and the core's `appicon.ico` (its
+executable). Small sizes draw it simpler so it still reads: a thicker rim,
+bigger eyes, a flat bow with a dark gap around it, and at 16 px two loops
+round a dark knot. The tray icons are the bot too, its rim and eyes in the
+state's color (grey off, green on, red on an error, blue while Windows'
+system proxy points at the core, faded asleep; the rim fills with green
+while connecting), for the app's tray (`assets/tray`) and the core's
 (`core/internal/desktop/tray`).
 
 ## Development

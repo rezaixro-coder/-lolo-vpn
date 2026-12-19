@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher icon's monochrome layer (Android 13+ themed icons): the
-     LOLO shield on the adaptive icon's 108 dp canvas; the launcher tints it.
+<!-- The launcher icon's monochrome layer (Android 13+ themed icons): LOLO
+     Bot's silhouette on the adaptive icon's 108 dp canvas; the launcher
+     tints it.
      Made by tool/app_icons.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -11,9 +12,9 @@
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
-            android:pathData="M54.000,29.160L76.140,35.100L76.140,55.080L54.000,78.840L31.860,55.080L31.860,35.100ZM54.000,35.869L69.660,40.071L69.660,52.529L54.000,69.335L38.340,52.529L38.340,40.071Z" />
+            android:pathData="M29.77,61.09a24.23,24.23 0 1,0 48.47,0a24.23,24.23 0 1,0 -48.47,0ZM43.35,59.74a4.26,6.19 0 1,0 8.52,0a4.26,6.19 0 1,0 -8.52,0ZM56.14,59.74a4.26,6.19 0 1,0 8.52,0a4.26,6.19 0 1,0 -8.52,0ZM60.41,71.52 A7.40,7.40 0 0,1 47.59,71.52 A1.62,1.62 0 0,1 50.39,69.90 A4.17,4.17 0 0,0 57.61,69.90 A1.62,1.62 0 0,1 60.41,71.52Z" />
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M54.000,40.342L65.340,43.384L65.340,50.828L54.000,62.998L42.660,50.828L42.660,43.384Z" />
+            android:pathData="M43.96,31.39C44.00,24.41 51.17,20.00 54.35,24.51C57.03,28.31 55.41,33.79 51.07,34.60C48.66,35.09 46.43,34.61 44.92,34.00ZM42.60,31.88C38.08,26.56 29.76,27.79 30.22,33.29C30.61,37.92 35.37,41.09 39.22,38.91C41.38,37.74 42.78,35.94 43.55,34.50ZM42.91,30.61C44.73,29.95 45.87,30.95 46.32,32.20C46.86,33.68 46.28,34.93 44.69,35.51C43.10,36.09 41.85,35.51 41.31,34.03C40.86,32.77 41.09,31.27 42.91,30.61Z" />
     </group>
 </vector>

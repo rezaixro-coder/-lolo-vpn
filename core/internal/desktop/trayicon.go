@@ -5,7 +5,7 @@ import (
 	"runtime"
 )
 
-// AppIconICO is the program's icon, the LOLO shield, in the sizes Windows
+// AppIconICO is the program's icon, LOLO Bot, in the sizes Windows
 // uses (made by app/tool/app_icons.py from the same art as the app's
 // icons): the executable's resources (tools/winres).
 //
@@ -13,9 +13,10 @@ import (
 var AppIconICO []byte
 
 // trayFiles are the tray icons by state, made by app/tool/app_icons.py
-// together with the app's tray icons: the LOLO shield, its inner shield in
-// the state's color (grey outline and empty while off). Windows takes the .ico files (several sizes), the
-// other systems the 32 px .png files.
+// together with the app's tray icons: LOLO Bot, its rim and eyes in the
+// state's color (grey while off, the rim filling with green while
+// waiting). Windows takes the .ico files (several sizes), the other systems
+// the 32 px .png files.
 //
 //go:embed tray
 var trayFiles embed.FS

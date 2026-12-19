@@ -1290,6 +1290,19 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return '$version versiyası yoxlanılır…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return '$version versiyasını quraşdırmaq üçün açılan ayarlarda LOLO VPN-ə tətbiq quraşdırmağa icazə verin, sonra geri qayıdın.';
+  }
+
+  @override
+  String get updateInstall => 'Quraşdır';
+
+  @override
   String updateDone(String version) {
     return '$version versiyasına yeniləndi.';
   }

@@ -764,6 +764,23 @@
       }
     }
   },
+  "updateVerifying": "Checking version {version}…",
+  "@updateVerifying": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAllowInstall": "To install version {version}, allow LOLO VPN to install apps in the settings that opened, then come back.",
+  "@updateAllowInstall": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateInstall": "Install",
   "updateDone": "Updated to version {version}.",
   "@updateDone": {
     "placeholders": {

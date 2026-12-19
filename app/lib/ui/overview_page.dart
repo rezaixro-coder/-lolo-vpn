@@ -8,12 +8,14 @@ import 'package:flutter/services.dart';
 
 import '../app_settings.dart';
 import '../core/android_core.dart';
+import '../core/apk_update.dart';
 import '../core/core_controller.dart';
 import '../core/updates.dart';
 import '../core/models.dart';
 import '../core/ports.dart';
 import '../l10n/app_localizations.dart';
 import '../platform.dart';
+import '../update_manifest.dart';
 import 'browser_signin.dart';
 import 'bypass_apps_page.dart';
 import 'connection_mode.dart';
@@ -2787,6 +2789,13 @@ class _UpdateNotice extends StatelessWidget {
               dismissedUpdate: release.version,
               dismissedUpdateAt: DateTime.now(),
             );
+      if (update == null && Platform.isAndroid) {
+        return _ApkUpdateNotice(
+          release: release,
+          palette: palette,
+          onClose: dismiss,
+        );
+      }
       if (update == null) {
         return _UpdateBanner(
           palette: palette,
@@ -2858,6 +2867,93 @@ class _UpdateNotice extends StatelessWidget {
   );
 }
 
+/// Android's update notice (ApkUpdate): Update downloads the APK here,
+/// with its progress, then opens Android's installer; Install opens it
+/// again after the user backed out of it, or after allowing this app to
+/// install apps. When it fails, why, with the download in the browser and
+/// another try.
+class _ApkUpdateNotice extends StatelessWidget {
+  const _ApkUpdateNotice({
+    required this.release,
+    required this.palette,
+    this.onClose,
+  });
+
+  final Release release;
+  final _HomePalette palette;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<ApkUpdateState>(
+    valueListenable: ApkUpdate.state,
+    builder: (context, s, _) {
+      final l = AppLocalizations.of(context);
+      final v = release.version;
+      final phase = s.version == v ? s.phase : ApkPhase.idle;
+      final install = (
+        label: l.updateInstall,
+        icon: Icons.system_update_alt_rounded,
+        onPressed: () => ApkUpdate.start(release),
+      );
+      return switch (phase) {
+        ApkPhase.downloading || ApkPhase.verifying => _UpdateBanner(
+          palette: palette,
+          icon: Icons.downloading_rounded,
+          text: phase == ApkPhase.downloading
+              ? l.updateDownloading(v)
+              : l.updateVerifying(v),
+          busy: true,
+          progress: phase == ApkPhase.downloading ? s.progress : null,
+        ),
+        ApkPhase.ready => _UpdateBanner(
+          palette: palette,
+          icon: Icons.system_update_rounded,
+          text: l.updateReady(v),
+          action: install,
+          onClose: onClose,
+        ),
+        ApkPhase.permission => _UpdateBanner(
+          palette: palette,
+          icon: Icons.admin_panel_settings_outlined,
+          text: l.updateAllowInstall(v),
+          action: install,
+          onClose: onClose,
+        ),
+        ApkPhase.failed => _UpdateBanner(
+          palette: palette,
+          icon: Icons.error_outline_rounded,
+          text: l.updateFailed(v),
+          detail: s.error,
+          tooltip: s.error,
+          problem: true,
+          action: (
+            label: l.download,
+            icon: Icons.download_rounded,
+            onPressed: () => openDownload(context, release),
+          ),
+          secondary: (
+            label: l.tryAgain,
+            onPressed: () => ApkUpdate.start(release),
+          ),
+          onClose: onClose,
+        ),
+        ApkPhase.idle => _UpdateBanner(
+          palette: palette,
+          icon: Icons.system_update_rounded,
+          text: release.mandatory ? l.updateRequired(v) : l.updateAvailable(v),
+          problem: release.mandatory,
+          action: (
+            label: l.updateNow,
+            icon: Icons.system_update_alt_rounded,
+            onPressed: () => ApkUpdate.start(release),
+          ),
+          onClose: onClose,
+        ),
+      };
+    },
+  );
+}
+
 /// The update notice's look: a rounded bar in the connected color (amber
 /// for a problem, with the core's reason on hover), a button, a close
 /// button, and a progress bar under the text while busy.
@@ -2867,8 +2963,10 @@ class _UpdateBanner extends StatelessWidget {
     required this.icon,
     required this.text,
     this.tooltip = '',
+    this.detail = '',
     this.problem = false,
     this.action,
+    this.secondary,
     this.busy = false,
     this.progress,
     this.onClose,
@@ -2880,6 +2978,12 @@ class _UpdateBanner extends StatelessWidget {
   final String tooltip;
   final bool problem;
   final ({String label, IconData icon, VoidCallback onPressed})? action;
+
+  /// A smaller line under the text (why it failed).
+  final String detail;
+
+  /// A second, quieter button under the text (Try again).
+  final ({String label, VoidCallback onPressed})? secondary;
 
   /// A bar under the text: the download's [progress], or under way
   /// (null).
@@ -2894,6 +2998,7 @@ class _UpdateBanner extends StatelessWidget {
     final p = palette;
     final color = problem ? StatusColors.busy : p.connected;
     final action = this.action;
+    final secondary = this.secondary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
@@ -2939,6 +3044,30 @@ class _UpdateBanner extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              if (detail.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  detail,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: p.muted,
+                                  ),
+                                ),
+                              ],
+                              if (secondary != null)
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: color,
+                                      visualDensity: VisualDensity.compact,
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: secondary.onPressed,
+                                    child: Text(secondary.label),
+                                  ),
+                                ),
                               if (busy) ...[
                                 const SizedBox(height: 8),
                                 ClipRRect(

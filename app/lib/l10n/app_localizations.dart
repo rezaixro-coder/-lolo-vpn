@@ -2340,6 +2340,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t update to version {version}.'**
   String updateFailed(String version);
 
+  /// No description provided for @updateVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking version {version}…'**
+  String updateVerifying(String version);
+
+  /// No description provided for @updateAllowInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'To install version {version}, allow LOLO VPN to install apps in the settings that opened, then come back.'**
+  String updateAllowInstall(String version);
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updateInstall;
+
   /// No description provided for @updateDone.
   ///
   /// In en, this message translates to:

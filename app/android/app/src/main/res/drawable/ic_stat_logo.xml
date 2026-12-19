@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The notification's small icon and the Quick Settings tile's: the
-     LOLO shield (outline and inner shield), white on transparent.
+<!-- The notification's small icon and the Quick Settings tile's: LOLO
+     Bot's silhouette (the head with its eyes and smile cut out, the
+     bow), white on transparent.
      Made by tool/app_icons.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -11,9 +12,9 @@
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
-            android:pathData="M12.000,1.000L21.804,3.630L21.804,12.478L12.000,23.000L2.196,12.478L2.196,3.630ZM12.000,3.971L18.935,5.832L18.935,11.349L12.000,18.791L5.065,11.349L5.065,5.832Z" />
+            android:pathData="M3.10,14.60a8.90,8.90 0 1,0 17.80,0a8.90,8.90 0 1,0 -17.80,0ZM8.09,14.11a1.56,2.27 0 1,0 3.13,0a1.56,2.27 0 1,0 -3.13,0ZM12.78,14.11a1.56,2.27 0 1,0 3.13,0a1.56,2.27 0 1,0 -3.13,0ZM14.35,18.43 A2.72,2.72 0 0,1 9.65,18.43 A0.59,0.59 0 0,1 10.67,17.84 A1.53,1.53 0 0,0 13.33,17.84 A0.59,0.59 0 0,1 14.35,18.43Z" />
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M12.000,5.952L17.022,7.299L17.022,10.595L12.000,15.985L6.978,10.595L6.978,7.299Z" />
+            android:pathData="M8.31,3.70C8.33,1.13 10.96,-0.49 12.13,1.17C13.11,2.57 12.52,4.58 10.92,4.88C10.04,5.06 9.22,4.88 8.66,4.66ZM7.81,3.88C6.16,1.93 3.10,2.38 3.27,4.40C3.41,6.10 5.16,7.26 6.57,6.46C7.37,6.03 7.88,5.37 8.16,4.84ZM7.93,3.41C8.60,3.17 9.01,3.54 9.18,4.00C9.38,4.54 9.17,5.00 8.58,5.21C8.00,5.42 7.54,5.21 7.34,4.67C7.17,4.21 7.26,3.65 7.93,3.41Z" />
     </group>
 </vector>

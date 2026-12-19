@@ -1298,6 +1298,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return 'Comprobando la versión $version…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return 'Para instalar la versión $version, permite que LOLO VPN instale aplicaciones en los ajustes que se abrieron y vuelve.';
+  }
+
+  @override
+  String get updateInstall => 'Instalar';
+
+  @override
   String updateDone(String version) {
     return 'Actualizada a la versión $version.';
   }

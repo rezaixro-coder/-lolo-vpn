@@ -1297,6 +1297,19 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return 'A(z) $version verzió ellenőrzése…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return 'A(z) $version verzió telepítéséhez a megnyílt beállításokban engedélyezze, hogy a LOLO VPN alkalmazásokat telepítsen, majd térjen vissza.';
+  }
+
+  @override
+  String get updateInstall => 'Telepítés';
+
+  @override
   String updateDone(String version) {
     return 'Frissítve a(z) $version verzióra.';
   }
@@ -1761,8 +1774,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A TUN-szolgáltatás újabb, mint ez az alkalmazás. A TUN mód használatához frissítse az alkalmazást.';
 
   @override
-  String get tunBusy =>
-      'Az LOLO VPN egy másik példánya használja a TUN módot.';
+  String get tunBusy => 'Az LOLO VPN egy másik példánya használja a TUN módot.';
 
   @override
   String get tunNoDriver =>

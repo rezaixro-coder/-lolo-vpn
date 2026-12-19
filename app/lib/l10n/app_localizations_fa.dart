@@ -1281,6 +1281,19 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return 'در حال بررسی نسخه $version…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return 'برای نصب نسخه $version، در تنظیماتی که باز شد به LOLO VPN اجازه نصب برنامه بدهید و برگردید.';
+  }
+
+  @override
+  String get updateInstall => 'نصب';
+
+  @override
   String updateDone(String version) {
     return 'برنامه به نسخه $version به‌روز شد.';
   }

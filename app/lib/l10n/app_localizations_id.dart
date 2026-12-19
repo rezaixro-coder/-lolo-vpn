@@ -1289,6 +1289,19 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String updateVerifying(String version) {
+    return 'Memeriksa versi $version…';
+  }
+
+  @override
+  String updateAllowInstall(String version) {
+    return 'Untuk memasang versi $version, izinkan LOLO VPN memasang aplikasi di pengaturan yang terbuka, lalu kembali.';
+  }
+
+  @override
+  String get updateInstall => 'Pasang';
+
+  @override
   String updateDone(String version) {
     return 'Diperbarui ke versi $version.';
   }
