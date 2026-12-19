@@ -1,42 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The launcher icon's monochrome layer (Android 13+ themed icons): the
-     program's symbol (ic_stat_logo.xml's paths) on the adaptive icon's
-     108 dp canvas, as large as the foreground layer's (tool/app_icons.py,
-     ART: 46% of the height), centered. The launcher tints it. -->
+     LOLO shield on the adaptive icon's 108 dp canvas; the launcher tints it.
+     Made by tool/app_icons.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:translateX="15.785"
-        android:translateY="15.785"
-        android:scaleX="3.1846"
-        android:scaleY="3.1846">
+    <group>
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
-            android:pathData="M4.2,12a2.8,2.8 0,1 1,5.6,0a2.8,2.8 0,1 1,-5.6,0ZM5.8,12a1.2,1.2 0,1 1,2.4,0a1.2,1.2 0,1 1,-2.4,0Z" />
+            android:pathData="M54.000,29.160L76.140,35.100L76.140,55.080L54.000,78.840L31.860,55.080L31.860,35.100ZM54.000,35.869L69.660,40.071L69.660,52.529L54.000,69.335L38.340,52.529L38.340,40.071Z" />
         <path
             android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M9.2,7a2.8,2.8 0,1 1,5.6,0a2.8,2.8 0,1 1,-5.6,0ZM10.8,7a1.2,1.2 0,1 1,2.4,0a1.2,1.2 0,1 1,-2.4,0Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M9.2,17a2.8,2.8 0,1 1,5.6,0a2.8,2.8 0,1 1,-5.6,0ZM10.8,17a1.2,1.2 0,1 1,2.4,0a1.2,1.2 0,1 1,-2.4,0Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M14.2,12a2.8,2.8 0,1 1,5.6,0a2.8,2.8 0,1 1,-5.6,0ZM15.8,12a1.2,1.2 0,1 1,2.4,0a1.2,1.2 0,1 1,-2.4,0Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M8.9799,11.1515L11.1515,8.9799L10.0201,7.8485L7.8485,10.0201Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M11.2,9L11.2,15L12.8,15L12.8,9Z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M13.9799,16.1515L16.1515,13.9799L15.0201,12.8485L12.8485,15.0201Z" />
+            android:pathData="M54.000,40.342L65.340,43.384L65.340,50.828L54.000,62.998L42.660,50.828L42.660,43.384Z" />
     </group>
 </vector>

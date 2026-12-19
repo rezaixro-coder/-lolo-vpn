@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256">
+  <!-- The LOLO logo, the master of every icon (app/tool/app_icons.py draws the same). -->
+  <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <rect width="256" height="256" rx="61.4" fill="#050806"/>
+  <polygon points="128.00,32.00 210.00,54.00 210.00,128.00 128.00,216.00 46.00,128.00 46.00,54.00" fill="#00E676" opacity="0.6" filter="url(#glow)"/>
+  <polygon points="128.00,32.00 210.00,54.00 210.00,128.00 128.00,216.00 46.00,128.00 46.00,54.00" fill="#00E676"/>
+  <polygon points="128.00,45.46 197.00,63.97 197.00,122.88 128.00,196.93 59.00,122.88 59.00,63.97" fill="#000000"/>
+  <text x="128" y="113.0" text-anchor="middle" font-family="Inter" font-weight="700" font-size="22" fill="#00E676">LOLO</text>
+</svg>

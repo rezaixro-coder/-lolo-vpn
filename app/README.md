@@ -189,14 +189,17 @@ See [Routing](../core/doc/CONFIGURATION.md#routing) for the selection rules.
 
 ## Icons
 
-Every icon of the program comes from `tool/app_icon.png` (the fox shield,
-1024 px, transparent): `python tool/app_icons.py` (Pillow) writes the
-Android launcher icon (adaptive, over a blue gradient, and the older PNG),
-the Windows `app_icon.ico`, the web dashboard's `icon.png`, and the core's
-`appicon.ico` (its executable). The same script draws
-the tray icons, which show the connection state and are not made from the
-art (16 px cannot show it): a disk in the state's color with the logo's
-shield in white, for the app's tray (`assets/tray`) and the core's
+Every icon of the program is the LOLO logo, a green shield with the word
+LOLO on a near-black tile (`../art/logo/lolo_logo.svg`), drawn by
+`python tool/app_icons.py` (Pillow): the Android launcher icon (adaptive and
+the older PNG), its notification, Quick Settings, themed and widget
+shields, the Android TV banner, the macOS icon set, the Windows
+`app_icon.ico` (also the installer's), the Linux icon, the app's and the
+README's `logo.png`, the web dashboard's `icon.png`, and the core's
+`appicon.ico` (its executable). Up to 32 px the word cannot be read, so
+there the logo is its small mark: the green outline with a smaller solid
+shield inside. The tray icons are that mark too, its inner shield showing
+the connection state, for the app's tray (`assets/tray`) and the core's
 (`core/internal/desktop/tray`).
 
 ## Development
