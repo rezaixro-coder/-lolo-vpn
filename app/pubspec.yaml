@@ -2,7 +2,7 @@ name: lolo_vpn
 description: "Cross-platform shell for the Go VPN core"
 publish_to: 'none'
 
-version: 1.0.28+287
+version: 1.0.29+288
 
 environment:
   sdk: ^3.13.5
