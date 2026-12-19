@@ -465,6 +465,7 @@ class _DesktopHome extends StatelessWidget {
         Center(
           child: _OrbWithMascot(
             connected: connected,
+            settings: settings,
             orb: _PowerOrb(
               palette: p,
               on: on,
@@ -1330,6 +1331,7 @@ class _PhoneHome extends StatelessWidget {
               Center(
                 child: _OrbWithMascot(
                   connected: connected,
+                  settings: settings,
                   scale: short ? 0.68 : 1,
                   orb: _PowerOrb(
                     palette: p,
@@ -2041,23 +2043,26 @@ class _HomeDelay extends StatelessWidget {
 /// window every frame, and kept a CPU core busy even with the window hidden
 /// in the tray.
 /// The switch with LOLO, the mascot, standing at its lower corner on the
-/// side the text ends on. He claps when the connection comes up.
+/// side the text ends on. Each time the connection comes up he plays his
+/// next move (LoloMascot), counted across launches in [settings].
 class _OrbWithMascot extends StatelessWidget {
   const _OrbWithMascot({
     required this.orb,
     required this.connected,
+    required this.settings,
     this.scale = 1,
   });
 
   final Widget orb;
   final bool connected;
+  final AppSettings settings;
 
   /// The switch's own scale, which the mascot keeps to.
   final double scale;
 
   @override
   Widget build(BuildContext context) {
-    final size = 96.0 * scale;
+    final size = 132.0 * scale;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -2065,7 +2070,11 @@ class _OrbWithMascot extends StatelessWidget {
         PositionedDirectional(
           end: -size * 0.3,
           bottom: 0,
-          child: LoloMascot(connected: connected, size: size),
+          child: LoloMascot(
+            connected: connected,
+            size: size,
+            countConnect: settings.countConnect,
+          ),
         ),
       ],
     );

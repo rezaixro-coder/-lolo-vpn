@@ -1,15 +1,21 @@
 """LOLO VPN mascot, built and rendered by Blender (Cycles on the CPU, so it
 runs headless without a GPU).
 
-A round black buddy with neon green eyes, an antenna with a glowing tip and
-the app's shield on its belly. Frame 0 is the idle pose; frames 1-24 are a
-one second clap (three claps, a little hop, happy eyes).
+A round black buddy with neon green eyes, a pink bow on its head, an
+antenna with a glowing tip and the app's shield on its belly. Frame 0 is
+the idle pose; frames 1-24 are one of four one second moves, picked with
+MASCOT_MOVE:
 
-    blender -b --python art/mascot/make_mascot.py -- OUT_DIR
+    clap   three claps with a happy bounce
+    heart  blows a pink heart that floats up and fades
+    jump   three hops up and down
+    roll   a full 360 degree roll, landing back in the idle pose
 
-writes OUT_DIR/frame_00.png ... frame_24.png (transparent, 512 px) and
-saves art/mascot/lolo_mascot.blend. art/mascot/pack_sheet.py turns the
-frames into the app's sprite sheet.
+    MASCOT_MOVE=heart blender -b --python art/mascot/make_mascot.py -- OUT_DIR
+
+writes OUT_DIR/frame_00.png ... frame_24.png (transparent, 512 px); the
+clap run also saves art/mascot/lolo_mascot.blend. art/mascot/pack_sheet.py
+turns the frames into the app's sprite sheets.
 """
 
 import math
@@ -18,13 +24,14 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "/tmp/mascot"
 SIZE = int(os.environ.get("MASCOT_SIZE", "512"))
 SAMPLES = int(os.environ.get("MASCOT_SAMPLES", "96"))
 ONLY = os.environ.get("MASCOT_FRAMES")  # "0,7" renders just those frames
+MOVE = os.environ.get("MASCOT_MOVE", "clap")
 
 # The app's green, 0xFF00E676, in linear light.
 def srgb(c):
@@ -108,6 +115,36 @@ CHEEK = principled("Cheek", (0.0, 0.25, 0.08, 1), rough=0.6,
 HAND = principled("Hand", GREEN, rough=0.4, coat=0.3, emit=GREEN,
                   strength=0.45)
 PUPIL = principled("Pupil", (0.0, 0.0, 0.0, 1), rough=0.1, coat=1.0)
+# Pink for the bow and the heart, 0xFF5FA8 in linear light.
+PINK = (srgb(0xFF / 255), srgb(0x5F / 255), srgb(0xA8 / 255), 1.0)
+BOW = principled("Bow", PINK, rough=0.35, coat=0.6, emit=PINK, strength=0.35)
+KNOT = principled("Knot", tuple(c * 0.7 for c in PINK[:3]) + (1,),
+                  rough=0.35, coat=0.6, emit=PINK, strength=0.25)
+
+
+def fading(name, color, strength):
+    """A glowing color whose "Fade" input (0 shown, 1 gone) can be keyed."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    p = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    p.inputs["Base Color"].default_value = color
+    p.inputs["Roughness"].default_value = 0.3
+    p.inputs["Coat Weight"].default_value = 0.5
+    p.inputs["Emission Color"].default_value = color
+    p.inputs["Emission Strength"].default_value = strength
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.name = "Fade"
+    nt.links.new(p.outputs[0], mix.inputs[1])
+    nt.links.new(tr.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
+HEART = fading("Heart", PINK, 0.6)
 
 
 # --------------------------------------------------------------- helpers --
@@ -215,7 +252,12 @@ def shield(name, mat, parent):
 
 
 # --------------------------------------------------------------- mascot ---
-root = link(bpy.data.objects.new("Root", None))
+# Mover sits at the body's middle, so the roll turns him about it; Root
+# hangs from it at the floor, so the squash keeps his feet down.
+mover = link(bpy.data.objects.new("Mover", None))
+mover.location = (0, 0, 1.0)
+root = link(bpy.data.objects.new("Root", None), mover)
+root.location = (0, 0, -1.0)
 
 body = sphere("Body", BODY, (0, 0, 1.0), (1.0, 0.9, 0.95), root, segs=64)
 
@@ -262,6 +304,60 @@ stalk = capsule("Stalk", SOFT, 0.28, 0.035, antenna)
 stalk.rotation_euler = (math.pi, 0, 0)  # point up
 tip = sphere("Tip", TIP, (0, 0, 0.34), (0.09, 0.09, 0.09), antenna, segs=32)
 
+# A pink bow on top of his head, a little to the left of the antenna.
+def lobe(name, side, parent):
+    """One loop of the bow: an egg narrowing towards the knot."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1.0)
+    for v in bm.verts:
+        u = (v.co.x * side + 1) / 2  # 0 at the knot, 1 at the far end
+        w = 0.3 + 0.7 * math.sin(min(1.0, u * 1.25) * math.pi / 2)
+        v.co.z *= w
+        v.co.y *= w
+        v.co.x += side
+    ob = mesh_obj(name, bm, BOW, parent)
+    ob.scale = (0.2, 0.1, 0.17)
+    ob.rotation_euler = (0, math.radians(-14 * side), 0)
+    return ob
+
+
+bow = link(bpy.data.objects.new("Bow", None), root)
+bow.location = (-0.36, -0.16, 1.9)
+bow.rotation_euler = (math.radians(-12), math.radians(22), 0)
+for s in (-1, 1):
+    lobe(f"BowLoop.{'L' if s < 0 else 'R'}", s, bow)
+sphere("BowKnot", KNOT, (0, -0.03, 0), (0.085, 0.08, 0.095), bow, segs=24)
+
+# The heart LOLO blows: two puffy capsules leaning together into a V (a
+# metaball, so they melt into one smooth heart), flat towards the camera.
+def heart_obj():
+    mb = bpy.data.metaballs.new("Heart")
+    mb.resolution = 0.012
+    mb.render_resolution = 0.008
+    for side in (-1, 1):
+        # A round lobe at the top ...
+        el = mb.elements.new(type="BALL")
+        el.co = (0.1 * side, 0, 0.06)
+        el.radius = 0.15
+        # ... and a capsule from it down to the tip.
+        el = mb.elements.new(type="CAPSULE")
+        el.co = (0.06 * side, 0, -0.06)
+        el.radius = 0.1
+        el.size_x = 0.11
+        angle = math.atan2(0.9, 0.55 * side)
+        el.rotation = Quaternion((0, 1, 0), -angle)
+    el = mb.elements.new(type="BALL")
+    el.co = (0, 0, -0.02)
+    el.radius = 0.12
+    ob = bpy.data.objects.new("Heart", mb)
+    ob.data.materials.append(HEART)
+    ob.scale = (1.0, 0.45, 1.0)
+    return link(ob)
+
+
+heart = heart_obj()
+heart.hide_render = MOVE != "heart"
+
 # Arms: a pivot at each shoulder that tracks a hand target; the clap moves
 # the targets.
 SHOULDER = (0.72, -0.48, 0.9)
@@ -307,10 +403,10 @@ light("Top", "AREA", (0, 1.5, 5.0), 250, (0.7, 1.0, 0.8), 2.0)
 # --------------------------------------------------------------- camera ---
 cd = bpy.data.cameras.new("Camera")
 cd.type = "ORTHO"
-cd.ortho_scale = 3.15
+cd.ortho_scale = 3.3
 cam = link(bpy.data.objects.new("Camera", cd))
 cam.location = (0, -10, 2.2)
-look = Vector((0, 0, 1.12)) - cam.location
+look = Vector((0, 0, 1.2)) - cam.location
 cam.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
 scene.camera = cam
 
@@ -322,58 +418,147 @@ def mirror(p):
 IDLE = mirror((1.15, -0.72, 0.28))
 OPEN = mirror((0.66, -1.25, 0.9))
 SHUT = mirror((CLAP[0], CLAP[1], CLAP[2]))
+# Hands together at his mouth (the heart), then flung forward and out.
+KISS = mirror((0.15, -1.1, 0.98))
+SEND = mirror((0.85, -1.3, 1.25))
+UP = mirror((1.15, -0.55, 1.55))  # hands up in the air (the jump)
+TUCK = mirror((0.55, -0.95, 0.55))  # hands in close (the roll)
 
-# frame: (hands, hop, squash, happy)
-keys = [
-    (0, IDLE, 0.0, 1.0, False),
-    (1, IDLE, 0.0, 1.0, False),
-    (4, OPEN, 0.14, 1.03, True),
-    (7, SHUT, 0.04, 0.95, True),
-    (9, OPEN, 0.14, 1.03, True),
-    (11, SHUT, 0.04, 0.95, True),
-    (13, OPEN, 0.14, 1.03, True),
-    (15, SHUT, 0.04, 0.95, True),
-    (18, OPEN, 0.1, 1.02, True),
-    (21, IDLE, 0.0, 1.0, False),
-    (24, IDLE, 0.0, 1.0, False),
-]
+# Each move is a list of keys:
+# (frame, hands, hop, squash, happy, roll in degrees)
+MOVES = {
+    "clap": [
+        (0, IDLE, 0.0, 1.0, False, 0),
+        (1, IDLE, 0.0, 1.0, False, 0),
+        (4, OPEN, 0.14, 1.03, True, 0),
+        (7, SHUT, 0.04, 0.95, True, 0),
+        (9, OPEN, 0.14, 1.03, True, 0),
+        (11, SHUT, 0.04, 0.95, True, 0),
+        (13, OPEN, 0.14, 1.03, True, 0),
+        (15, SHUT, 0.04, 0.95, True, 0),
+        (18, OPEN, 0.1, 1.02, True, 0),
+        (21, IDLE, 0.0, 1.0, False, 0),
+        (24, IDLE, 0.0, 1.0, False, 0),
+    ],
+    "heart": [
+        (0, IDLE, 0.0, 1.0, False, 0),
+        (1, IDLE, 0.0, 1.0, False, 0),
+        (5, KISS, 0.04, 0.96, True, 0),
+        (8, KISS, 0.0, 0.95, True, 0),
+        (11, SEND, 0.12, 1.04, True, 0),
+        (15, SEND, 0.08, 1.02, True, 0),
+        (20, IDLE, 0.0, 1.0, True, 0),
+        (24, IDLE, 0.0, 1.0, False, 0),
+    ],
+    "jump": [
+        (0, IDLE, 0.0, 1.0, False, 0),
+        (1, IDLE, 0.0, 1.0, False, 0),
+        (3, IDLE, 0.0, 0.88, True, 0),
+        (6, UP, 0.32, 1.04, True, 0),
+        (9, IDLE, 0.0, 0.88, True, 0),
+        (12, UP, 0.32, 1.04, True, 0),
+        (15, IDLE, 0.0, 0.88, True, 0),
+        (18, UP, 0.24, 1.03, True, 0),
+        (21, IDLE, 0.0, 0.92, True, 0),
+        (24, IDLE, 0.0, 1.0, False, 0),
+    ],
+    "roll": [
+        (0, IDLE, 0.0, 1.0, False, 0),
+        (1, IDLE, 0.0, 1.0, False, 0),
+        (4, TUCK, 0.0, 0.88, True, 0),
+        (8, TUCK, 0.3, 1.0, True, 110),
+        (12, TUCK, 0.38, 1.0, True, 200),
+        (16, TUCK, 0.28, 1.0, True, 300),
+        (19, TUCK, 0.0, 0.9, True, 360),
+        (22, OPEN, 0.06, 1.02, True, 360),
+        (24, IDLE, 0.0, 1.0, False, 360),
+    ],
+}
+keys = MOVES[MOVE]
 
-for f, hands, hop, squash, happy in keys:
+
+def set_happy(f, happy):
+    for ob in eyes_open:
+        ob.hide_render = happy
+        ob.keyframe_insert("hide_render", frame=f)
+    for ob in eyes_happy:
+        ob.hide_render = not happy
+        ob.keyframe_insert("hide_render", frame=f)
+
+
+for f, hands, hop, squash, happy, roll in keys:
     for s, t in targets.items():
         t.location = hands[s]
         t.keyframe_insert("location", frame=f)
-    root.location = (0, 0, hop)
-    root.keyframe_insert("location", frame=f)
+    mover.location = (0, 0, 1.0 + hop)
+    mover.keyframe_insert("location", frame=f)
+    # Turning clockwise as seen from the camera (which looks along +Y).
+    mover.rotation_euler = (0, math.radians(roll), 0)
+    mover.keyframe_insert("rotation_euler", frame=f)
     root.scale = (2 - squash, 2 - squash, squash)
     root.keyframe_insert("scale", frame=f)
     antenna.rotation_euler = (0, math.radians(10 - (hop * 120)), 0)
     antenna.keyframe_insert("rotation_euler", frame=f)
     mouth.scale = (1.35, 1.35, 1.6) if happy else (1, 1, 1)
     mouth.keyframe_insert("scale", frame=f)
-    for ob in eyes_open:
-        ob.hide_render = happy
-        ob.keyframe_insert("hide_render", frame=f)
-    for ob in eyes_happy:
-        ob.hide_render = not happy
-        ob.keyframe_insert("hide_render", frame=f)
+    set_happy(f, happy)
 
-# Hands snap together at the claps.
-for t in targets.values():
-    for fc in t.animation_data.action.fcurves:
-        for kp in fc.keyframe_points:
-            kp.interpolation = "QUAD" if int(kp.co.x) in (7, 11, 15) else "BEZIER"
+if MOVE == "clap":
+    # Hands snap together at the claps.
+    for t in targets.values():
+        for fc in t.animation_data.action.fcurves:
+            for kp in fc.keyframe_points:
+                kp.interpolation = (
+                    "QUAD" if int(kp.co.x) in (7, 11, 15) else "BEZIER")
+    # Happy eyes come on a frame early (frame 2), go off at frame 20.
+    for f, happy in ((2, True), (20, False)):
+        set_happy(f, happy)
+elif MOVE == "heart":
+    set_happy(3, True)
+    set_happy(22, False)
+    # The heart pops out of his hands, floats up to the right and fades.
+    fade = HEART.node_tree.nodes["Fade"].inputs[0]
+    path = [
+        (8, (0.0, -1.35, 1.05), 0.0, 1.0, 0),
+        (11, (0.1, -1.4, 1.3), 1.1, 0.0, 0),
+        (14, (0.35, -1.4, 1.65), 1.3, 0.0, -8),
+        (18, (0.55, -1.4, 2.1), 1.25, 0.15, 6),
+        (22, (0.75, -1.4, 2.5), 1.05, 1.0, -6),
+    ]
+    for f, loc, sc, gone, sway in path:
+        heart.location = loc
+        heart.keyframe_insert("location", frame=f)
+        heart.scale = (sc, sc * 0.45, sc)
+        heart.keyframe_insert("scale", frame=f)
+        heart.rotation_euler = (0, math.radians(sway), 0)
+        heart.keyframe_insert("rotation_euler", frame=f)
+        fade.default_value = gone
+        fade.keyframe_insert("default_value", frame=f)
+    heart.scale = (0.001, 0.001, 0.001)
+    heart.keyframe_insert("scale", frame=0)
+    heart.keyframe_insert("scale", frame=7)
+    heart.hide_render = True
+    heart.keyframe_insert("hide_render", frame=0)
+    heart.hide_render = False
+    heart.keyframe_insert("hide_render", frame=8)
+    heart.hide_render = True
+    heart.keyframe_insert("hide_render", frame=23)
+elif MOVE == "roll":
+    # An even turn, so the roll reads as one steady somersault.
+    for fc in mover.animation_data.action.fcurves:
+        if fc.data_path == "rotation_euler":
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+elif MOVE == "jump":
+    # Gravity: fast off the ground, slow at the top.
+    for fc in mover.animation_data.action.fcurves:
+        if fc.data_path == "location":
+            for kp in fc.keyframe_points:
+                kp.interpolation = "SINE"
 
-# Happy eyes come on a frame early (frame 2), go off at frame 20.
-for f, happy in ((2, True), (20, False)):
-    for ob in eyes_open:
-        ob.hide_render = happy
-        ob.keyframe_insert("hide_render", frame=f)
-    for ob in eyes_happy:
-        ob.hide_render = not happy
-        ob.keyframe_insert("hide_render", frame=f)
-
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "lolo_mascot.blend"),
-                            compress=True)
+if MOVE == "clap":
+    bpy.ops.wm.save_as_mainfile(
+        filepath=os.path.join(HERE, "lolo_mascot.blend"), compress=True)
 
 # --------------------------------------------------------------- render ---
 os.makedirs(OUT, exist_ok=True)

@@ -1,30 +1,63 @@
 import 'package:material_ui/material_ui.dart';
 
-/// LOLO, the app's mascot (made in Blender, art/mascot): a round black
-/// buddy with green eyes that stands beside the switch and claps once when
-/// the connection comes up.
-///
-/// Its frames are one sprite sheet, [sheet]: cell 0 is the idle pose and
-/// cells 1 to [clapFrames] the clap, read left to right, top to bottom.
-class LoloMascot extends StatefulWidget {
-  const LoloMascot({super.key, required this.connected, this.size = 96});
+/// LOLO's four moves on a connect, each one second sprite sheet made in
+/// Blender (art/mascot): cell 0 is the idle pose and cells 1 to
+/// [LoloMascot.moveFrames] the move, read left to right, top to bottom.
+enum LoloMove {
+  /// Three claps with a happy bounce.
+  clap('assets/mascot/lolo_clap.png'),
 
-  /// Whether the connection is up; turning true plays the clap.
+  /// Blows a pink heart that floats up and fades.
+  heart('assets/mascot/lolo_heart.png'),
+
+  /// Three hops up and down.
+  jump('assets/mascot/lolo_jump.png'),
+
+  /// A full roll, landing back in the idle pose.
+  roll('assets/mascot/lolo_roll.png');
+
+  const LoloMove(this.sheet);
+
+  final String sheet;
+
+  /// The move for the [count]th connect (1 is the first): clap, heart,
+  /// jump, roll, then the same again.
+  static LoloMove forConnect(int count) =>
+      values[(count < 1 ? 0 : count - 1) % values.length];
+}
+
+/// LOLO, the app's mascot (made in Blender, art/mascot): a round black
+/// buddy with green eyes and a pink bow that stands beside the switch and
+/// plays one move when the connection comes up, in turn a clap, a heart,
+/// a jump and a roll. Between moves he rests on his idle pose.
+class LoloMascot extends StatefulWidget {
+  const LoloMascot({
+    super.key,
+    required this.connected,
+    this.size = 132,
+    this.countConnect,
+  });
+
+  /// Whether the connection is up; turning true plays the next move.
   final bool connected;
 
   /// The square the mascot is drawn in.
   final double size;
 
-  static const sheet = 'assets/mascot/lolo_clap.png';
+  /// Counts one more connect and returns the count so far (1 the first
+  /// time), kept across launches by the caller (AppSettings.countConnect).
+  /// Without it the mascot counts for as long as it is shown.
+  final int Function()? countConnect;
+
   static const columns = 5;
   static const rows = 5;
-  static const clapFrames = 24;
-  static const clapDuration = Duration(milliseconds: 1000);
+  static const moveFrames = 24;
+  static const moveDuration = Duration(milliseconds: 1000);
 
-  /// The sheet's cell shown [t] (0 to 1) into the clap.
-  static int clapFrameAt(double t) {
-    final i = (t * clapFrames).floor();
-    return 1 + (i < 0 ? 0 : (i >= clapFrames ? clapFrames - 1 : i));
+  /// The sheet's cell shown [t] (0 to 1) into a move.
+  static int moveFrameAt(double t) {
+    final i = (t * moveFrames).floor();
+    return 1 + (i < 0 ? 0 : (i >= moveFrames ? moveFrames - 1 : i));
   }
 
   /// Where [frame]'s cell is in the sheet, as an alignment of the sheet
@@ -40,20 +73,29 @@ class LoloMascot extends StatefulWidget {
 
 class _LoloMascotState extends State<LoloMascot>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _clap = AnimationController(
+  late final AnimationController _move = AnimationController(
     vsync: this,
-    duration: LoloMascot.clapDuration,
+    duration: LoloMascot.moveDuration,
   );
+
+  /// The move playing, or the last one played: its cell 0 is the idle
+  /// pose, so the sheet stays while he rests.
+  LoloMove _current = LoloMove.clap;
+  int _connects = 0;
 
   @override
   void didUpdateWidget(LoloMascot old) {
     super.didUpdateWidget(old);
-    if (widget.connected && !old.connected) _clap.forward(from: 0);
+    if (widget.connected && !old.connected) {
+      final count = widget.countConnect?.call() ?? ++_connects;
+      _current = LoloMove.forConnect(count);
+      _move.forward(from: 0);
+    }
   }
 
   @override
   void dispose() {
-    _clap.dispose();
+    _move.dispose();
     super.dispose();
   }
 
@@ -65,10 +107,10 @@ class _LoloMascotState extends State<LoloMascot>
         child: SizedBox.square(
           dimension: size,
           child: AnimatedBuilder(
-            animation: _clap,
+            animation: _move,
             builder: (context, child) {
-              final frame = _clap.isAnimating
-                  ? LoloMascot.clapFrameAt(_clap.value)
+              final frame = _move.isAnimating
+                  ? LoloMascot.moveFrameAt(_move.value)
                   : 0;
               return ClipRect(
                 child: OverflowBox(
@@ -77,16 +119,17 @@ class _LoloMascotState extends State<LoloMascot>
                   maxWidth: size * LoloMascot.columns,
                   minHeight: size * LoloMascot.rows,
                   maxHeight: size * LoloMascot.rows,
-                  child: child,
+                  // Kept while a new move's sheet loads: every sheet has
+                  // the same layout, so the old one's cell stands in.
+                  child: Image.asset(
+                    _current.sheet,
+                    fit: BoxFit.fill,
+                    gaplessPlayback: true,
+                    filterQuality: FilterQuality.medium,
+                  ),
                 ),
               );
             },
-            child: Image.asset(
-              LoloMascot.sheet,
-              fit: BoxFit.fill,
-              gaplessPlayback: true,
-              filterQuality: FilterQuality.medium,
-            ),
           ),
         ),
       ),

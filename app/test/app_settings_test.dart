@@ -72,6 +72,18 @@ void main() {
     expect(again.autoConnect, isTrue);
   });
 
+  test('keeps the connect count of the mascot', () async {
+    final s = await AppSettings.load(dir.path);
+    expect(s.mascotConnects, 0);
+    expect(s.countConnect(), 1);
+    expect(s.countConnect(), 2);
+    // countConnect saves in the background.
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final again = await AppSettings.load(dir.path);
+    expect(again.mascotConnects, 2);
+    expect(again.countConnect(), 3);
+  });
+
   test('maps languages to routing regions', () {
     expect(AppSettings.regionForLanguage('fa'), 'ir');
     expect(AppSettings.regionForLanguage('zh'), 'cn');

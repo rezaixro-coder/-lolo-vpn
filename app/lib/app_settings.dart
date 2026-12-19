@@ -104,6 +104,18 @@ class AppSettings extends ChangeNotifier {
   /// protocol. Kept in this file.
   Set<String> hiddenConnectionColumns = {'inbound', 'traffic', 'duration'};
 
+  /// How many times the connection came up, for the mascot's turn of moves
+  /// (LoloMascot): clap, heart, jump, roll.
+  int mascotConnects = 0;
+
+  /// Counts one more connect into [mascotConnects], saves it and returns
+  /// the count. It tells no listeners: nothing on screen shows the number.
+  int countConnect() {
+    mascotConnects++;
+    _saveTail = _saveTail.then((_) => _save());
+    return mascotConnects;
+  }
+
   /// The app's languages, in the order the language menus list them.
   /// 'zh' is Simplified and 'zh_Hant' Traditional Chinese.
   static const supportedLanguages = [
@@ -256,6 +268,9 @@ class AppSettings extends ChangeNotifier {
         s.autostartShowsWindow = j['autostart_shows_window'] == true;
         s.autoConnect = j['auto_connect'] == true;
         s.udpNotice = j['udp_notice'] != false;
+        if (j['mascot_connects'] case final int v when v >= 0) {
+          s.mascotConnects = v;
+        }
         if (j['hidden_connection_columns'] case final List<Object?> v) {
           s.hiddenConnectionColumns = {...v.whereType<String>()};
         }
@@ -354,6 +369,7 @@ class AppSettings extends ChangeNotifier {
           'auto_connect': autoConnect,
           'udp_notice': udpNotice,
           'hidden_connection_columns': hiddenConnectionColumns.toList(),
+          'mascot_connects': mascotConnects,
         }),
       );
     } on FileSystemException {

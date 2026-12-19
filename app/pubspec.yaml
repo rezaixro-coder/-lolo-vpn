@@ -38,9 +38,12 @@ flutter:
     - assets/flags/
     # Cloudflare's cloud, which stands for WARP (its own logo).
     - assets/brand/cloudflare.svg
-    # LOLO, the mascot beside the switch: idle and a clap, one sprite sheet
-    # (art/mascot).
+    # LOLO, the mascot beside the switch: a sprite sheet for each of his
+    # four connect moves, cell 0 of each his idle pose (art/mascot).
     - assets/mascot/lolo_clap.png
+    - assets/mascot/lolo_heart.png
+    - assets/mascot/lolo_jump.png
+    - assets/mascot/lolo_roll.png
     - assets/fonts/Inter/OFL.txt
 
   fonts:
