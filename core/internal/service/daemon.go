@@ -263,6 +263,9 @@ type Daemon struct {
 	}
 	// pingMu serializes latency measurements.
 	pingMu sync.Mutex
+	// measuringLater is set while a background measurement for "fastest"
+	// waits or runs (measureLater).
+	measuringLater atomic.Bool
 	// pingPass is the pass of measurements while the proxy is off, reused
 	// until shortly before it expires; pingMu guards it.
 	pingPass *guardian.ProxyPassInfo

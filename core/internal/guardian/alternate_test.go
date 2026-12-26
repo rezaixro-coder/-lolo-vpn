@@ -262,3 +262,27 @@ type dialErrorWrapper struct{ err error }
 
 func (w *dialErrorWrapper) Error() string { return "Get \"https://vpn.mozilla.org\": " + w.err.Error() }
 func (w *dialErrorWrapper) Unwrap() error { return w.err }
+
+// The route that reached Guardian stays first while it keeps working: each
+// success (spaced by tokenRouteRefresh) extends it, so a network where the
+// direct route is closed does not wait out that route again after a while.
+func TestTokenRouteStaysWhileItWorks(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "routes.json")
+	cache := &tokenRouteCache{path: path}
+	previous := tokenRoutesCache.Load()
+	t.Cleanup(func() { tokenRoutesCache.Store(previous) })
+	tokenRoutesCache.Store(cache)
+	now := time.Now()
+	cache.remember("net", "alternate", now)
+	later := now.Add(tokenRouteTTL - time.Minute)
+	cache.remember("net", "alternate", later)
+	if got := cache.preferred("net", now.Add(tokenRouteTTL+time.Minute)); got.Route != "alternate" {
+		t.Fatalf("preferred %q after it kept working, want alternate", got.Route)
+	}
+	// A success right after another does not rewrite it.
+	until := cache.last.Until
+	cache.remember("net", "alternate", later.Add(time.Second))
+	if !cache.last.Until.Equal(until) {
+		t.Fatal("a success within tokenRouteRefresh extended the route")
+	}
+}

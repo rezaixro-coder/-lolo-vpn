@@ -419,6 +419,13 @@ func rebuildNeedsPass(cause error) bool {
 	return errors.As(cause, &connectErr) || errors.Is(cause, ErrNoUsableSession)
 }
 
+// refusedPass reports whether cause is Mozilla refusing a tunnel (a CONNECT
+// 401, 403, or 407): the pass may be what it refused.
+func refusedPass(cause error) bool {
+	var connectErr *proxyConnectHTTPError
+	return errors.As(cause, &connectErr)
+}
+
 // rebuildSession replaces failedSession (nil: no session could be taken)
 // after a tunnel failure caused by cause.
 func (c *Controller) rebuildSession(failedSession *managedSession, cause error) error {
@@ -510,6 +517,22 @@ func (c *Controller) replaceSessionLocked(failed *managedSession, cause error) (
 			return false, err
 		}
 		// The pass is about to expire: a new one is due anyway.
+	}
+	// Mozilla refused the pass: a later wake must not use it again.
+	if c.accounts != nil && refusedPass(cause) {
+		c.mu.Lock()
+		ms := failed
+		if ms == nil {
+			ms = c.current
+		}
+		token := ""
+		if ms != nil {
+			token = ms.rawToken
+		}
+		c.mu.Unlock()
+		if token != "" {
+			c.accounts.ForgetPass(token)
+		}
 	}
 
 	if wait := c.passBackoff.wait(newPassSteps, now); wait > 0 {

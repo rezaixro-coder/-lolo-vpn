@@ -95,6 +95,38 @@ class _DelayApi implements CoreApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A core that is connecting, then connected and confirmed by a test; it
+/// counts the status reads.
+class _ConnectingApi implements CoreApi {
+  int reads = 0;
+  bool pending = true;
+
+  @override
+  Future<CoreStatus> status() async {
+    reads++;
+    return CoreStatus.fromJson({
+      'state': {'phase': 'running', 'message': 'Proxy running'},
+      'proxy': <String, Object?>{},
+      'connect_pending': pending,
+      if (!pending)
+        'last_test': {
+          'ok': true,
+          'at': DateTime.now().toUtc().toIso8601String(),
+          'response_ms': 90,
+        },
+    });
+  }
+
+  @override
+  Future<AccountList> accounts() async => AccountList.fromJson({});
+
+  @override
+  void close() {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   group('the delay is measured again', () {
     Future<int> measured(
@@ -186,6 +218,40 @@ void main() {
     expect(core.unavailable?.problem, CoreProblem.notAnswering);
     await core.refresh();
     expect(core.unavailable, isNull, reason: 'it answers again');
+    core.dispose();
+  });
+
+  // While the core connects, the app reads it more often than its poll, so
+  // "Connected" shows the moment it is; once confirmed it goes back to the
+  // poll.
+  test('reads the status quicker while connecting', () async {
+    final api = _ConnectingApi();
+    final core = CoreController(
+      () async => api,
+      pollInterval: const Duration(hours: 1),
+    );
+    core.start();
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    expect(api.reads, greaterThanOrEqualTo(3));
+
+    api.pending = false;
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    expect(core.status?.confirmedBy(core.lastTest), isTrue);
+    final reads = api.reads;
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    expect(api.reads, reads, reason: 'confirmed: back to the poll');
+    core.dispose();
+  });
+
+  test('not quicker off the screen', () async {
+    final api = _ConnectingApi();
+    final core = CoreController(
+      () async => api,
+      pollInterval: const Duration(hours: 1),
+    )..onScreen = false;
+    core.start();
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    expect(api.reads, 1);
     core.dispose();
   });
 }

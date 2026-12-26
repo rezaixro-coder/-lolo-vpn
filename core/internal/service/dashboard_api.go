@@ -759,15 +759,19 @@ var (
 )
 
 // runConnectionTest tests engine and records the result and, from it, the
-// public IP.
+// public IP. The result is recorded as soon as the test request came back:
+// the app shows the connection as connected from that moment, and the
+// public IP (VerifyExit, a few more requests through the tunnel, which
+// once kept "Connecting" on screen for seconds after the connection
+// worked) follows on the same record when it is found.
 func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Controller, why string) proxy.ConnectionTestResult {
-	result := proxy.RunConnectionTest(controller, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout)
+	result := proxy.RunConnectionTest(controller, proxy.ConnectionTestURL, 0, proxy.ConnectionTestTimeout)
 	// The session under the test was replaced while it ran (a reconnect on
 	// a new network, a renewal): that says nothing about the connection, so
 	// the test runs again at once on the session in place now.
 	if !result.OK && proxy.SessionReplaced(result.Error) {
 		if again := engine.reserve(); again != nil {
-			result = proxy.RunConnectionTest(again, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout)
+			result = proxy.RunConnectionTest(again, proxy.ConnectionTestURL, 0, proxy.ConnectionTestTimeout)
 			engine.releaseFunc()()
 		}
 	}
@@ -777,7 +781,7 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 	if !result.OK && result.ErrorCode == proxy.FailureTestSite && d.currentEngine() == engine {
 		time.Sleep(testSiteRetry)
 		if again := engine.reserve(); again != nil {
-			result = proxy.RunConnectionTest(again, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout)
+			result = proxy.RunConnectionTest(again, proxy.ConnectionTestURL, 0, proxy.ConnectionTestTimeout)
 			engine.releaseFunc()()
 		}
 	}
@@ -792,12 +796,11 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 			return proxy.ConnectionTestResult{}, false
 		}
 		defer engine.releaseFunc()()
-		return proxy.RunConnectionTest(again, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout), true
+		return proxy.RunConnectionTest(again, proxy.ConnectionTestURL, 0, proxy.ConnectionTestTimeout), true
 	})
 	if !result.OK {
 		result.ErrorCode = checkedFailure(result.ErrorCode)
 	}
-	exit := result.Exit()
 	d.mu.Lock()
 	if d.engine == engine && passStands(d.lastTest, d.lastPassAt, result) {
 		passed := *d.lastTest
@@ -806,12 +809,10 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 		return passed
 	}
 	if d.engine == engine && !d.off {
-		d.lastTest = &result
+		recorded := result
+		d.lastTest = &recorded
 		if result.OK {
 			d.lastPassAt = time.Now()
-		}
-		if exit.IP() != "" {
-			d.exit = &exit
 		}
 	}
 	d.mu.Unlock()
@@ -823,6 +824,8 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 		// Mozilla works now: WARP's identity is made for a day it does not.
 		go d.provisionWarp()
 	}
+	result = d.findExit(engine, controller, result)
+	exit := result.Exit()
 	// The app asks for a test as the proxy connects, right after the one
 	// the proxy runs itself: the same answer again is not logged twice.
 	logPass := logx.Info
@@ -833,6 +836,45 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 	if selected, _ := engine.selection(); selected.CountryCode != "" && exit.CountryCode != "" && !strings.EqualFold(selected.CountryCode, exit.CountryCode) && !selected.IsRecommended() {
 		code := selected.CountryCode
 		logx.Warn("public IP country differs from the selected location configured_country_code=%s public_ip_country_code=%s", code, exit.CountryCode)
+	}
+	return result
+}
+
+// verifyExit is proxy.VerifyExit; tests replace it.
+var verifyExit = func(c *proxy.Controller, timeout time.Duration) (proxy.ExitProbeResult, error) {
+	return proxy.VerifyExit(c, timeout)
+}
+
+// findExit looks up the public IP of a passed test through controller and
+// adds it to result and to the test recorded for it (unless a newer test
+// replaced that one meanwhile); exitCheckTimeout 0 skips it.
+func (d *Daemon) findExit(engine *proxyEngine, controller *proxy.Controller, result proxy.ConnectionTestResult) proxy.ConnectionTestResult {
+	if exitCheckTimeout <= 0 {
+		return result
+	}
+	exit, err := verifyExit(controller, exitCheckTimeout)
+	if err != nil {
+		result.ExitError = err.Error()
+	} else {
+		result.ExitIPv4, result.ExitIPv6 = exit.IPv4, exit.IPv6
+		result.ExitCountry, result.ExitCity, result.ExitNetwork = exit.CountryCode, exit.City, exit.Network
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.engine != engine || d.off {
+		return result
+	}
+	// The record is this test's, or a newer delay figure on it
+	// (RefreshDelay), still without a public IP.
+	if last := d.lastTest; last != nil && last.OK && !last.At.Before(result.At) &&
+		last.ExitIPv4 == "" && last.ExitIPv6 == "" && last.ExitError == "" {
+		updated := *last
+		updated.ExitIPv4, updated.ExitIPv6, updated.ExitError = result.ExitIPv4, result.ExitIPv6, result.ExitError
+		updated.ExitCountry, updated.ExitCity, updated.ExitNetwork = result.ExitCountry, result.ExitCity, result.ExitNetwork
+		d.lastTest = &updated
+	}
+	if exit.IP() != "" {
+		d.exit = &exit
 	}
 	return result
 }

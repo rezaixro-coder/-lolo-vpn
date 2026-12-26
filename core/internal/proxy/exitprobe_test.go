@@ -197,3 +197,46 @@ func TestVerifyExitTakesTheCountryFromCloudflare(t *testing.T) {
 		t.Fatalf("got %+v %v", got, err)
 	}
 }
+
+// An exit whose IPv6 service never answers (no IPv6 at Mozilla's exit, a
+// service that hangs) no longer holds the public IP for the whole timeout:
+// once IPv4 answered, the others get exitLateGrace.
+func TestVerifyExitDoesNotWaitOutAHangingFamily(t *testing.T) {
+	release := make(chan struct{})
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/trace4":
+			fmt.Fprint(w, "ip=203.0.113.8\nloc=NL\n")
+		default:
+			select {
+			case <-release:
+			case <-r.Context().Done():
+			}
+		}
+	}))
+	defer server.Close()
+	defer close(release)
+	pool := x509.NewCertPool()
+	pool.AddCert(server.Certificate())
+	exitProbeRoots = pool
+	oldV4, oldV6, oldDetails, oldGrace := exitCheckIPv4URLs, exitCheckIPv6URLs, exitDetailsURLs, exitLateGrace
+	t.Cleanup(func() {
+		exitProbeRoots, exitCheckIPv4URLs, exitCheckIPv6URLs, exitDetailsURLs, exitLateGrace = nil, oldV4, oldV6, oldDetails, oldGrace
+	})
+	exitCheckIPv4URLs = []string{"https://example.com/trace4"}
+	exitCheckIPv6URLs = []string{"https://example.com/hang6", "https://example.com/hang6b"}
+	exitDetailsURLs = []string{"https://example.com/hang-details"}
+	exitLateGrace = 200 * time.Millisecond
+
+	started := time.Now()
+	got, err := VerifyExit(tunnelToAddr(server.Listener.Addr().String()), 5*time.Second)
+	took := time.Since(started)
+	if err != nil || got.IPv4 != "203.0.113.8" || got.IPv6 != "" || got.CountryCode != "NL" {
+		t.Fatalf("got %+v %v", got, err)
+	}
+	// Before: both IPv6 services in turn, 2 x 5 s.
+	if took > 2*time.Second {
+		t.Fatalf("the public IP took %s; a hanging IPv6 service held it", took)
+	}
+	t.Logf("public IP found in %s with IPv6 hanging (was 10s: two IPv6 services timing out in turn)", took.Round(time.Millisecond))
+}

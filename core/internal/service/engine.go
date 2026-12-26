@@ -166,8 +166,16 @@ func (d *Daemon) connectEngine(ctx context.Context, e *proxyEngine) (*proxy.Cont
 
 	listed := make(chan []serverlist.Country, 1)
 	go func() { listed <- d.refreshLocations(cfg) }()
+	// The server it will most likely be (the one set, or the one chosen
+	// before) is connected to while the pass comes; a different choice
+	// leaves that connection unused.
+	if expected, _ := d.expectedSelection(cfg); expected.Addr != "" {
+		if expectedURL, err := proxy.NormalizeURL(expected.Addr); err == nil {
+			defer proxy.PrewarmUpstream(expectedURL, expected, e.upstream.Transports, e.upstream.Timeout)()
+		}
+	}
 	passCtx, cancel := context.WithTimeout(ctx, proxy.PassRenewTimeout)
-	auth, pass, err := d.pool.AcquirePass(passCtx, e.upstream.Guardian)
+	auth, pass, err := d.pool.WakePass(passCtx, e.upstream.Guardian)
 	cancel()
 	if err != nil {
 		return nil, err
@@ -333,12 +341,6 @@ func (d *Daemon) connectEngine(ctx context.Context, e *proxyEngine) (*proxy.Cont
 // and session for the same server (or the one the failover moved to),
 // without selecting or measuring again. idle.wakeMu is held.
 func (d *Daemon) reconnectEngine(ctx context.Context, e *proxyEngine) (*proxy.Controller, error) {
-	passCtx, cancel := context.WithTimeout(ctx, proxy.PassRenewTimeout)
-	auth, pass, err := d.pool.AcquirePass(passCtx, e.upstream.Guardian)
-	cancel()
-	if err != nil {
-		return nil, err
-	}
 	if e.upstream.Failover != nil {
 		if selected, _ := e.selection(); selected.Addr != "" && selected.Addr != e.upstream.Server.Addr {
 			if proxyURL, err := proxy.NormalizeURL(selected.Addr); err == nil {
@@ -346,9 +348,18 @@ func (d *Daemon) reconnectEngine(ctx context.Context, e *proxyEngine) (*proxy.Co
 			}
 		}
 	}
+	transports := e.wakeTransports()
+	// The server is known: it is connected to while the pass comes.
+	defer proxy.PrewarmUpstream(e.upstream.ProxyURL, e.upstream.Server, transports, e.upstream.Timeout)()
+	passCtx, cancel := context.WithTimeout(ctx, proxy.PassRenewTimeout)
+	auth, pass, err := d.pool.WakePass(passCtx, e.upstream.Guardian)
+	cancel()
+	if err != nil {
+		return nil, err
+	}
 	cfg := e.upstream
 	cfg.Auth, cfg.Pass = auth, pass
-	cfg.Transports = e.wakeTransports()
+	cfg.Transports = transports
 	controller, err := proxy.NewController(cfg)
 	if err != nil {
 		if next, ok := cfg.Failover.Failed(cfg.Location, fallbackList(cfg.Fallback), cfg.Server, err); ok {

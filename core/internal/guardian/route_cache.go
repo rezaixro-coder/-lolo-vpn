@@ -15,7 +15,17 @@ import (
 	"github.com/rezaixro-coder/-lolo-vpn/core/internal/securefile"
 )
 
-const tokenRouteTTL = 30 * time.Minute
+// tokenRouteTTL is how long the route that last reached Guardian on a
+// network is tried first there, counted from its last success: on a
+// network where the direct route is closed, every pass request (a connect
+// included) otherwise waits out the direct route's timeout first once the
+// preference lapsed. A preferred route that fails is forgotten at once.
+const tokenRouteTTL = 3 * time.Hour
+
+// tokenRouteRefresh is how much of tokenRouteTTL must have passed before a
+// success of the same route extends it, so a pass renewal does not write
+// the file each time.
+const tokenRouteRefresh = 10 * time.Minute
 
 type savedTokenRoute struct {
 	Network string    `json:"network"`
@@ -80,7 +90,8 @@ func (c *tokenRouteCache) remember(network, route string, now time.Time) {
 	if tokenRoutesCache.Load() != c {
 		return
 	}
-	if c.last.Network == network && c.last.Route == route && now.Before(c.last.Until) {
+	if c.last.Network == network && c.last.Route == route && now.Before(c.last.Until) &&
+		c.last.Until.Sub(now) > tokenRouteTTL-tokenRouteRefresh {
 		return
 	}
 	c.last = savedTokenRoute{Network: network, Route: route, Until: now.Add(tokenRouteTTL)}

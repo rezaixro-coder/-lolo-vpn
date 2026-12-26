@@ -77,6 +77,25 @@ type h2ProxySession struct {
 }
 
 func newH2ProxySession(proxyURL *url.URL, token string, timeout time.Duration) (*h2ProxySession, error) {
+	// The connection opened ahead while the pass was fetched
+	// (PrewarmUpstream), when there is one.
+	ctx := context.Background()
+	if timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, timeout)
+		defer cancel()
+	}
+	if proxyTLS, raw, err, ok := takePrewarmed(ctx, proxyHostOf(proxyURL), alpnH2); ok {
+		if err != nil {
+			return nil, err
+		}
+		session, err := h2SessionOn(proxyTLS, raw, proxyHostOf(proxyURL), token, timeout)
+		if err != nil {
+			return nil, err
+		}
+		logx.Debug("upstream HTTP/2 session established on the connection opened ahead proxy=%s", session.proxyHost)
+		return session, nil
+	}
 	session, err := dialH2ProxySession(context.Background(), proxyURL, token, timeout)
 	if err != nil {
 		return nil, err
@@ -105,7 +124,12 @@ func dialH2ProxySession(ctx context.Context, proxyURL *url.URL, token string, ti
 	if err != nil {
 		return nil, err
 	}
+	return h2SessionOn(proxyTLS, raw, proxyHost, token, timeout)
+}
 
+// h2SessionOn starts an HTTP/2 session on proxyTLS, a TLS connection to
+// proxyHost that agreed on HTTP/2.
+func h2SessionOn(proxyTLS net.Conn, raw *watchedConn, proxyHost, token string, timeout time.Duration) (*h2ProxySession, error) {
 	transport, err := newUpstreamH2Transport()
 	if err != nil {
 		_ = proxyTLS.Close()

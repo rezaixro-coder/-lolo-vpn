@@ -30,10 +30,78 @@ type AccountPool struct {
 
 	mu    sync.Mutex
 	auths map[string]*runtimeAuth
+	// kept is the newest pass each account got (keepPass), by account ID,
+	// for WakePass.
+	kept map[string]keptPass
 }
 
+// keptPass is a pass an account got from Guardian, and where from.
+type keptPass struct {
+	endpoint string
+	pass     *guardian.ProxyPassInfo
+}
+
+// wakePassMinLeft is how long a kept pass must still be valid for WakePass
+// to use it: more than the renewal lead, so the new controller does not
+// renew it at once.
+const wakePassMinLeft = proxyPassRenewLead + 2*time.Minute
+
 func NewAccountPool(store *accounts.Store, mgr *accounts.Manager) *AccountPool {
-	return &AccountPool{store: store, mgr: mgr, auths: make(map[string]*runtimeAuth)}
+	return &AccountPool{store: store, mgr: mgr, auths: make(map[string]*runtimeAuth), kept: make(map[string]keptPass)}
+}
+
+// keepPass keeps pass, the newest the account got, for WakePass.
+func (p *AccountPool) keepPass(accountID, endpoint string, pass *guardian.ProxyPassInfo) {
+	if p == nil || pass == nil || pass.RawToken == "" {
+		return
+	}
+	p.mu.Lock()
+	p.kept[accountID] = keptPass{endpoint: endpoint, pass: pass}
+	p.mu.Unlock()
+}
+
+// ForgetPass drops the kept pass whose token is raw (Mozilla refused it),
+// or every kept pass when raw is empty (the connection starts again from
+// nothing).
+func (p *AccountPool) ForgetPass(raw string) {
+	if p == nil {
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for id, k := range p.kept {
+		if raw == "" || k.pass.RawToken == raw {
+			delete(p.kept, id)
+		}
+	}
+}
+
+// WakePass is AcquirePass for a connection being opened (a wake): the pass
+// the account to use got last is used again while it is valid for a while
+// yet, as Firefox does, which saves the Guardian request (seconds, on a
+// network where Guardian is reached only by a detour) before the
+// connection. Otherwise, and for anything but the account the manager
+// picks first, it is AcquirePass. Renewals always use AcquirePass.
+func (p *AccountPool) WakePass(ctx context.Context, endpoint string) (*runtimeAuth, *guardian.ProxyPassInfo, error) {
+	if acc, err := p.mgr.Candidate(nil); err == nil {
+		p.mu.Lock()
+		k, ok := p.kept[acc.ID]
+		p.mu.Unlock()
+		if ok && k.endpoint == endpoint && time.Until(k.pass.ExpiresAt()) > wakePassMinLeft && !isQuotaExhausted(k.pass) {
+			if auth, err := p.AuthFor(acc); err == nil && auth.Token != nil && auth.Token.RefreshToken != "" {
+				previous, hadActive := p.mgr.Active()
+				if !hadActive || previous.ID != acc.ID {
+					if err := p.mgr.Activate(acc.ID); err != nil {
+						logx.Warn("persisting active account failed account=%s err=%s", logx.Email(acc.Name()), logx.Err(err))
+					}
+					p.logSelected(acc, previous, hadActive)
+				}
+				logx.Debug("using the account's proxy pass again account=%s expires=%s", logx.Email(acc.Name()), k.pass.ExpiresAt().Format(time.RFC3339))
+				return auth, k.pass, nil
+			}
+		}
+	}
+	return p.AcquirePass(ctx, endpoint)
 }
 
 // AuthFor returns the cached or stored credentials of an account.
@@ -108,6 +176,7 @@ func (p *AccountPool) AcquirePass(ctx context.Context, endpoint string) (*runtim
 		auth, pass, err := p.passFor(ctx, endpoint, acc)
 		switch outcome := p.Record(acc, pass, err); outcome {
 		case accountUsable:
+			p.keepPass(acc.ID, endpoint, pass)
 			if err := p.mgr.Activate(acc.ID); err != nil {
 				logx.Warn("persisting active account failed account=%s err=%s", logx.Email(acc.Name()), logx.Err(err))
 			}

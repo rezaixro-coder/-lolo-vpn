@@ -41,7 +41,8 @@ type connectAttempt struct {
 // Restart starts the connection again from nothing, as the phone
 // notification's Restart asks when it seems stuck: the engine stops (and
 // its connections with it), the WARP kept for the next connection ends,
-// Mozilla's servers that failed are tried again, and it connects as the
+// Mozilla's servers that failed are tried again, a new pass is fetched,
+// and it connects as the
 // Connect button does, with the new engine.
 func (d *Daemon) Restart() {
 	logx.Info("the connection restarts, as the user asked")
@@ -50,6 +51,7 @@ func (d *Daemon) Restart() {
 	d.wentOff()
 	d.endIdleWarp(d.warpIdle.Load(), "the user restarted the connection")
 	proxy.ForgetEdgeFailures()
+	d.pool.ForgetPass("")
 	d.connect(stale)
 }
 

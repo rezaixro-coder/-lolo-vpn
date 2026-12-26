@@ -106,8 +106,15 @@ class CoreService : VpnService() {
             if (on && usesVpn(this@CoreService) && routingEnabled(this@CoreService) && appMode(this@CoreService) == MODE_EXCLUDE) {
                 checkSuggested()
             }
-            // The speed changes all the time: shown, it is read more often.
-            main.postDelayed(this, if (showSpeed(this@CoreService)) SPEED_POLL_MS else COUNTRY_POLL_MS)
+            // While it connects, the moment it is connected is shown at
+            // once (the core reports it, nothing more is asked of it); the
+            // speed changes all the time: shown, it is read more often.
+            val next = when {
+                !connected && !offline -> CONNECTING_POLL_MS
+                showSpeed(this@CoreService) -> SPEED_POLL_MS
+                else -> COUNTRY_POLL_MS
+            }
+            main.postDelayed(this, next)
         }
     }
 
@@ -664,6 +671,7 @@ class CoreService : VpnService() {
         private const val TAG = "CoreService"
 
         private const val COUNTRY_POLL_MS = 3000L
+        private const val CONNECTING_POLL_MS = 500L
         private const val SPEED_POLL_MS = 2000L
 
         /** A country's flag emoji: its code in regional indicator letters. */

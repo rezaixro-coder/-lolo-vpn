@@ -48,8 +48,22 @@ class CoreController extends ChangeNotifier {
   Timer? _timer;
 
   /// A quick retry while the core is starting, so the app shows it as soon
-  /// as its API answers rather than at the next poll.
+  /// as its API answers rather than at the next poll; also the quicker
+  /// reads while the connection is being made ([connectingPoll]).
   Timer? _quick;
+
+  /// How often the status is read while the connection is being made, on
+  /// the screen: "Connected" shows the moment the core says so rather than
+  /// up to a whole [pollInterval] later. It reads only the local core.
+  static const connectingPoll = Duration(milliseconds: 500);
+
+  /// How long after the core last said it was connecting the quicker reads
+  /// go on while the connection is not confirmed yet: its own test follows
+  /// the connection.
+  static const _confirmWindow = Duration(seconds: 30);
+
+  /// When a read last saw the core connecting (CoreStatus.connectPending).
+  DateTime? _pendingSeenAt;
   bool _polling = false;
   int _tick = 0;
 
@@ -114,7 +128,10 @@ class CoreController extends ChangeNotifier {
 
   /// Reads the status, and the accounts every third tick (the core reads
   /// them from disk). [accountsToo] reads them now.
-  Future<void> refresh({bool accountsToo = false}) async {
+  Future<void> refresh({bool accountsToo = false}) =>
+      _refresh(accountsToo: accountsToo);
+
+  Future<void> _refresh({bool accountsToo = false, bool quick = false}) async {
     if (_polling || _disposed) return;
     _polling = true;
     try {
@@ -122,8 +139,10 @@ class CoreController extends ChangeNotifier {
       // Flags the app does not carry come from this core.
       RemoteFlags.use(api);
       final next = await api.status();
-      final readAccounts = accountsToo || accounts == null || _tick % 3 == 0;
-      _tick++;
+      // A quicker read while connecting leaves the accounts to the polls.
+      final readAccounts =
+          accountsToo || accounts == null || (!quick && _tick % 3 == 0);
+      if (!quick) _tick++;
       status = next;
       // The phone's VPN while on; the computer's proxy, which always runs,
       // in either mode.
@@ -163,9 +182,33 @@ class CoreController extends ChangeNotifier {
             _timer != null) {
           _quick?.cancel();
           _quick = Timer(const Duration(milliseconds: 250), refresh);
+        } else if (_timer != null &&
+            pollInterval > connectingPoll &&
+            connecting(DateTime.now())) {
+          _quick?.cancel();
+          _quick = Timer(connectingPoll, () => _refresh(quick: true));
         }
       }
     }
+  }
+
+  /// Whether the status is read quicker now ([connectingPoll]): the app is
+  /// on the screen and the core is connecting, or connected less than
+  /// [_confirmWindow] ago and not yet confirmed by a test.
+  @visibleForTesting
+  bool connecting(DateTime now) {
+    final s = status;
+    if (s == null || !onScreen || unavailable != null) return false;
+    if (s.connectPending) {
+      _pendingSeenAt = now;
+      return true;
+    }
+    final seen = _pendingSeenAt;
+    if (seen == null || now.difference(seen) > _confirmWindow) return false;
+    return s.proxyOn &&
+        s.state.phase == Phase.running &&
+        !s.noNetwork &&
+        !s.confirmedBy(lastTest);
   }
 
   void _lost(CoreUnavailable problem) {

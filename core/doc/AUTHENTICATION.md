@@ -131,7 +131,7 @@ Terminal failures are reported, not hammered: `reauth_required` (FxA rejected th
 
 ## Recovery and quota
 
-Production Guardian token GET and HEAD requests try a plain direct connection first. After a connection failure or HTTP 406 they try the connection profile's alternate address over HTTP/2 when available, then direct TLS with the configured fragmentation, then relay recovery if available. Automatic fragmentation tries SNI, first-byte, and TLS record in that order. The URL, HTTP Host, TLS server name, and certificate verification still identify Guardian. Once a route returns a usable ProxyPass, that route is tried first on the same network for 30 minutes. If it fails or becomes unavailable, the other routes are tried in their usual order.
+Production Guardian token GET and HEAD requests try a plain direct connection first. After a connection failure or HTTP 406 they try the connection profile's alternate address over HTTP/2 when available, then direct TLS with the configured fragmentation, then relay recovery if available. Automatic fragmentation tries SNI, first-byte, and TLS record in that order. The URL, HTTP Host, TLS server name, and certificate verification still identify Guardian. Once a route returns a usable ProxyPass, that route is tried first on the same network for 3 hours from its last success (each success, at most every 10 minutes, extends it). If it fails or becomes unavailable, the other routes are tried in their usual order.
 
 Startup, renewal, quota checks, and manual account switches all obtain passes through `AccountPool.AcquirePass`; tests that build a controller without an account pool exercise the same recovery through `acquireUsablePass` with one fixed auth.
 

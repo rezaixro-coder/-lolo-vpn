@@ -323,10 +323,19 @@ func (d *Daemon) lastPings() ([]proxy.LocationPing, time.Time) {
 // resolveFastestCountry returns the country code to use for
 // proxy.country = "fastest": from a recent measurement, or measured now
 // with token. It returns "" (the recommended location) when nothing could
-// be measured.
+// be measured. With only an old measurement, or none since the program
+// started but a location it connected to before, it connects there at
+// once and measures the locations again in the background (every location
+// measured first was many seconds before connecting, more on a network
+// where some do not answer); the next connection takes the new fastest.
 func (d *Daemon) resolveFastestCountry(ctx context.Context, token string) string {
 	results, at := d.lastPings()
 	if time.Since(at) > pingReuseAge {
+		if code, ok := d.lastFastest(results); ok {
+			logx.Info("fastest location: connecting to the last one while the locations are measured again country_code=%s", code)
+			d.measureLater(token)
+			return code
+		}
 		results, _ = d.measureLocations(ctx, token, nil, false, PingProgress{}, warpActive.Load())
 	}
 	best, ok := proxy.FastestLocation(results)
@@ -336,4 +345,50 @@ func (d *Daemon) resolveFastestCountry(ctx context.Context, token string) string
 	}
 	logx.Info("fastest location selected country_code=%s ping_ms=%d", best.Code, best.PingMS)
 	return best.Code
+}
+
+// lastFastest is the location to connect to while the locations are
+// measured again: the fastest of an old measurement, else the location of
+// the server the proxy last connected to, when the list still has it.
+func (d *Daemon) lastFastest(old []proxy.LocationPing) (string, bool) {
+	if best, ok := proxy.FastestLocation(old); ok && best.Code != "" {
+		return best.Code, true
+	}
+	last, ok := proxy.PersistedSelection(d.paths.Selection, "")
+	if !ok || last.IsRecommended() || len(last.CountryCode) != 2 {
+		return "", false
+	}
+	d.mu.Lock()
+	countries := d.countries
+	d.mu.Unlock()
+	if len(proxy.LocationCandidates(countries, last.CountryCode)) == 0 {
+		return "", false
+	}
+	return strings.ToUpper(last.CountryCode), true
+}
+
+// fastestMeasureDelay is how long after the connection the background
+// measurement (measureLater) starts: the connection's first requests go
+// first.
+var fastestMeasureDelay = 5 * time.Second
+
+// measureLater measures every location in the background, once at a time,
+// for the next "fastest" choice.
+func (d *Daemon) measureLater(token string) {
+	if !d.measuringLater.CompareAndSwap(false, true) {
+		return
+	}
+	time.AfterFunc(fastestMeasureDelay, func() {
+		defer d.measuringLater.Store(false)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		go func() {
+			select {
+			case <-d.stop:
+				cancel()
+			case <-ctx.Done():
+			}
+		}()
+		d.measureLocations(ctx, token, nil, false, PingProgress{}, warpActive.Load())
+	})
 }

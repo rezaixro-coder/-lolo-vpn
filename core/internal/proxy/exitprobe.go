@@ -79,19 +79,56 @@ func ExitProbeHost(rawURL string) string {
 	return probeURL.Hostname()
 }
 
+// exitLateGrace is how long VerifyExit still waits for the other answers
+// once one address family answered: an exit without IPv6, or a service that
+// does not answer, would otherwise hold the result for its whole timeout,
+// twice (each family asks two services in turn).
+var exitLateGrace = 1500 * time.Millisecond
+
 // VerifyExit finds the public IPv4 and IPv6 address of the exit through
 // opener, both at once; timeout applies to each service asked. It fails
-// only when neither family answers.
+// only when neither family answers. Once one family answered, the others
+// get exitLateGrace more; what has not come by then is left out.
 func VerifyExit(opener tunnelOpener, timeout time.Duration) (ExitProbeResult, error) {
 	type answer struct {
 		result ExitProbeResult
 		err    error
+		done   bool
 	}
 	v4, v6, more := make(chan answer, 1), make(chan answer, 1), make(chan answer, 1)
-	go func() { r, err := askFamily(opener, exitCheckIPv4URLs, false, timeout); v4 <- answer{r, err} }()
-	go func() { r, err := askFamily(opener, exitCheckIPv6URLs, true, timeout); v6 <- answer{r, err} }()
-	go func() { r, err := askDetails(opener, exitDetailsURLs, timeout); more <- answer{r, err} }()
-	a4, a6, details := <-v4, <-v6, <-more
+	go func() { r, err := askFamily(opener, exitCheckIPv4URLs, false, timeout); v4 <- answer{r, err, true} }()
+	go func() { r, err := askFamily(opener, exitCheckIPv6URLs, true, timeout); v6 <- answer{r, err, true} }()
+	go func() { r, err := askDetails(opener, exitDetailsURLs, timeout); more <- answer{r, err, true} }()
+	var a4, a6, details answer
+	var grace <-chan time.Time
+	var timer *time.Timer
+wait:
+	for pending := 3; pending > 0; pending-- {
+		select {
+		case a4 = <-v4:
+		case a6 = <-v6:
+		case details = <-more:
+		case <-grace:
+			// The grace ran out: what is still asking is left out.
+			break wait
+		}
+		if grace == nil && (a4.done && a4.err == nil || a6.done && a6.err == nil) {
+			timer = time.NewTimer(exitLateGrace)
+			grace = timer.C
+		}
+	}
+	if timer != nil {
+		timer.Stop()
+	}
+	if !a4.done {
+		a4.err = errors.New("no answer in time")
+	}
+	if !a6.done {
+		a6.err = errors.New("no answer in time")
+	}
+	if !details.done {
+		details.err = errors.New("no answer in time")
+	}
 	if a4.err != nil && a6.err != nil {
 		return ExitProbeResult{}, fmt.Errorf("IPv4: %w; IPv6: %w", a4.err, a6.err)
 	}
