@@ -24,8 +24,12 @@ type session struct {
 	server  *Server
 	dev     device
 	filters io.Closer
-	dns     *tun.FakeDNS
-	dial    tun.Dialer
+	// killSwitch: the core asked for the kill switch (tun.kill_switch);
+	// blocking holds its filters while the TUN runs.
+	killSwitch bool
+	blocking   io.Closer
+	dns        *tun.FakeDNS
+	dial       tun.Dialer
 	// associate opens a UDP association with the core, for the UDP it takes:
 	// udpPorts.
 	associate tun.UDPDialer
@@ -98,18 +102,20 @@ func newSession(s *Server, owner *tunapi.Conn, client string, protocol int, m tu
 		associate: func(ctx context.Context) (*tun.UDPAssociation, error) {
 			return tun.SOCKS5Associate(ctx, m.Proxy, m.Username, m.Password)
 		},
-		protocol: protocol,
-		trusted:  []string{s.cfg.Self, client},
-		ctx:      ctx,
-		cancel:   cancel,
+		protocol:   protocol,
+		killSwitch: m.KillSwitch,
+		trusted:    []string{s.cfg.Self, client},
+		ctx:        ctx,
+		cancel:     cancel,
 	}
 	sess.setPrograms(m.Programs)
 	sess.setUDPPorts(m.UDPPorts)
 	cfg := tunstack.Config{
-		Name:  AdapterName,
-		Inet4: adapterV4,
-		Inet6: adapterV6,
-		MTU:   uint32(sessionMTU(m.MTU)),
+		Name:       AdapterName,
+		Inet4:      adapterV4,
+		Inet6:      adapterV6,
+		KillSwitch: m.KillSwitch,
+		MTU:        uint32(sessionMTU(m.MTU)),
 		Handler: tunstack.Handler{
 			DNS:     sess.dns.Answer,
 			TCP:     func(f *tunstack.Flow) { sess.forward(f.Source, f.Destination, f.Accept, f.Refuse) },
@@ -154,6 +160,16 @@ func (s *session) route() error {
 		return err
 	}
 	s.filters = filters
+	if s.killSwitch {
+		// Its failure leaves the TUN running without it, as before the
+		// setting: the core's status says the kill switch is not on.
+		if blocking, err := s.server.startKillSwitch(s.index, s.trusted); err != nil {
+			logx.Warn("TUN: the kill switch could not be set; the TUN runs without it err=%s", logx.Err(err))
+		} else {
+			s.blocking = blocking
+			logx.Info("TUN: kill switch on: nothing leaves outside the TUN while it runs")
+		}
+	}
 	go s.watch()
 	return nil
 }
@@ -192,6 +208,12 @@ func (s *session) close() {
 		if s.filters != nil {
 			if err := s.filters.Close(); err != nil {
 				logx.Warn("removing the DNS filters failed err=%s", logx.Err(err))
+			}
+		}
+		// Last: the TUN is gone, and the user turned it off.
+		if s.blocking != nil {
+			if err := s.blocking.Close(); err != nil {
+				logx.Warn("removing the kill switch failed err=%s", logx.Err(err))
 			}
 		}
 		if s.dev != nil {

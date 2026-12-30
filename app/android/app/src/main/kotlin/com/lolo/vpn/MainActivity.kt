@@ -277,6 +277,16 @@ class MainActivity : FlutterActivity() {
                 "abi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "")
                 "isTv" -> result.success(isTv(resources.configuration))
                 "routingCountries" -> inBackground(result) { routingCountries() }
+                // Android's VPN settings, where "Always-on VPN" and "Block
+                // connections without VPN" are (the kill switch on Android).
+                "openVpnSettings" -> {
+                    try {
+                        startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        result.success(true)
+                    } catch (e: ActivityNotFoundException) {
+                        result.success(false)
+                    }
+                }
                 "openUrl" -> {
                     val url = call.argument<String>("url") ?: ""
                     val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))

@@ -126,6 +126,11 @@ func restoreFilters() error {
 	return errors.Join(errs...)
 }
 
+// startKillSwitch: not written for macOS; the TUN runs without it.
+func startKillSwitch(uint32, []string) (io.Closer, error) {
+	return nil, errors.New("the kill switch is not available on macOS")
+}
+
 // flushDNSCache drops the answers macOS keeps: the network's real ones
 // when the TUN starts, the TUN's fake ones (a minute's) when it stops.
 func flushDNSCache() {

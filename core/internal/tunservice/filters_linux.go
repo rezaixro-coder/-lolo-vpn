@@ -13,6 +13,10 @@ func startFilters(uint32, []string, bool) (io.Closer, error) { return nopCloser{
 
 func restoreFilters() error { return nil }
 
+// startKillSwitch: on Linux the kill switch is the TUN's strict route
+// (tunstack.Config.KillSwitch), set when the device opens.
+func startKillSwitch(uint32, []string) (io.Closer, error) { return nopCloser{}, nil }
+
 type nopCloser struct{}
 
 func (nopCloser) Close() error { return nil }

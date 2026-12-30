@@ -25,8 +25,9 @@ func platformOptions(o *tun.Options, cfg Config) {
 	o.IPRoute2TableIndex = routeTable
 	o.IPRoute2RuleIndex = ruleIndex
 	// Without an IPv6 address on the device, an unreachable rule keeps
-	// IPv6 from leaving outside it.
-	o.StrictRoute = cfg.BlockIPv6
+	// IPv6 from leaving outside it; the kill switch asks the same for
+	// everything.
+	o.StrictRoute = cfg.BlockIPv6 || cfg.KillSwitch
 }
 
 // CleanupStale removes the rules a TUN left when its process ended without

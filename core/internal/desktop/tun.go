@@ -43,6 +43,7 @@ type tunHost interface {
 	ReconnectUpstream()
 	TunPrograms() []config.TunProgram
 	TunMTU() int
+	TunKillSwitch() bool
 	TunUDPPorts() []proxy.PortRange
 	NoteRefusedUDP(program, path string)
 	TunUpstream() string
@@ -89,8 +90,10 @@ type tunSync struct {
 	// programs that skip the VPN, and udpPorts the UDP ports the core
 	// takes, as the service last got them.
 	protocol int
-	programs []tunapi.Program
-	udpPorts []tunapi.PortRange
+	// killSwitch is the kill switch the running TUN was opened with.
+	killSwitch bool
+	programs   []tunapi.Program
+	udpPorts   []tunapi.PortRange
 	// upstream is the upstream proxy last looked at, when, and the file
 	// name of its program on this computer, which skips the VPN.
 	upstream        string
@@ -175,6 +178,7 @@ func (t *tunSync) run(ctx context.Context) {
 		}
 		t.syncPrograms()
 		t.syncUDPPorts()
+		t.syncKillSwitch()
 		var events <-chan tunapi.Message
 		if t.conn != nil {
 			events = t.events
@@ -357,6 +361,18 @@ func (t *tunSync) syncUDPPorts() {
 	}
 }
 
+// syncKillSwitch opens the TUN again when tun.kill_switch changed while it
+// runs: the service sets the kill switch as the adapter opens (on Linux it
+// is the adapter's routes). The next round of run opens it.
+func (t *tunSync) syncKillSwitch() {
+	if t.conn == nil || t.host.TunKillSwitch() == t.killSwitch {
+		return
+	}
+	logx.Info("TUN: the kill switch was turned %s; opening the TUN again", map[bool]string{true: "on", false: "off"}[!t.killSwitch])
+	t.stop()
+	t.retryAt = time.Time{}
+}
+
 // tunError is why a start failed, with its status code.
 type tunError struct {
 	code string
@@ -389,7 +405,9 @@ func (t *tunSync) start(ctx context.Context) {
 	programs := tunPrograms(t.host.TunPrograms(), t.upstreamProgram)
 	udpPorts := tunUDPPorts(t.host.TunUDPPorts())
 	// tun.mtu; a service of an older protocol keeps its own.
-	reply, err := t.ask(conn, tunapi.Message{Type: tunapi.TypeOpen, Proxy: addr, Username: user, Password: password, Programs: programs, UDPPorts: udpPorts, MTU: t.host.TunMTU()})
+	// tun.kill_switch; a service that does not know it runs without.
+	killSwitch := t.host.TunKillSwitch()
+	reply, err := t.ask(conn, tunapi.Message{Type: tunapi.TypeOpen, Proxy: addr, Username: user, Password: password, Programs: programs, UDPPorts: udpPorts, MTU: t.host.TunMTU(), KillSwitch: killSwitch})
 	if err == nil && (reply.Type != tunapi.TypeOpened || reply.Interface == nil) {
 		err = fmt.Errorf("unexpected reply %q", reply.Type)
 	}
@@ -439,6 +457,7 @@ func (t *tunSync) start(ctx context.Context) {
 	}()
 	t.conn, t.events = conn, events
 	t.protocol, t.programs, t.udpPorts = tunapi.Common(peer.Protocol, peer.MinProtocol), programs, udpPorts
+	t.killSwitch = killSwitch
 	t.failures, t.retryAt = 0, time.Time{}
 	logx.Info("TUN on adapter=%q index=%d", iface.Name, iface.Index)
 	t.host.SetTunStatus(service.TunStatus{State: service.TunOn, ServiceVersion: serviceVersion})

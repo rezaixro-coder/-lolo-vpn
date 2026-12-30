@@ -42,8 +42,12 @@ type Config struct {
 	// BlockIPv6 refuses IPv6 outside the device when it has none (Linux:
 	// an unreachable rule with the routes; elsewhere the caller's filters).
 	BlockIPv6 bool
-	MTU       uint32
-	Handler   Handler
+	// KillSwitch routes everything into the device, with no way around it
+	// but the sockets bound to an interface (Linux: sing-tun's strict
+	// route; elsewhere the caller's filters).
+	KillSwitch bool
+	MTU        uint32
+	Handler    Handler
 }
 
 // Handler receives the device's flows. UDP to port 53 (to any address) is

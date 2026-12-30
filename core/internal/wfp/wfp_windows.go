@@ -39,7 +39,13 @@ const (
 )
 
 // Start adds the filters in one transaction.
-func Start(r Rules) (s *Session, err error) {
+func Start(r Rules) (*Session, error) {
+	return start(func(engine windows.Handle) error { return addFilters(engine, r) })
+}
+
+// start opens a dynamic session and adds its filters with add in one
+// transaction.
+func start(add func(engine windows.Handle) error) (s *Session, err error) {
 	name, _ := windows.UTF16PtrFromString("LOLO VPN TUN")
 	session := fwpmSession0{
 		displayData: fwpmDisplayData0{name: name},
@@ -57,7 +63,7 @@ func Start(r Rules) (s *Session, err error) {
 	if err := call(procFwpmTransactionBegin0, uintptr(engine), 0); err != nil {
 		return nil, fmt.Errorf("starting a filter transaction: %w", err)
 	}
-	if err := addFilters(engine, r); err != nil {
+	if err := add(engine); err != nil {
 		_ = call(procFwpmTransactionAbort0, uintptr(engine))
 		return nil, err
 	}
@@ -77,51 +83,64 @@ func (s *Session) Close() error {
 	return err
 }
 
-func addFilters(engine windows.Handle, r Rules) error {
+// sublayer adds filters to one sublayer of a session's transaction.
+type sublayer struct {
+	engine windows.Handle
+	key    windows.GUID
+}
+
+// addSublayer adds a sublayer of weight, described as description.
+func addSublayer(engine windows.Handle, description string, weight uint16) (*sublayer, error) {
 	key, err := windows.GenerateGUID()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	name, _ := windows.UTF16PtrFromString("LOLO VPN TUN")
-	description, _ := windows.UTF16PtrFromString("DNS only through the TUN adapter")
-	sublayer := fwpmSublayer0{
+	text, _ := windows.UTF16PtrFromString(description)
+	layer := fwpmSublayer0{
 		subLayerKey: key,
-		displayData: fwpmDisplayData0{name: name, description: description},
-		weight:      0xffff,
+		displayData: fwpmDisplayData0{name: name, description: text},
+		weight:      weight,
 	}
-	if err := call(procFwpmSubLayerAdd0, uintptr(engine), uintptr(unsafe.Pointer(&sublayer)), 0); err != nil {
-		return fmt.Errorf("adding the filter sublayer: %w", err)
+	if err := call(procFwpmSubLayerAdd0, uintptr(engine), uintptr(unsafe.Pointer(&layer)), 0); err != nil {
+		return nil, fmt.Errorf("adding the filter sublayer: %w", err)
 	}
-	both := []windows.GUID{fwpmLayerALEAuthConnectV4, fwpmLayerALEAuthConnectV6}
-	addTo := func(layers []windows.GUID, what string, weight uint8, action uint32, flags uint32, conditions []fwpmFilterCondition0) error {
-		for _, layer := range layers {
-			filterName, _ := windows.UTF16PtrFromString("LOLO VPN TUN: " + what)
-			f := fwpmFilter0{
-				displayData: fwpmDisplayData0{name: filterName},
-				flags:       flags,
-				layerKey:    layer,
-				subLayerKey: key,
-				weight:      fwpValue0{typ: fwpUint8, value: uintptr(weight)},
-				action:      fwpmAction0{typ: action},
-			}
-			if len(conditions) > 0 {
-				f.numFilterConditions = uint32(len(conditions))
-				f.filterCondition = &conditions[0]
-			}
-			var id uint64
-			err := call(procFwpmFilterAdd0, uintptr(engine), uintptr(unsafe.Pointer(&f)), 0, uintptr(unsafe.Pointer(&id)))
-			runtime.KeepAlive(conditions)
-			if err != nil {
-				return fmt.Errorf("adding the filter %q: %w", what, err)
-			}
-		}
-		return nil
-	}
-	add := func(what string, weight uint8, action uint32, flags uint32, conditions []fwpmFilterCondition0) error {
-		return addTo(both, what, weight, action, flags, conditions)
-	}
+	return &sublayer{engine: engine, key: key}, nil
+}
 
-	for _, program := range r.Programs {
+// addTo adds the filter what to each of layers.
+func (l *sublayer) addTo(layers []windows.GUID, what string, weight uint8, action uint32, flags uint32, conditions []fwpmFilterCondition0) error {
+	for _, layer := range layers {
+		filterName, _ := windows.UTF16PtrFromString("LOLO VPN TUN: " + what)
+		f := fwpmFilter0{
+			displayData: fwpmDisplayData0{name: filterName},
+			flags:       flags,
+			layerKey:    layer,
+			subLayerKey: l.key,
+			weight:      fwpValue0{typ: fwpUint8, value: uintptr(weight)},
+			action:      fwpmAction0{typ: action},
+		}
+		if len(conditions) > 0 {
+			f.numFilterConditions = uint32(len(conditions))
+			f.filterCondition = &conditions[0]
+		}
+		var id uint64
+		err := call(procFwpmFilterAdd0, uintptr(l.engine), uintptr(unsafe.Pointer(&f)), 0, uintptr(unsafe.Pointer(&id)))
+		runtime.KeepAlive(conditions)
+		if err != nil {
+			return fmt.Errorf("adding the filter %q: %w", what, err)
+		}
+	}
+	return nil
+}
+
+// bothConnectLayers are the ALE connect layers, IPv4 and IPv6.
+var bothConnectLayers = []windows.GUID{fwpmLayerALEAuthConnectV4, fwpmLayerALEAuthConnectV6}
+
+// permitPrograms adds a hard permit (no filter of a lower sublayer can
+// block them) for each program.
+func (l *sublayer) permitPrograms(programs []string, weight uint8) error {
+	for _, program := range programs {
 		blob, err := appID(program)
 		if err != nil {
 			return fmt.Errorf("the application ID of %s: %w", program, err)
@@ -131,28 +150,43 @@ func addFilters(engine windows.Handle, r Rules) error {
 			matchType:      fwpMatchEqual,
 			conditionValue: fwpValue0{typ: fwpByteBlobType, value: uintptr(unsafe.Pointer(blob))},
 		}}
-		// A hard permit: no filter of a lower sublayer can block them.
-		err = add("permit "+program, weightPrograms, fwpActionPermit, fwpmFilterFlagClearActionRight, conditions)
+		err = l.addTo(bothConnectLayers, "permit "+program, weight, fwpActionPermit, fwpmFilterFlagClearActionRight, conditions)
 		freeMemory(unsafe.Pointer(blob))
 		if err != nil {
 			return err
 		}
 	}
-	if err := add("permit loopback", weightLoopback, fwpActionPermit, 0, []fwpmFilterCondition0{{
+	return nil
+}
+
+// permitLoopbackAndAdapter permits loopback and the TUN adapter.
+func (l *sublayer) permitLoopbackAndAdapter(index uint32, loopback, adapter uint8) error {
+	if err := l.addTo(bothConnectLayers, "permit loopback", loopback, fwpActionPermit, 0, []fwpmFilterCondition0{{
 		fieldKey:       fwpmConditionFlags,
 		matchType:      fwpMatchFlagsAllSet,
 		conditionValue: fwpValue0{typ: fwpUint32, value: fwpConditionFlagIsLoopback},
 	}}); err != nil {
 		return err
 	}
-	if err := add("permit the TUN adapter", weightInterface, fwpActionPermit, 0, []fwpmFilterCondition0{{
+	return l.addTo(bothConnectLayers, "permit the TUN adapter", adapter, fwpActionPermit, 0, []fwpmFilterCondition0{{
 		fieldKey:       fwpmConditionLocalInterfaceIndex,
 		matchType:      fwpMatchEqual,
-		conditionValue: fwpValue0{typ: fwpUint32, value: uintptr(r.Interface)},
-	}}); err != nil {
+		conditionValue: fwpValue0{typ: fwpUint32, value: uintptr(index)},
+	}})
+}
+
+func addFilters(engine windows.Handle, r Rules) error {
+	l, err := addSublayer(engine, "DNS only through the TUN adapter", 0xffff)
+	if err != nil {
 		return err
 	}
-	if err := add("block DNS outside the TUN adapter", weightBlockDNS, fwpActionBlock, 0, []fwpmFilterCondition0{{
+	if err := l.permitPrograms(r.Programs, weightPrograms); err != nil {
+		return err
+	}
+	if err := l.permitLoopbackAndAdapter(r.Interface, weightLoopback, weightInterface); err != nil {
+		return err
+	}
+	if err := l.addTo(bothConnectLayers, "block DNS outside the TUN adapter", weightBlockDNS, fwpActionBlock, 0, []fwpmFilterCondition0{{
 		fieldKey:       fwpmConditionIPRemotePort,
 		matchType:      fwpMatchEqual,
 		conditionValue: fwpValue0{typ: fwpUint16, value: 53},
@@ -160,7 +194,7 @@ func addFilters(engine windows.Handle, r Rules) error {
 		return err
 	}
 	if r.BlockIPv6 {
-		return addTo([]windows.GUID{fwpmLayerALEAuthConnectV6}, "block IPv6 outside the TUN adapter", weightBlockIPv6, fwpActionBlock, 0, nil)
+		return l.addTo([]windows.GUID{fwpmLayerALEAuthConnectV6}, "block IPv6 outside the TUN adapter", weightBlockIPv6, fwpActionBlock, 0, nil)
 	}
 	return nil
 }
