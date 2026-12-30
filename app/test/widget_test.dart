@@ -10,6 +10,7 @@ import 'package:lolo_vpn/app_settings.dart';
 import 'package:lolo_vpn/core/core_api.dart';
 import 'package:lolo_vpn/core/core_controller.dart';
 import 'package:lolo_vpn/ui/overview_page.dart' show debugContourPaints;
+import 'package:lolo_vpn/ui/live_stats.dart' show PingBars;
 import 'package:lolo_vpn/core/models.dart';
 import 'package:lolo_vpn/core/relay_test.dart';
 import 'package:lolo_vpn/core/tun_service.dart';
@@ -65,6 +66,9 @@ class FakeApi implements CoreApi {
   String testErrorCode = '';
 
   bool connectPending = false;
+
+  /// The proxy's traffic counts (`traffic`), when set.
+  Map<String, Object?>? traffic;
 
   /// Why the last connect was given up (`connect_failure`).
   String connectFailure = '';
@@ -160,6 +164,7 @@ class FakeApi implements CoreApi {
     'system_proxy_supported': systemProxySupported,
     'selection': location,
     if (connectPending) 'connect_pending': true,
+    if (traffic != null) 'traffic': traffic,
     if (connectFailure.isNotEmpty) 'connect_failure': connectFailure,
     if (exitMismatch != null) 'exit_mismatch': exitMismatch,
     if (systemProxyTakenBy != null)
@@ -1513,6 +1518,171 @@ void main() {
     await tester.tap(find.text('Japan'));
     await tester.pumpAndSettle();
     expect(api.location, 'JP');
+
+    await tester.pumpWidget(const SizedBox());
+    core.dispose();
+  });
+
+  for (final desktop in [false, true]) {
+    testWidgets(
+      'the ${desktop ? 'desktop' : 'phone'} home shows the connection live',
+      (tester) async {
+        stillMotion(tester);
+        tester.view.physicalSize = desktop
+            ? const Size(1200, 900)
+            : const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        final api = FakeApi()
+          ..systemProxySupported = desktop
+          ..traffic = {
+            'up': 1000,
+            'down': 4000,
+            'up_rate': 0,
+            'down_rate': 0,
+          };
+        final core = CoreController(
+          () async => api,
+          pollInterval: const Duration(hours: 1),
+        );
+        await tester.pumpWidget(VpnApp(core: core, settings: AppSettings()));
+        core.start();
+        await tester.pumpAndSettle();
+        await core.runTest();
+        await tester.pumpAndSettle();
+        expect(find.text('Current speed'), findsWidgets);
+        expect(find.text('This session'), findsOneWidget);
+        expect(find.text('Left this month'), findsOneWidget);
+
+        // 3 MB more since the connect: this session's data.
+        api.traffic = {
+          'up': 1000 + 1024 * 1024,
+          'down': 4000 + 2 * 1024 * 1024,
+          'up_rate': 2048,
+          'down_rate': 512 * 1024,
+        };
+        await core.refresh();
+        await tester.pumpAndSettle();
+        expect(find.text(ltr('3.0 MB')), findsOneWidget);
+        expect(find.byType(PingBars), findsOneWidget);
+
+        // Off: the live card goes.
+        api.on = false;
+        await core.refresh();
+        await tester.pumpAndSettle();
+        expect(find.text('This session'), findsNothing);
+
+        await tester.pumpWidget(const SizedBox());
+        core.dispose();
+      },
+    );
+  }
+
+  testWidgets('servers: a star keeps a location under Favourites', (
+    tester,
+  ) async {
+    stillMotion(tester);
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final api = FakeApi();
+    final settings = AppSettings();
+    final core = CoreController(
+      () async => api,
+      pollInterval: const Duration(hours: 1),
+    );
+    await tester.pumpWidget(VpnApp(core: core, settings: settings));
+    core.start();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Servers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Favourites'), findsNothing);
+    // A star on every country, fastest first: Netherlands, Germany, Japan.
+    expect(find.byTooltip('Add to favourites'), findsNWidgets(3));
+    // Answers carry signal bars.
+    expect(find.byType(PingBars), findsWidgets);
+
+    await tester.tap(find.byTooltip('Add to favourites').at(1));
+    await tester.pumpAndSettle();
+    expect(settings.favouriteLocations, {'DE'});
+    expect(find.text('Favourites'), findsOneWidget);
+    expect(find.text('Germany'), findsNWidgets(2));
+
+    // Chosen from Favourites like from the list.
+    await tester.tap(find.text('Germany').first);
+    await tester.pumpAndSettle();
+    expect(api.location, 'DE');
+
+    await tester.tap(find.byTooltip('Remove from favourites').first);
+    await tester.pumpAndSettle();
+    expect(settings.favouriteLocations, isEmpty);
+    expect(find.text('Favourites'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    core.dispose();
+  });
+
+  testWidgets('a new install sees the introduction once, after the welcome', (
+    tester,
+  ) async {
+    stillMotion(tester);
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final api = FakeApi();
+    final core = CoreController(
+      () async => api,
+      pollInterval: const Duration(hours: 1),
+    );
+    final settings = AppSettings()
+      ..language = 'en'
+      ..showOnboarding = true;
+    await tester.pumpWidget(VpnApp(core: core, settings: settings));
+    core.start();
+    await tester.pumpAndSettle();
+    expect(find.text("Hi, I'm LOLO!"), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick your place'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Watch it live'), findsOneWidget);
+    await tester.tap(find.text("Let's go"));
+    await tester.pumpAndSettle();
+    expect(settings.showOnboarding, isFalse);
+    expect(find.text('Connected'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    core.dispose();
+  });
+
+  testWidgets('the introduction can be skipped', (tester) async {
+    stillMotion(tester);
+    tester.view.physicalSize = const Size(400, 860);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final api = FakeApi();
+    final core = CoreController(
+      () async => api,
+      pollInterval: const Duration(hours: 1),
+    );
+    final settings = AppSettings()
+      ..language = 'en'
+      ..showOnboarding = true;
+    await tester.pumpWidget(VpnApp(core: core, settings: settings));
+    core.start();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(settings.showOnboarding, isFalse);
+    expect(find.text("Hi, I'm LOLO!"), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     core.dispose();

@@ -605,5 +605,19 @@
   "resetSettings": "Ayarları sıfırla",
   "resetSettingsText": "Standart ayarlara qayıtmaq istədiyinizə əminsiniz?",
   "reset": "Sıfırla",
-  "resetSettingsDone": "Ayarlar sıfırlandı"
+  "resetSettingsDone": "Ayarlar sıfırlandı",
+  "statsSession": "Bu sessiya",
+  "statsMonthLeft": "Bu ay qalan",
+  "favouritesSection": "Seçilmişlər",
+  "addFavourite": "Seçilmişlərə əlavə et",
+  "removeFavourite": "Seçilmişlərdən çıxar",
+  "onboardingSkip": "Keç",
+  "onboardingNext": "Növbəti",
+  "onboardingDone": "Başlayaq",
+  "onboarding1Title": "Salam, mən LOLO-yam!",
+  "onboarding1Body": "Bağlantını məxfi saxlayıram. Böyük düyməyə bir toxunuş və qorunursan.",
+  "onboarding2Title": "Yerini seç",
+  "onboarding2Body": "Bir məkan seç və ya ən sürətlisini mən tapım. Seçilmişləri ulduzla ki, yuxarıda qalsınlar.",
+  "onboarding3Title": "Canlı izlə",
+  "onboarding3Body": "Sürət, ping və istifadə olunan data ana ekrandadır. Nəsə səhv getsə, sənə deyəcəyəm."
 }

@@ -2050,6 +2050,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resetSettingsDone => '设置已重置';
+
+  @override
+  String get statsSession => '本次会话';
+
+  @override
+  String get statsMonthLeft => '本月剩余';
+
+  @override
+  String get favouritesSection => '收藏';
+
+  @override
+  String get addFavourite => '加入收藏';
+
+  @override
+  String get removeFavourite => '取消收藏';
+
+  @override
+  String get onboardingSkip => '跳过';
+
+  @override
+  String get onboardingNext => '下一步';
+
+  @override
+  String get onboardingDone => '开始吧';
+
+  @override
+  String get onboarding1Title => '你好，我是 LOLO！';
+
+  @override
+  String get onboarding1Body => '我会保护你的连接隐私。轻点大按钮一下，你就受到保护了。';
+
+  @override
+  String get onboarding2Title => '选择你的位置';
+
+  @override
+  String get onboarding2Body => '选择一个位置，或让我帮你找最快的。给常用位置加星，它们会排在最上面。';
+
+  @override
+  String get onboarding3Title => '实时查看';
+
+  @override
+  String get onboarding3Body => '速度、延迟和已用流量都在主屏幕上。如果出了问题，我会告诉你。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4099,4 +4141,46 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get resetSettingsDone => '設定已重設';
+
+  @override
+  String get statsSession => '本次工作階段';
+
+  @override
+  String get statsMonthLeft => '本月剩餘';
+
+  @override
+  String get favouritesSection => '我的最愛';
+
+  @override
+  String get addFavourite => '加入我的最愛';
+
+  @override
+  String get removeFavourite => '從我的最愛移除';
+
+  @override
+  String get onboardingSkip => '略過';
+
+  @override
+  String get onboardingNext => '下一步';
+
+  @override
+  String get onboardingDone => '開始吧';
+
+  @override
+  String get onboarding1Title => '你好，我是 LOLO！';
+
+  @override
+  String get onboarding1Body => '我會保護你的連線隱私。輕點大按鈕一下，你就受到保護了。';
+
+  @override
+  String get onboarding2Title => '選擇你的位置';
+
+  @override
+  String get onboarding2Body => '選擇一個位置，或讓我幫你找最快的。為常用位置加星號，它們會排在最上面。';
+
+  @override
+  String get onboarding3Title => '即時查看';
+
+  @override
+  String get onboarding3Body => '速度、延遲和已用流量都在主畫面上。如果出了問題，我會告訴你。';
 }

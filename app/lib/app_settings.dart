@@ -116,6 +116,27 @@ class AppSettings extends ChangeNotifier {
     return mascotConnects;
   }
 
+  /// The locations starred on the server list (country codes, upper
+  /// case), shown first under Favourites.
+  Set<String> favouriteLocations = {};
+
+  /// Whether [code] is starred.
+  bool isFavourite(String code) =>
+      favouriteLocations.contains(code.toUpperCase());
+
+  /// Stars [code], or takes its star away, and saves it.
+  void toggleFavourite(String code) {
+    final c = code.toUpperCase();
+    final next = {...favouriteLocations};
+    if (!next.remove(c)) next.add(c);
+    update(favouriteLocations: next);
+  }
+
+  /// The three short screens with LOLO that introduce the app, shown once
+  /// after the welcome page on a new install (OnboardingPage). An install
+  /// from before them never sees them.
+  bool showOnboarding = false;
+
   /// The app's languages, in the order the language menus list them.
   /// 'zh' is Simplified and 'zh_Hant' Traditional Chinese.
   static const supportedLanguages = [
@@ -274,10 +295,18 @@ class AppSettings extends ChangeNotifier {
         if (j['hidden_connection_columns'] case final List<Object?> v) {
           s.hiddenConnectionColumns = {...v.whereType<String>()};
         }
+        if (j['favourite_locations'] case final List<Object?> v) {
+          s.favouriteLocations = {
+            for (final c in v.whereType<String>()) c.toUpperCase(),
+          };
+        }
+        // Saved as not done only by an install that has yet to see them.
+        s.showOnboarding = j['onboarding_done'] == false;
       }
     } on FileSystemException {
-      // First run: defaults, and the welcome page.
+      // First run: defaults, the welcome page and the introduction.
       s.firstRun = true;
+      s.showOnboarding = true;
     } on FormatException {
       // A broken file: defaults, rewritten on the next change.
     }
@@ -308,7 +337,11 @@ class AppSettings extends ChangeNotifier {
     bool? autoConnect,
     bool? udpNotice,
     Set<String>? hiddenConnectionColumns,
+    Set<String>? favouriteLocations,
+    bool? showOnboarding,
   }) {
+    this.favouriteLocations = favouriteLocations ?? this.favouriteLocations;
+    this.showOnboarding = showOnboarding ?? this.showOnboarding;
     this.hiddenConnectionColumns =
         hiddenConnectionColumns ?? this.hiddenConnectionColumns;
     this.udpNotice = udpNotice ?? this.udpNotice;
@@ -370,6 +403,8 @@ class AppSettings extends ChangeNotifier {
           'udp_notice': udpNotice,
           'hidden_connection_columns': hiddenConnectionColumns.toList(),
           'mascot_connects': mascotConnects,
+          'favourite_locations': favouriteLocations.toList()..sort(),
+          'onboarding_done': !showOnboarding,
         }),
       );
     } on FileSystemException {

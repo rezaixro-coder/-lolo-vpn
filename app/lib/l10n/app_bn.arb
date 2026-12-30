@@ -605,5 +605,19 @@
   "resetSettings": "সেটিংস রিসেট করুন",
   "resetSettingsText": "আপনি কি নিশ্চিত যে ডিফল্ট সেটিংসে ফিরে যেতে চান?",
   "reset": "রিসেট",
-  "resetSettingsDone": "সেটিংস রিসেট হয়েছে"
+  "resetSettingsDone": "সেটিংস রিসেট হয়েছে",
+  "statsSession": "এই সেশন",
+  "statsMonthLeft": "এই মাসে বাকি",
+  "favouritesSection": "প্রিয়",
+  "addFavourite": "প্রিয়তে যোগ করুন",
+  "removeFavourite": "প্রিয় থেকে সরান",
+  "onboardingSkip": "এড়িয়ে যান",
+  "onboardingNext": "পরবর্তী",
+  "onboardingDone": "চলুন শুরু করি",
+  "onboarding1Title": "হাই, আমি LOLO!",
+  "onboarding1Body": "আমি আপনার সংযোগ ব্যক্তিগত রাখি। বড় বোতামে একবার ট্যাপ করলেই আপনি সুরক্ষিত।",
+  "onboarding2Title": "আপনার জায়গা বেছে নিন",
+  "onboarding2Body": "একটি লোকেশন বেছে নিন বা আমাকে সবচেয়ে দ্রুতটি খুঁজতে দিন। প্রিয়গুলোতে তারা দিন, সেগুলো উপরে থাকবে।",
+  "onboarding3Title": "লাইভ দেখুন",
+  "onboarding3Body": "গতি, পিং আর ব্যবহৃত ডেটা হোম স্ক্রিনেই আছে। কিছু ভুল হলে আমি জানাব।"
 }

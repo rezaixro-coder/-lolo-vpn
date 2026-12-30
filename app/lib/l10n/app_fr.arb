@@ -605,5 +605,19 @@
   "resetSettings": "Réinitialiser les réglages",
   "resetSettingsText": "Voulez-vous vraiment revenir aux réglages par défaut ?",
   "reset": "Réinitialiser",
-  "resetSettingsDone": "Réglages réinitialisés"
+  "resetSettingsDone": "Réglages réinitialisés",
+  "statsSession": "Cette session",
+  "statsMonthLeft": "Restant ce mois",
+  "favouritesSection": "Favoris",
+  "addFavourite": "Ajouter aux favoris",
+  "removeFavourite": "Retirer des favoris",
+  "onboardingSkip": "Passer",
+  "onboardingNext": "Suivant",
+  "onboardingDone": "C'est parti",
+  "onboarding1Title": "Salut, je suis LOLO !",
+  "onboarding1Body": "Je garde ta connexion privée. Un appui sur le grand bouton et tu es protégé.",
+  "onboarding2Title": "Choisis ton lieu",
+  "onboarding2Body": "Choisis un emplacement ou laisse-moi trouver le plus rapide. Mets une étoile à tes favoris pour les garder en haut.",
+  "onboarding3Title": "Suis-le en direct",
+  "onboarding3Body": "Ta vitesse, ton ping et les données utilisées sont sur l'écran d'accueil. Si quelque chose ne va pas, je te le dirai."
 }

@@ -605,5 +605,19 @@
   "resetSettings": "Đặt lại cài đặt",
   "resetSettingsText": "Bạn có chắc muốn quay lại cài đặt mặc định không?",
   "reset": "Đặt lại",
-  "resetSettingsDone": "Đã đặt lại cài đặt"
+  "resetSettingsDone": "Đã đặt lại cài đặt",
+  "statsSession": "Phiên này",
+  "statsMonthLeft": "Còn lại tháng này",
+  "favouritesSection": "Yêu thích",
+  "addFavourite": "Thêm vào yêu thích",
+  "removeFavourite": "Xóa khỏi yêu thích",
+  "onboardingSkip": "Bỏ qua",
+  "onboardingNext": "Tiếp",
+  "onboardingDone": "Bắt đầu nào",
+  "onboarding1Title": "Chào, mình là LOLO!",
+  "onboarding1Body": "Mình giữ kết nối của bạn riêng tư. Chạm một lần vào nút lớn là bạn được bảo vệ.",
+  "onboarding2Title": "Chọn nơi của bạn",
+  "onboarding2Body": "Chọn một vị trí hoặc để mình tìm nơi nhanh nhất. Gắn sao cho mục yêu thích để chúng luôn ở trên cùng.",
+  "onboarding3Title": "Xem trực tiếp",
+  "onboarding3Body": "Tốc độ, ping và dữ liệu đã dùng hiện ngay trên màn hình chính. Nếu có gì sai, mình sẽ báo bạn."
 }

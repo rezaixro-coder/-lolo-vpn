@@ -2145,4 +2145,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'أُعيد ضبط الإعدادات';
+
+  @override
+  String get statsSession => 'هذه الجلسة';
+
+  @override
+  String get statsMonthLeft => 'المتبقي هذا الشهر';
+
+  @override
+  String get favouritesSection => 'المفضلة';
+
+  @override
+  String get addFavourite => 'إضافة إلى المفضلة';
+
+  @override
+  String get removeFavourite => 'إزالة من المفضلة';
+
+  @override
+  String get onboardingSkip => 'تخطٍّ';
+
+  @override
+  String get onboardingNext => 'التالي';
+
+  @override
+  String get onboardingDone => 'هيا بنا';
+
+  @override
+  String get onboarding1Title => 'مرحبًا، أنا لولو!';
+
+  @override
+  String get onboarding1Body =>
+      'أحافظ على خصوصية اتصالك. نقرة واحدة على الزر الكبير وأنت محمي.';
+
+  @override
+  String get onboarding2Title => 'اختر مكانك';
+
+  @override
+  String get onboarding2Body =>
+      'اختر موقعًا أو دعني أجد الأسرع. ضع نجمة على مفضلاتك لتبقى في الأعلى.';
+
+  @override
+  String get onboarding3Title => 'تابع مباشرة';
+
+  @override
+  String get onboarding3Body =>
+      'سرعتك وزمن الاستجابة والبيانات المستخدمة على الشاشة الرئيسية. إذا حدث خطأ فسأخبرك.';
 }

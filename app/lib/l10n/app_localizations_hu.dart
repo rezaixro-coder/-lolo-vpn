@@ -2152,4 +2152,49 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'A beállítások visszaálltak';
+
+  @override
+  String get statsSession => 'Ez a munkamenet';
+
+  @override
+  String get statsMonthLeft => 'Maradt ebben a hónapban';
+
+  @override
+  String get favouritesSection => 'Kedvencek';
+
+  @override
+  String get addFavourite => 'Hozzáadás a kedvencekhez';
+
+  @override
+  String get removeFavourite => 'Eltávolítás a kedvencek közül';
+
+  @override
+  String get onboardingSkip => 'Kihagyás';
+
+  @override
+  String get onboardingNext => 'Tovább';
+
+  @override
+  String get onboardingDone => 'Rajta';
+
+  @override
+  String get onboarding1Title => 'Szia, LOLO vagyok!';
+
+  @override
+  String get onboarding1Body =>
+      'Privátan tartom a kapcsolatodat. Egy koppintás a nagy gombra, és védve vagy.';
+
+  @override
+  String get onboarding2Title => 'Válassz helyet';
+
+  @override
+  String get onboarding2Body =>
+      'Válassz egy helyszínt, vagy hagyd, hogy megkeressem a leggyorsabbat. Csillagozd meg a kedvenceidet, hogy felül maradjanak.';
+
+  @override
+  String get onboarding3Title => 'Kövesd élőben';
+
+  @override
+  String get onboarding3Body =>
+      'A sebesség, a ping és a felhasznált adat a kezdőképernyőn van. Ha valami gond van, szólok.';
 }

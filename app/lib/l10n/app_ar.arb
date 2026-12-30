@@ -605,5 +605,19 @@
   "resetSettings": "إعادة ضبط الإعدادات",
   "resetSettingsText": "هل أنت متأكد أنك تريد العودة إلى الإعدادات الافتراضية؟",
   "reset": "إعادة ضبط",
-  "resetSettingsDone": "أُعيد ضبط الإعدادات"
+  "resetSettingsDone": "أُعيد ضبط الإعدادات",
+  "statsSession": "هذه الجلسة",
+  "statsMonthLeft": "المتبقي هذا الشهر",
+  "favouritesSection": "المفضلة",
+  "addFavourite": "إضافة إلى المفضلة",
+  "removeFavourite": "إزالة من المفضلة",
+  "onboardingSkip": "تخطٍّ",
+  "onboardingNext": "التالي",
+  "onboardingDone": "هيا بنا",
+  "onboarding1Title": "مرحبًا، أنا لولو!",
+  "onboarding1Body": "أحافظ على خصوصية اتصالك. نقرة واحدة على الزر الكبير وأنت محمي.",
+  "onboarding2Title": "اختر مكانك",
+  "onboarding2Body": "اختر موقعًا أو دعني أجد الأسرع. ضع نجمة على مفضلاتك لتبقى في الأعلى.",
+  "onboarding3Title": "تابع مباشرة",
+  "onboarding3Body": "سرعتك وزمن الاستجابة والبيانات المستخدمة على الشاشة الرئيسية. إذا حدث خطأ فسأخبرك."
 }

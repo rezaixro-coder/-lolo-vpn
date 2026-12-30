@@ -16,6 +16,7 @@ import 'focus_ring.dart';
 import 'format.dart';
 import 'logs_page.dart';
 import 'mobile_shell.dart';
+import 'onboarding_page.dart';
 import 'overview_page.dart';
 import 'port_dialog.dart';
 import 'servers_page.dart';
@@ -197,6 +198,10 @@ class _ShellState extends State<Shell> {
           .length;
       if (widget.settings.firstRun && status != null) {
         return WelcomePage(core: core, settings: widget.settings);
+      }
+      // A new install's introduction, after the language is chosen.
+      if (widget.settings.showOnboarding && status != null) {
+        return OnboardingPage(settings: widget.settings);
       }
       final pages = [
         _Page.overview,

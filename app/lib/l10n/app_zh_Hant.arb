@@ -605,5 +605,19 @@
   "resetSettings": "重設設定",
   "resetSettingsText": "確定要恢復為預設設定嗎？",
   "reset": "重設",
-  "resetSettingsDone": "設定已重設"
+  "resetSettingsDone": "設定已重設",
+  "statsSession": "本次工作階段",
+  "statsMonthLeft": "本月剩餘",
+  "favouritesSection": "我的最愛",
+  "addFavourite": "加入我的最愛",
+  "removeFavourite": "從我的最愛移除",
+  "onboardingSkip": "略過",
+  "onboardingNext": "下一步",
+  "onboardingDone": "開始吧",
+  "onboarding1Title": "你好，我是 LOLO！",
+  "onboarding1Body": "我會保護你的連線隱私。輕點大按鈕一下，你就受到保護了。",
+  "onboarding2Title": "選擇你的位置",
+  "onboarding2Body": "選擇一個位置，或讓我幫你找最快的。為常用位置加星號，它們會排在最上面。",
+  "onboarding3Title": "即時查看",
+  "onboarding3Body": "速度、延遲和已用流量都在主畫面上。如果出了問題，我會告訴你。"
 }

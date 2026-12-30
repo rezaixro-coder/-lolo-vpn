@@ -2122,4 +2122,49 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'تنظیمات به حالت پیش‌فرض برگشت';
+
+  @override
+  String get statsSession => 'این نشست';
+
+  @override
+  String get statsMonthLeft => 'باقی‌مانده این ماه';
+
+  @override
+  String get favouritesSection => 'علاقه‌مندی‌ها';
+
+  @override
+  String get addFavourite => 'افزودن به علاقه‌مندی‌ها';
+
+  @override
+  String get removeFavourite => 'حذف از علاقه‌مندی‌ها';
+
+  @override
+  String get onboardingSkip => 'رد شدن';
+
+  @override
+  String get onboardingNext => 'بعدی';
+
+  @override
+  String get onboardingDone => 'بزن بریم';
+
+  @override
+  String get onboarding1Title => 'سلام، من لولو هستم!';
+
+  @override
+  String get onboarding1Body =>
+      'من اتصال شما را خصوصی نگه می‌دارم. یک ضربه روی دکمه بزرگ و در امان هستید.';
+
+  @override
+  String get onboarding2Title => 'مکانت را انتخاب کن';
+
+  @override
+  String get onboarding2Body =>
+      'یک مکان انتخاب کنید یا بگذارید سریع‌ترین را پیدا کنم. به علاقه‌مندی‌هایتان ستاره بدهید تا بالای فهرست بمانند.';
+
+  @override
+  String get onboarding3Title => 'زنده ببین';
+
+  @override
+  String get onboarding3Body =>
+      'سرعت، پینگ و حجم مصرف‌شده همین‌جا در صفحه اصلی است. اگر مشکلی پیش بیاید، به شما می‌گویم.';
 }

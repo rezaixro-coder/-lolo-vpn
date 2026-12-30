@@ -605,5 +605,19 @@
   "resetSettings": "Atur ulang pengaturan",
   "resetSettingsText": "Yakin ingin kembali ke pengaturan bawaan?",
   "reset": "Atur ulang",
-  "resetSettingsDone": "Pengaturan diatur ulang"
+  "resetSettingsDone": "Pengaturan diatur ulang",
+  "statsSession": "Sesi ini",
+  "statsMonthLeft": "Sisa bulan ini",
+  "favouritesSection": "Favorit",
+  "addFavourite": "Tambahkan ke favorit",
+  "removeFavourite": "Hapus dari favorit",
+  "onboardingSkip": "Lewati",
+  "onboardingNext": "Berikutnya",
+  "onboardingDone": "Ayo mulai",
+  "onboarding1Title": "Hai, aku LOLO!",
+  "onboarding1Body": "Aku menjaga koneksimu tetap pribadi. Sekali ketuk tombol besar dan kamu terlindungi.",
+  "onboarding2Title": "Pilih tempatmu",
+  "onboarding2Body": "Pilih lokasi atau biar aku cari yang tercepat. Beri bintang pada favoritmu agar tetap di atas.",
+  "onboarding3Title": "Pantau langsung",
+  "onboarding3Body": "Kecepatan, ping, dan data yang terpakai ada di layar utama. Kalau ada masalah, aku akan memberitahumu."
 }
