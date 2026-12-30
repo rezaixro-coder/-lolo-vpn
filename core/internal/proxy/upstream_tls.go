@@ -39,9 +39,20 @@ var (
 // Mozilla's servers failed since the last call, and starts again from zero.
 func TakeUpstreamHandshakeFailures() int64 { return upstreamHandshakeFailures.Swap(0) }
 
-// firefoxHandshakeShare is how much of the time left the Firefox hello may
-// use, leaving the rest to Go's for a network that drops it silently.
-const firefoxHandshakeShare = 2
+// goHelloStagger is how long Firefox's hello has to finish before Go's
+// starts beside it: a network that drops Firefox's hello silently costs
+// this instead of half the dial's time. Whichever finishes first is used;
+// the other is cancelled and closed.
+var goHelloStagger = 2 * time.Second
+
+// goHelloStrikes is how many dials in a row Go's hello must win while
+// Firefox's still had no answer before Go's is used alone: one slow
+// handshake is not a network that drops Firefox's.
+const goHelloStrikes = 2
+
+// goHelloWins counts the dials in a row Go's hello won while Firefox's had
+// no answer; a Firefox hello that passes starts it again.
+var goHelloWins atomic.Int32
 
 // The protocols a connection to Mozilla speaks over TLS (ALPN).
 const (
@@ -110,15 +121,6 @@ func goHandshakeFor(proto string) func(context.Context, net.Conn, string) (net.C
 	}
 }
 
-// firefoxContext limits ctx to the share of its time the Firefox hello may use.
-func firefoxContext(ctx context.Context) (context.Context, context.CancelFunc) {
-	deadline, ok := ctx.Deadline()
-	if !ok {
-		return context.WithCancel(ctx)
-	}
-	return context.WithTimeout(ctx, time.Until(deadline)/firefoxHandshakeShare)
-}
-
 // upstreamHandshakeError marks a failure of TLS itself, which another hello may
 // get past; a failure to connect is not one.
 type upstreamHandshakeError struct{ err error }
@@ -174,6 +176,11 @@ func dialUpstreamTLS(ctx context.Context, proxyURL *url.URL, proxyHost string) (
 }
 
 // dialUpstreamTLSFor is dialUpstreamTLS for proto (alpnH2 or alpnH1).
+//
+// Firefox's hello goes first; Go's starts beside it after goHelloStagger,
+// or at once when Firefox's is refused, and the first to finish wins (both
+// still reach the spare addresses and the split hello). A failure to
+// connect at all is returned as it is: another hello would not help.
 func dialUpstreamTLSFor(ctx context.Context, proxyURL *url.URL, proxyHost, proto string) (net.Conn, *watchedConn, error) {
 	name := proxyURL.Hostname()
 	goShake := goHandshakeFor(proto)
@@ -182,23 +189,103 @@ func dialUpstreamTLSFor(ctx context.Context, proxyURL *url.URL, proxyHost, proto
 		noteHandshakeFailure(ctx, err)
 		return conn, raw, err
 	}
-	firstCtx, cancel := firefoxContext(ctx)
-	defer cancel()
-	conn, raw, err := upstreamHandshake(firstCtx, proxyHost, name, firefoxHandshakeFor(proto))
-	var failed *upstreamHandshakeError
-	if err == nil || ctx.Err() != nil || !errors.As(err, &failed) {
-		return conn, raw, err
-	}
-	// Each server's failure is for a verbose log: on a network that drops
-	// the handshakes, every server tried would add a line. What counts is
-	// whether Go's hello then passes, said once.
-	logx.Debug("upstream TLS with Firefox's hello failed; trying Go's proxy=%s err=%s", proxyHost, logx.Err(err))
-	conn, raw, err = upstreamHandshake(ctx, proxyHost, name, goShake)
-	if err == nil && upstreamGoTLS.CompareAndSwap(false, true) {
-		logx.Info("this network answers Go's TLS hello but not Firefox's; using Go's until the program restarts proxy=%s", proxyHost)
-	}
+	conn, raw, err := raceHellos(ctx, proxyHost, name, firefoxHandshakeFor(proto), goShake)
 	noteHandshakeFailure(ctx, err)
 	return conn, raw, err
+}
+
+// raceHellos runs the staggered race of dialUpstreamTLSFor with the two
+// handshakes first (Firefox's) and second (Go's).
+func raceHellos(ctx context.Context, proxyHost, name string, first, second func(context.Context, net.Conn, string) (net.Conn, error)) (net.Conn, *watchedConn, error) {
+	type result struct {
+		second bool
+		conn   net.Conn
+		raw    *watchedConn
+		err    error
+	}
+	raceCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	done := make(chan result, 2)
+	run := func(isSecond bool, shake func(context.Context, net.Conn, string) (net.Conn, error)) {
+		go func() {
+			conn, raw, err := upstreamHandshake(raceCtx, proxyHost, name, shake)
+			done <- result{isSecond, conn, raw, err}
+		}()
+	}
+	run(false, first)
+	timer := time.NewTimer(goHelloStagger)
+	defer timer.Stop()
+	started, finished := 1, 0
+	firstPending, firstRefused := true, false
+	var firstErr, secondErr error
+	startSecond := func() {
+		if started < 2 {
+			started++
+			run(true, second)
+		}
+	}
+	for finished < started {
+		select {
+		case <-timer.C:
+			if started < 2 {
+				logx.Debug("upstream TLS with Firefox's hello has no answer yet; trying Go's beside it proxy=%s", proxyHost)
+			}
+			startSecond()
+		case r := <-done:
+			finished++
+			if r.err == nil {
+				cancel()
+				if left := started - finished; left > 0 {
+					// The loser is cancelled; one that still succeeds is closed.
+					go func() {
+						if late := <-done; late.err == nil {
+							_ = late.conn.Close()
+						}
+					}()
+				}
+				if !r.second {
+					goHelloWins.Store(0)
+					return r.conn, r.raw, nil
+				}
+				noteGoHelloWon(proxyHost, firstRefused, firstPending)
+				return r.conn, r.raw, nil
+			}
+			if r.second {
+				secondErr = r.err
+				continue
+			}
+			firstPending = false
+			firstErr = r.err
+			var failed *upstreamHandshakeError
+			if ctx.Err() != nil || !errors.As(r.err, &failed) {
+				// Not reached at all, or given up: Go's would not pass
+				// either. One already running may still finish.
+				continue
+			}
+			firstRefused = true
+			// Each server's failure is for a verbose log: on a network that
+			// drops the handshakes, every server tried would add a line.
+			logx.Debug("upstream TLS with Firefox's hello failed; trying Go's proxy=%s err=%s", proxyHost, logx.Err(r.err))
+			startSecond()
+		}
+	}
+	// Both failed: after a refused Firefox hello, Go's error says the most.
+	if firstRefused && secondErr != nil || firstErr == nil {
+		return nil, nil, secondErr
+	}
+	return nil, nil, firstErr
+}
+
+// noteGoHelloWon remembers Go's hello for the next connections when
+// Firefox's was refused, or had no answer goHelloStrikes dials in a row.
+func noteGoHelloWon(proxyHost string, firstRefused, firstPending bool) {
+	remember := firstRefused
+	if !remember && firstPending {
+		remember = goHelloWins.Add(1) >= goHelloStrikes
+	}
+	if remember && upstreamGoTLS.CompareAndSwap(false, true) {
+		logx.Info("this network answers Go's TLS hello but not Firefox's; using Go's until the program restarts proxy=%s", proxyHost)
+	}
 }
 
 // noteHandshakeFailure counts a failed handshake that was not given up by

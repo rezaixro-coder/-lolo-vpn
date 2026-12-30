@@ -281,3 +281,124 @@ func TestUpstreamHandshakeFailuresAreCounted(t *testing.T) {
 		t.Fatalf("after taking: %d, want 0", n)
 	}
 }
+
+// replayConn gives back the bytes already read before the rest of conn.
+type replayConn struct {
+	net.Conn
+	head []byte
+}
+
+func (c *replayConn) Read(p []byte) (int, error) {
+	if len(c.head) > 0 {
+		n := copy(p, c.head)
+		c.head = c.head[n:]
+		return n, nil
+	}
+	return c.Conn.Read(p)
+}
+
+// silentFirefoxServer serves TLS like upstreamTLSServer but never answers a
+// hello that offers HTTP/1.1 beside HTTP/2 (Firefox's), as a network that
+// drops it does. It counts the Firefox connections it saw closed.
+func silentFirefoxServer(t *testing.T) (*url.URL, string, *atomic.Int32) {
+	t.Helper()
+	proxyURL, _, _ := upstreamTLSServer(t, nil) // the roots and cleanup
+	fixture := httptest.NewUnstartedServer(nil)
+	fixture.EnableHTTP2 = true
+	fixture.StartTLS()
+	t.Cleanup(fixture.Close)
+	pool := x509.NewCertPool()
+	pool.AddCert(fixture.Certificate())
+	upstreamRoots.Store(pool)
+	config := fixture.TLS.Clone()
+	config.NextProtos = []string{"h2"}
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = listener.Close() })
+	var closed atomic.Int32
+	go func() {
+		for {
+			conn, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer conn.Close()
+				header := make([]byte, 5)
+				if _, err := io.ReadFull(conn, header); err != nil {
+					return
+				}
+				body := make([]byte, binary.BigEndian.Uint16(header[3:]))
+				if _, err := io.ReadFull(conn, body); err != nil {
+					return
+				}
+				record := append(header, body...)
+				if strings.Contains(parseHello(record).alpn, "http/1.1") {
+					_, _ = io.Copy(io.Discard, conn) // silent until the client gives up
+					closed.Add(1)
+					return
+				}
+				server := tls.Server(&replayConn{conn, record}, config)
+				if server.Handshake() != nil {
+					return
+				}
+				_, _ = io.Copy(io.Discard, server)
+			}()
+		}
+	}()
+	return proxyURL, listener.Addr().String(), &closed
+}
+
+// A network that drops Firefox's hello silently gets Go's after the stagger,
+// not after half the dial's time; the silent attempt is closed, and Go's is
+// used alone only after it won goHelloStrikes dials in a row.
+func TestDialUpstreamTLSRacesGoWhenFirefoxIsSilent(t *testing.T) {
+	stagger := goHelloStagger
+	goHelloStagger = 150 * time.Millisecond
+	t.Cleanup(func() { goHelloStagger = stagger; goHelloWins.Store(0) })
+	goHelloWins.Store(0)
+	proxyURL, host, closed := silentFirefoxServer(t)
+	for dial := 1; dial <= goHelloStrikes; dial++ {
+		start := time.Now()
+		conn, _, err := dialUpstreamTLS(dialContext(t), proxyURL, host)
+		if err != nil {
+			t.Fatalf("dial %d: %v", dial, err)
+		}
+		_ = conn.Close()
+		if _, ok := conn.(*tls.Conn); !ok {
+			t.Fatalf("dial %d with %T, want Go's TLS", dial, conn)
+		}
+		if took := time.Since(start); took > 2*time.Second {
+			t.Fatalf("dial %d took %s; Go's hello must start after the stagger", dial, took)
+		}
+		if remembered := upstreamGoTLS.Load(); remembered != (dial == goHelloStrikes) {
+			t.Fatalf("dial %d: Go's hello remembered=%v", dial, remembered)
+		}
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for closed.Load() < goHelloStrikes && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if n := closed.Load(); n != goHelloStrikes {
+		t.Fatalf("silent Firefox attempts closed: %d, want %d (the loser must be cancelled)", n, goHelloStrikes)
+	}
+}
+
+// A Firefox hello that answers within the stagger is the only connection.
+func TestDialUpstreamTLSFirefoxInTimeStartsNoRace(t *testing.T) {
+	proxyURL, host, count := upstreamTLSServer(t, nil)
+	conn, _, err := dialUpstreamTLS(dialContext(t), proxyURL, host)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = conn.Close()
+	if _, ok := conn.(*utls.UConn); !ok {
+		t.Fatalf("dialed with %T, want Firefox's hello", conn)
+	}
+	time.Sleep(goHelloStagger + 200*time.Millisecond)
+	if n := count.Load(); n != 1 {
+		t.Fatalf("connections: %d, want 1", n)
+	}
+}
