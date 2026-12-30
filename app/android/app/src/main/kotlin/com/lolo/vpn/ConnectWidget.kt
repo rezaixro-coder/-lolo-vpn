@@ -13,8 +13,9 @@ import android.widget.RemoteViews
 
 /**
  * The home-screen widget: one round button that turns the VPN on or off,
- * like the Quick Settings tile. Its color shows the state: green when
- * connected, amber while connecting, grey when off. CoreService calls
+ * like the Quick Settings tile. It is LOLO Bot's face (tool/app_icons.py,
+ * widget_vectors) in the state's color: green when connected, his rim
+ * filling with mint while connecting, grey and asleep when off. CoreService calls
  * [updateAll] whenever the state changes; after a reboot the process is
  * new, CoreService.on is false, and the system's update shows it off.
  */

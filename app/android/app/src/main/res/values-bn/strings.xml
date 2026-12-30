@@ -12,4 +12,7 @@
     <string name="widget_description">এক ট্যাপে সংযোগ বা সংযোগ বিচ্ছিন্ন করুন</string>
     <string name="widget_connect">সংযোগ করতে ট্যাপ করুন</string>
     <string name="widget_disconnect">সংযোগ বিচ্ছিন্ন করতে ট্যাপ করুন</string>
+    <!-- The Quick Settings tile's state, under its name (Android 10+). -->
+    <string name="tile_connected">সংযুক্ত</string>
+    <string name="tile_off">বন্ধ</string>
 </resources>

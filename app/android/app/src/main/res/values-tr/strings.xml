@@ -12,4 +12,7 @@
     <string name="widget_description">Tek dokunuşla bağlanın veya bağlantıyı kesin</string>
     <string name="widget_connect">Bağlanmak için dokunun</string>
     <string name="widget_disconnect">Bağlantıyı kesmek için dokunun</string>
+    <!-- The Quick Settings tile's state, under its name (Android 10+). -->
+    <string name="tile_connected">Bağlı</string>
+    <string name="tile_off">Kapalı</string>
 </resources>

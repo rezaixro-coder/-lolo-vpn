@@ -4,13 +4,17 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.net.VpnService
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.util.Log
 
-/** The Quick Settings tile: turns the VPN on or off without the app. */
+/**
+ * The Quick Settings tile: turns the VPN on or off without the app, and
+ * says whether it is connected.
+ */
 class QuickTile : TileService() {
     override fun onStartListening() {
         super.onStartListening()
@@ -37,9 +41,24 @@ class QuickTile : TileService() {
         show()
     }
 
+    /**
+     * The tile: LOLO Bot's silhouette, the app's name, and under it (Android
+     * 10+) the state in words: Connected, Connecting… or Off.
+     */
     private fun show() {
         val tile = qsTile ?: return
         tile.state = if (CoreService.on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.label = getString(R.string.app_name)
+        tile.icon = Icon.createWithResource(this, R.drawable.ic_stat_logo)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            tile.subtitle = getString(
+                when {
+                    !CoreService.on -> R.string.tile_off
+                    CoreService.connected -> R.string.tile_connected
+                    else -> R.string.notification_connecting
+                },
+            )
+        }
         tile.updateTile()
     }
 

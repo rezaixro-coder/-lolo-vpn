@@ -12,4 +12,7 @@
     <string name="widget_description">Csatlakozás vagy a kapcsolat bontása egy koppintással</string>
     <string name="widget_connect">Koppintson a csatlakozáshoz</string>
     <string name="widget_disconnect">Koppintson a kapcsolat bontásához</string>
+    <!-- The Quick Settings tile's state, under its name (Android 10+). -->
+    <string name="tile_connected">Csatlakozva</string>
+    <string name="tile_off">Kikapcsolva</string>
 </resources>
