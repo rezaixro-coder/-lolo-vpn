@@ -31,12 +31,18 @@ type proxySessionPool struct {
 	tokenMu        sync.RWMutex
 	currentToken   string
 
-	mu        sync.Mutex
-	closed    bool
-	done      chan struct{}
-	closeOnce sync.Once
+	mu          sync.Mutex
+	closed      bool
+	done        chan struct{}
+	established chan struct{}
+	closeOnce   sync.Once
 }
 
+// newProxySessionPool opens size upstream sessions at once and returns as
+// soon as the first is up, so more connections never make connecting
+// slower; the others join their slots as they come up (Established says when
+// all have answered), and a slot whose first attempt failed is retried in
+// the background. It fails only when every first attempt failed.
 func newProxySessionPool(size int, create func() (proxySession, error), setCreateToken ...func(string)) (*proxySessionPool, error) {
 	if size < 1 {
 		return nil, fmt.Errorf("upstream session pool size must be at least 1")
@@ -47,40 +53,91 @@ func newProxySessionPool(size int, create func() (proxySession, error), setCreat
 		sessions:    make([]*pooledProxySession, size),
 		clientSlots: make(map[string]int),
 		done:        make(chan struct{}),
+		established: make(chan struct{}),
 	}
 	if len(setCreateToken) > 0 {
 		pool.setCreateToken = setCreateToken[0]
 	}
-	successes := 0
-	var firstErr error
+	type opened struct {
+		slot int
+		err  error
+	}
+	results := make(chan opened, size)
 	for i := 0; i < size; i++ {
-		session, err := create()
-		if err != nil {
+		go func(slot int) {
+			results <- opened{slot, pool.openInitialSlot(slot)}
+		}(i)
+	}
+
+	successes, failures := 0, 0
+	var firstErr error
+	// The first success returns the pool; a goroutine collects the rest.
+	for successes == 0 && failures < size {
+		r := <-results
+		if r.err != nil {
+			failures++
 			if firstErr == nil {
-				firstErr = err
+				firstErr = r.err
 			}
-			logx.Warn("creating upstream session failed slot=%d size=%d err=%s", i+1, size, logx.Err(err))
 			continue
 		}
-		pool.sessions[i] = newPooledProxySession(session)
 		successes++
 	}
 	if successes == 0 {
+		close(pool.established)
 		_ = pool.Close()
 		return nil, fmt.Errorf("creating upstream session pool: %w", firstErr)
 	}
-	if successes < size {
-		logx.Warn("upstream proxy session pool partially established available=%d desired=%d affinity=client-ip failover=enabled", successes, size)
-		for i := range pool.sessions {
-			if pool.sessions[i] == nil {
-				go pool.replenishSlot(i)
+	go func(left, successes int) {
+		for ; left > 0; left-- {
+			if r := <-results; r.err == nil {
+				successes++
 			}
 		}
-	} else {
-		logx.Info("upstream proxy session pool established size=%d affinity=client-ip failover=enabled", successes)
-	}
+		close(pool.established)
+		if successes < size {
+			logx.Warn("upstream proxy session pool partially established available=%d desired=%d affinity=client-ip failover=enabled", successes, size)
+		} else {
+			logx.Info("upstream proxy session pool established size=%d affinity=client-ip failover=enabled", successes)
+		}
+	}(size-successes-failures, successes)
 	return pool, nil
 }
+
+// openInitialSlot opens the first session of slot i. A failure leaves the
+// slot to replenishSlot after upstreamSessionRetryDelay.
+func (p *proxySessionPool) openInitialSlot(i int) error {
+	session, err := p.create()
+	if err == nil {
+		err = p.applyCurrentToken(session)
+		if err != nil {
+			_ = session.Close()
+		}
+	}
+	if err != nil {
+		logx.Warn("creating upstream session failed slot=%d size=%d err=%s", i+1, len(p.sessions), logx.Err(err))
+		go func() {
+			if p.waitOrClosed(upstreamSessionRetryDelay) {
+				p.replenishSlot(i)
+			}
+		}()
+		return err
+	}
+	pooled := newPooledProxySession(session)
+	p.mu.Lock()
+	if p.closed || p.sessions[i] != nil {
+		p.mu.Unlock()
+		_ = pooled.closeNow()
+		return nil
+	}
+	p.sessions[i] = pooled
+	p.mu.Unlock()
+	return nil
+}
+
+// Established is closed once every slot's first session answered, up or
+// not.
+func (p *proxySessionPool) Established() <-chan struct{} { return p.established }
 
 func newPooledProxySession(session proxySession) *pooledProxySession {
 	return &pooledProxySession{

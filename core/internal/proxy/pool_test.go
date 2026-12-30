@@ -13,7 +13,7 @@ func TestProxySessionPoolDistributesTunnels(t *testing.T) {
 
 	sessions := []*fakeProxySession{{}, {}, {}}
 	var created atomic.Int32
-	pool, err := newProxySessionPool(len(sessions), func() (proxySession, error) {
+	pool, err := newEstablishedPool(t, len(sessions), func() (proxySession, error) {
 		idx := int(created.Add(1)) - 1
 		return sessions[idx], nil
 	})
@@ -44,7 +44,7 @@ func TestProxySessionPoolSkipsAndReplacesDeadSession(t *testing.T) {
 	live := newMortalProxySession()
 	var created atomic.Int32
 	replacement := newMortalProxySession()
-	pool, err := newProxySessionPool(2, func() (proxySession, error) {
+	pool, err := newEstablishedPool(t, 2, func() (proxySession, error) {
 		switch created.Add(1) {
 		case 1:
 			return dead, nil
@@ -86,7 +86,7 @@ func TestProxySessionPoolPinsClientToOneSession(t *testing.T) {
 
 	sessions := []*fakeProxySession{{}, {}, {}}
 	var created atomic.Int32
-	p, err := newProxySessionPool(len(sessions), func() (proxySession, error) {
+	p, err := newEstablishedPool(t, len(sessions), func() (proxySession, error) {
 		idx := int(created.Add(1)) - 1
 		if idx >= len(sessions) {
 			return nil, errors.New("replacement unavailable")
@@ -125,7 +125,7 @@ func TestProxySessionPoolKeepsClientOnFailoverSession(t *testing.T) {
 
 	sessions := []*fakeProxySession{{}, {}, {}}
 	var created atomic.Int32
-	p, err := newProxySessionPool(len(sessions), func() (proxySession, error) {
+	p, err := newEstablishedPool(t, len(sessions), func() (proxySession, error) {
 		idx := int(created.Add(1)) - 1
 		if idx >= len(sessions) {
 			return nil, errors.New("replacement unavailable")
@@ -140,7 +140,8 @@ func TestProxySessionPoolKeepsClientOnFailoverSession(t *testing.T) {
 	const clientKey = "127.0.0.1"
 	failedSlot := p.nextSlot(clientKey)
 	failoverSlot := (failedSlot + 1) % len(sessions)
-	sessions[failedSlot].openErr = errors.New("transport closed")
+	failed, failover := slotFake(t, p, failedSlot), slotFake(t, p, failoverSlot)
+	failed.openErr = errors.New("transport closed")
 
 	conn, err := p.OpenTunnelForClient("example.com:443", clientKey)
 	if err != nil {
@@ -154,10 +155,10 @@ func TestProxySessionPoolKeepsClientOnFailoverSession(t *testing.T) {
 	}
 	_ = conn.Close()
 
-	if got := sessions[failedSlot].openCount.Load(); got != 1 {
+	if got := failed.openCount.Load(); got != 1 {
 		t.Fatalf("expected failed slot to be tried once, got %d", got)
 	}
-	if got := sessions[failoverSlot].openCount.Load(); got != 2 {
+	if got := failover.openCount.Load(); got != 2 {
 		t.Fatalf("expected failover slot to remain sticky, got %d opens", got)
 	}
 }
@@ -168,7 +169,7 @@ func TestProxySessionPoolUpdatesExistingAndReplacementTokens(t *testing.T) {
 	var factoryMu sync.Mutex
 	createToken := "old-token"
 	var sessions []*fakeProxySession
-	p, err := newProxySessionPool(2, func() (proxySession, error) {
+	p, err := newEstablishedPool(t, 2, func() (proxySession, error) {
 		factoryMu.Lock()
 		defer factoryMu.Unlock()
 		session := &fakeProxySession{token: createToken}
@@ -222,7 +223,7 @@ func TestProxySessionPoolUpdatesReplacementCreatedDuringRenewal(t *testing.T) {
 	var releaseOnce sync.Once
 	defer releaseOnce.Do(func() { close(releaseReplacement) })
 	var sessions []*fakeProxySession
-	p, err := newProxySessionPool(2, func() (proxySession, error) {
+	p, err := newEstablishedPool(t, 2, func() (proxySession, error) {
 		factoryMu.Lock()
 		createCalls++
 		call := createCalls
@@ -275,7 +276,7 @@ func TestProxySessionPoolSkipsBrokenSession(t *testing.T) {
 	replacement := &fakeProxySession{}
 	sessions := []*fakeProxySession{broken, healthy, replacement}
 	var created atomic.Int32
-	pool, err := newProxySessionPool(2, func() (proxySession, error) {
+	pool, err := newEstablishedPool(t, 2, func() (proxySession, error) {
 		idx := int(created.Add(1)) - 1
 		return sessions[idx], nil
 	})
@@ -306,7 +307,7 @@ func TestProxySessionPoolStartsWithPartialSuccess(t *testing.T) {
 
 	session := &fakeProxySession{}
 	var attempts atomic.Int32
-	pool, err := newProxySessionPool(3, func() (proxySession, error) {
+	pool, err := newEstablishedPool(t, 3, func() (proxySession, error) {
 		n := attempts.Add(1)
 		if n == 1 {
 			return session, nil
@@ -336,7 +337,7 @@ func TestProxySessionPoolReplenishesBrokenSession(t *testing.T) {
 	replacement := &fakeProxySession{}
 	sessions := []*fakeProxySession{broken, healthy, replacement}
 	var created atomic.Int32
-	pool, err := newProxySessionPool(2, func() (proxySession, error) {
+	pool, err := newEstablishedPool(t, 2, func() (proxySession, error) {
 		idx := int(created.Add(1)) - 1
 		if idx >= len(sessions) {
 			return nil, errors.New("unexpected extra create")
@@ -348,6 +349,12 @@ func TestProxySessionPoolReplenishesBrokenSession(t *testing.T) {
 	}
 	defer pool.Close()
 
+	// The first tunnel goes to the broken session, wherever it landed.
+	brokenSlot := 0
+	if slotFake(t, pool, 1) == broken {
+		brokenSlot = 1
+	}
+	pool.next.Store(uint64(brokenSlot))
 	conn, err := pool.OpenTunnel("example.com:443")
 	if err != nil {
 		t.Fatalf("OpenTunnel returned error: %v", err)
@@ -355,7 +362,7 @@ func TestProxySessionPoolReplenishesBrokenSession(t *testing.T) {
 	_ = conn.Close()
 
 	waitForCondition(t, time.Second, func() bool {
-		return pool.slot(0) != nil
+		return pool.slot(brokenSlot) != nil
 	})
 
 	for i := 0; i < 2; i++ {
@@ -367,5 +374,119 @@ func TestProxySessionPoolReplenishesBrokenSession(t *testing.T) {
 	}
 	if got := replacement.openCount.Load(); got == 0 {
 		t.Fatal("expected replenished session to receive a tunnel")
+	}
+}
+
+// newEstablishedPool is newProxySessionPool once every slot's first session
+// answered: the slots open in parallel, so a test that counts tunnels per
+// session waits for all of them.
+func newEstablishedPool(t *testing.T, size int, create func() (proxySession, error), setCreateToken ...func(string)) (*proxySessionPool, error) {
+	t.Helper()
+	pool, err := newProxySessionPool(size, create, setCreateToken...)
+	if err != nil {
+		return nil, err
+	}
+	select {
+	case <-pool.Established():
+	case <-time.After(2 * time.Second):
+		t.Fatal("the pool's sessions did not all answer")
+	}
+	return pool, nil
+}
+
+// slotFake is the fake session in slot i: the slots open in parallel, so the
+// order of creation says nothing about where a session landed.
+func slotFake(t *testing.T, p *proxySessionPool, i int) *fakeProxySession {
+	t.Helper()
+	pooled := p.slot(i)
+	if pooled == nil {
+		t.Fatalf("slot %d is empty", i)
+	}
+	pooled.mu.Lock()
+	defer pooled.mu.Unlock()
+	fake, ok := pooled.session.(*fakeProxySession)
+	if !ok {
+		t.Fatalf("slot %d holds %T", i, pooled.session)
+	}
+	return fake
+}
+
+// The slots open at once: a pool of three slow sessions is up after one
+// session's time, not three, and returns with the first.
+func TestProxySessionPoolOpensSlotsInParallel(t *testing.T) {
+	t.Parallel()
+
+	const delay = 300 * time.Millisecond
+	var created atomic.Int32
+	start := time.Now()
+	pool, err := newProxySessionPool(3, func() (proxySession, error) {
+		if created.Add(1) > 1 {
+			time.Sleep(2 * delay)
+		} else {
+			time.Sleep(delay)
+		}
+		return &fakeProxySession{}, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	if took := time.Since(start); took >= 2*delay {
+		t.Fatalf("the pool returned after %s; it must return with the first session (%s)", took, delay)
+	}
+	conn, err := pool.OpenTunnel("example.com:443")
+	if err != nil {
+		t.Fatalf("OpenTunnel before the other slots are up: %v", err)
+	}
+	_ = conn.Close()
+	select {
+	case <-pool.Established():
+	case <-time.After(5 * delay):
+		t.Fatal("the other slots did not come up")
+	}
+	if took := time.Since(start); took >= 4*delay {
+		t.Fatalf("all slots took %s; they must open in parallel", took)
+	}
+	for i := 0; i < 3; i++ {
+		if pool.slot(i) == nil {
+			t.Fatalf("slot %d empty after Established", i)
+		}
+	}
+}
+
+// Every first attempt failing fails the pool, and closes nothing twice.
+func TestProxySessionPoolFailsWhenEverySlotFails(t *testing.T) {
+	t.Parallel()
+
+	_, err := newProxySessionPool(3, func() (proxySession, error) {
+		return nil, errors.New("blocked")
+	})
+	if err == nil {
+		t.Fatal("a pool with no session must fail")
+	}
+}
+
+// A session that comes up after the pool was closed is closed, not kept.
+func TestProxySessionPoolClosesLateSessionAfterClose(t *testing.T) {
+	t.Parallel()
+
+	late := &fakeProxySession{}
+	release := make(chan struct{})
+	var created atomic.Int32
+	pool, err := newProxySessionPool(2, func() (proxySession, error) {
+		if created.Add(1) == 1 {
+			return &fakeProxySession{}, nil
+		}
+		<-release
+		return late, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = pool.Close()
+	close(release)
+	<-pool.Established()
+	if got := late.closeCount.Load(); got != 1 {
+		t.Fatalf("late session closed %d times, want 1", got)
 	}
 }

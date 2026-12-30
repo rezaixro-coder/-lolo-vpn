@@ -45,7 +45,8 @@ Renewal, dead-session rebuild, and quota polling can overlap. `rebuildSession` c
 `proxySessionPool` implements the session interface. It is distinct from the account pool (`AccountPool`), which chooses the Firefox Account that supplies the ProxyPass.
 
 - Client IP determines a sticky slot; failover remembers a usable fallback. Calls without a client key use the pool's alternate selection path.
-- Dead/broken slots are retired and replenished. Pool startup can succeed with a partial set of sessions if at least one was created.
+- The slots open in parallel and the pool is returned as soon as the first session is up, so more connections never slow connecting; the others join their slots as they come up (`Established` is closed when every first attempt has answered). A slot whose first attempt failed is retried after `upstreamSessionRetryDelay`; the pool fails only when every first attempt failed.
+- Dead/broken slots are retired and replenished.
 - Old slot references drain before retirement closes the underlying session.
 - Token updates must reach both existing slots and sessions created concurrently with renewal. `setCreateToken` and the latest-token path prevent replacements from retaining stale credentials.
 - Multiple sessions do not establish a fixed exit IP or aggregate-bandwidth guarantee.
