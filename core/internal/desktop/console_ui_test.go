@@ -273,3 +273,19 @@ func TestDashboardHowToWithoutABrowser(t *testing.T) {
 		t.Fatalf("shared: %q", got)
 	}
 }
+
+// The terminal screen wears the app's green and black: the title and the
+// menu's numbers are green, and the old orange is gone.
+func TestConsoleScreenIsGreen(t *testing.T) {
+	ui := &consoleUI{status: &service.StatusView{CanExit: true}}
+	screen := strings.Join(append(ui.header(80), ui.homeScreen(80, 40)...), "\n")
+	if !strings.Contains(screen, ansiBrand+"  ◆ LOLO VPN") {
+		t.Fatalf("the title is not green: %q", ui.header(80)[1])
+	}
+	if strings.Contains(screen, "\x1b[38;5;208m") {
+		t.Fatal("the screen still uses orange")
+	}
+	if ansiBrand != "\x1b[38;5;42m" {
+		t.Fatalf("ansiBrand = %q, want the 256-color green 42", ansiBrand)
+	}
+}

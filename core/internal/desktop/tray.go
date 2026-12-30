@@ -23,7 +23,7 @@ const trayErrorShown = 2 * time.Minute
 
 // trayApp is the notification-area icon. Its color and tooltip show the
 // service state; its menu is kept short on purpose (dashboard, system
-// proxy, restart, exit). Status details and accounts live in the dashboard
+// proxy, country, restart, exit). Status details and accounts live in the dashboard
 // and the terminal status screen. When no service is reachable it runs the
 // service in its own process; when another copy already serves the data
 // folder, it only talks to it through the local API.
@@ -62,6 +62,14 @@ type trayApp struct {
 	folderRequestSeen bool
 
 	mOpen, mRestart, mQuit *systray.MenuItem
+	// mCountry is the Country submenu; mCountries its items by key
+	// (trayCountryItems), added as the locations become known.
+	mCountry       *systray.MenuItem
+	mCountries     map[string]*systray.MenuItem
+	countryClicks  chan string
+	countriesAt    time.Time
+	countryChosen  string
+	countriesShown bool
 	// mModes are the system proxy modes, one checked (Windows).
 	mModes                             map[string]*systray.MenuItem
 	iconOK, iconWait, iconErr, iconOff []byte
@@ -107,6 +115,10 @@ func (a *trayApp) onReady() {
 		}
 	}
 	systray.AddSeparator()
+	a.mCountry = systray.AddMenuItem("Country", "Where the traffic leaves")
+	a.mCountry.Disable()
+	a.mCountries = map[string]*systray.MenuItem{}
+	a.countryClicks = make(chan string)
 	a.mRestart = systray.AddMenuItem("Restart proxy", "Restart the proxy engine")
 	systray.AddSeparator()
 	a.mQuit = systray.AddMenuItem("Quit", "")
@@ -292,6 +304,7 @@ func (a *trayApp) refresh() {
 	a.mu.Lock()
 	a.startErr = ""
 	a.mu.Unlock()
+	a.refreshCountries(false)
 	// A newer copy of the program serves the data folder (one in a
 	// terminal, after an update). The icon keeps controlling it, but this
 	// older code never runs the service on that folder again; it quits
@@ -415,6 +428,8 @@ func (a *trayApp) handleClicks() {
 			go a.setSystemProxyMode(mode)
 		case <-a.mOpen.ClickedCh:
 			a.openDashboard()
+		case key := <-a.countryClicks:
+			go a.chooseCountry(key)
 		case <-a.mRestart.ClickedCh:
 			go a.restartProxy()
 		case <-a.mQuit.ClickedCh:
@@ -422,6 +437,78 @@ func (a *trayApp) handleClicks() {
 			return
 		}
 	}
+}
+
+// trayCountriesEvery is how often the Country submenu reads the locations
+// again (their delays change when the app or the dashboard measures them).
+const trayCountriesEvery = 30 * time.Second
+
+// refreshCountries fills the Country submenu and checks the chosen item;
+// at most every trayCountriesEvery unless now. New locations are added at
+// the end; ones gone are hidden.
+func (a *trayApp) refreshCountries(now bool) {
+	a.mu.Lock()
+	due := now || time.Since(a.countriesAt) >= trayCountriesEvery
+	if due {
+		a.countriesAt = time.Now()
+	}
+	a.mu.Unlock()
+	if !due || a.mCountry == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	items, chosen, err := fetchTrayCountries(ctx, a.client)
+	if err != nil {
+		logx.Debug("tray: reading the locations: %v", err)
+		return
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	listed := map[string]bool{}
+	for _, it := range items {
+		listed[it.Key] = true
+		item, ok := a.mCountries[it.Key]
+		if !ok {
+			item = a.mCountry.AddSubMenuItemCheckbox(it.Label, "", false)
+			a.mCountries[it.Key] = item
+			go func(key string, clicks <-chan struct{}) {
+				for range clicks {
+					a.countryClicks <- key
+				}
+			}(it.Key, item.ClickedCh)
+		} else {
+			item.SetTitle(it.Label)
+			item.Show()
+		}
+	}
+	for key, item := range a.mCountries {
+		if !listed[key] {
+			item.Hide()
+		}
+		if key == chosen {
+			item.Check()
+		} else {
+			item.Uncheck()
+		}
+	}
+	a.countryChosen = chosen
+	if !a.countriesShown {
+		a.countriesShown = true
+		a.mCountry.Enable()
+	}
+}
+
+// chooseCountry sets the location chosen in the Country submenu.
+func (a *trayApp) chooseCountry(key string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := chooseTrayCountry(ctx, a.client, key); err != nil {
+		a.actionFailed("Changing the country failed", err)
+	} else {
+		a.actionDone()
+	}
+	a.refreshCountries(true)
 }
 
 func (a *trayApp) openDashboard() {

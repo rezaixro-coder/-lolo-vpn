@@ -121,12 +121,13 @@ func (b apiBackend) logsSince(ctx context.Context, after uint64) ([]logx.Entry, 
 }
 
 // ANSI styles. 256-color codes work in Windows 10+ consoles, Windows
-// Terminal, and common Linux terminals.
+// Terminal, and common Linux terminals. ansiBrand is the app's green
+// (0xFF00E676), for the title and the menu's numbers.
 const (
 	ansiReset  = "\x1b[0m"
 	ansiBold   = "\x1b[1m"
 	ansiDim    = "\x1b[2m"
-	ansiOrange = "\x1b[38;5;208m"
+	ansiBrand  = "\x1b[38;5;42m"
 	ansiPurple = "\x1b[38;5;141m"
 	ansiGreen  = "\x1b[38;5;78m"
 	ansiYellow = "\x1b[38;5;221m"
@@ -817,7 +818,7 @@ func (ui *consoleUI) render() {
 }
 
 func (ui *consoleUI) header(width int) []string {
-	title := ansiBold + ansiOrange + "  ◆ LOLO VPN" + ansiReset + ansiGrey + "  version " + version.Current + ansiReset
+	title := ansiBold + ansiBrand + "  ◆ LOLO VPN" + ansiReset + ansiGrey + "  version " + version.Current + ansiReset
 	return []string{"", title, ansiGrey + "  " + strings.Repeat("─", max(10, min(width-4, 64))) + ansiReset}
 }
 
@@ -893,7 +894,7 @@ func (ui *consoleUI) homeScreen(width, height int) []string {
 }
 
 func menuLine(n int, label string) string {
-	return "    " + ansiOrange + ansiBold + padLeft(strconv.Itoa(n), 2) + ansiReset + "  " + label
+	return "    " + ansiBrand + ansiBold + padLeft(strconv.Itoa(n), 2) + ansiReset + "  " + label
 }
 
 func (ui *consoleUI) promptLine() string {
@@ -1063,7 +1064,7 @@ func (ui *consoleUI) pingScreen(width, height int) []string {
 			barLen := int(max(1, p.PingMS*20/worst))
 			value = color + padLeft(strconv.FormatInt(p.PingMS, 10)+" ms", 8) + "  " + strings.Repeat("▇", barLen) + ansiReset
 		}
-		number := "    " + ansiOrange + ansiBold + padLeft(strconv.Itoa(locFirst+i), 2) + ansiReset + "  "
+		number := "    " + ansiBrand + ansiBold + padLeft(strconv.Itoa(locFirst+i), 2) + ansiReset + "  "
 		lines = append(lines, number+marker+ansiBold+padRight(p.Code, 4)+ansiReset+padRight(truncateRunes(name, 24), 25)+value)
 	}
 	return append(lines, "", menuLine(0, "Back"), "", ui.promptLine(), "  "+ui.messageLine())
