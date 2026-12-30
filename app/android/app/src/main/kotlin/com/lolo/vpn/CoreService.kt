@@ -148,6 +148,9 @@ class CoreService : VpnService() {
                 current = network
                 lost = false
                 setUnderlyingNetworks(arrayOf(network))
+                // Named before it is reported, so the core finds what it
+                // remembers of this network at once.
+                mobile.Mobile.setNetworkIdentity(networkIdentity(this@CoreService, network))
                 if (changed) {
                     mobile.Mobile.networkChanged(true)
                     reportedDown = false
@@ -256,9 +259,10 @@ class CoreService : VpnService() {
         // process: either way the VPN is on.
         startCore(this, on = true)
         // On already after the button (Connect, which a SetOn would cancel);
-        // this turns it on after the system restarted the service.
+        // this turns it on after the system restarted the service, or
+        // started it for Android's Always-on VPN (SERVICE_INTERFACE).
         if (!mobile.Mobile.isOn()) {
-            if (intent == null) {
+            if (intent == null || intent.action == VpnService.SERVICE_INTERFACE) {
                 mobile.Mobile.setOn(true)
             } else {
                 turnOff(this)

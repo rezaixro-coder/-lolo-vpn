@@ -424,3 +424,10 @@ misc:
   max-session-count: %d
 `, mtu, host, port, user, password, network, netmask, tunConnectTimeout, tunIdleTimeout, tunUDPIdleTimeout, tunMaxSessions), nil
 }
+
+// SetNetworkIdentity names the phone's network as Android describes it
+// (the operator of mobile data; the gateway and DNS servers of a Wi-Fi),
+// before NetworkChanged reports it: what is remembered per network (the
+// protocol that did best, the WARP check, the Guardian route) is found
+// again the next time the phone is on it. "" forgets it.
+func SetNetworkIdentity(id string) { netstate.SetIdentity(id) }

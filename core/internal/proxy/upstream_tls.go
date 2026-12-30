@@ -26,7 +26,7 @@ var (
 
 	// upstreamGoTLS is set once Firefox's hello failed where Go's passed: a
 	// network or server that takes only Go's gets it without another failure
-	// on each new connection, until the program restarts.
+	// on each new connection, until the network changes (ForgetEdgeFailures).
 	upstreamGoTLS atomic.Bool
 
 	// upstreamHandshakeFailures counts the TLS handshakes with Mozilla's
@@ -284,7 +284,7 @@ func noteGoHelloWon(proxyHost string, firstRefused, firstPending bool) {
 		remember = goHelloWins.Add(1) >= goHelloStrikes
 	}
 	if remember && upstreamGoTLS.CompareAndSwap(false, true) {
-		logx.Info("this network answers Go's TLS hello but not Firefox's; using Go's until the program restarts proxy=%s", proxyHost)
+		logx.Info("this network answers Go's TLS hello but not Firefox's; using Go's until the network changes proxy=%s", proxyHost)
 	}
 }
 

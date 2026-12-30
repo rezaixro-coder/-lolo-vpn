@@ -66,19 +66,51 @@ func Connected() bool {
 // Current names the networks this computer is connected to (their
 // interfaces, addresses, and gateways), "" for none, so a change can be
 // noticed by comparing two readings; ok is false where it cannot be read
-// (macOS, Android). It sends nothing.
+// (Android; macOS names them by their addresses alone). It sends nothing.
 func Current() (name string, ok bool) { return current() }
 
-// RouteIdentity uses the default routes when available and local addresses
-// otherwise. Tunnel and link-local addresses do not identify the underlying
-// network. An empty result gives the caller no basis for reusing a route.
+// host is the network as the host describes it (SetIdentity).
+var host atomic.Pointer[string]
+
+// SetIdentity names the network as the host knows it, where the program
+// cannot read it itself: the phone app gives what Android says of its
+// network (the operator of mobile data, the gateway and DNS servers of a
+// Wi-Fi), so what is remembered per network (the transport, the WARP
+// check, the Guardian route) is found again on the next connection to it.
+// "" forgets it.
+func SetIdentity(id string) { host.Store(&id) }
+
+// Identity is the name SetIdentity gave; "" for none.
+func Identity() string {
+	if p := host.Load(); p != nil {
+		return *p
+	}
+	return ""
+}
+
+// RouteIdentity names the network: as the host described it (SetIdentity),
+// else by its default routes when they can be read, else by the local
+// addresses. Tunnel and link-local addresses do not identify the
+// underlying network. An empty result gives the caller no basis for
+// reusing a route.
 func RouteIdentity() string {
 	if ReportedDown() {
 		return ""
 	}
+	if id := Identity(); id != "" {
+		return id
+	}
 	if name, ok := Current(); ok && name != "" {
 		return name
 	}
+	return addressIdentity()
+}
+
+// addressIdentity names the networks by the global addresses of the
+// interfaces that are up, leaving out loopback and tunnels (point to
+// point: a VPN's, this program's TUN on macOS); "" when there are none or
+// they cannot be read.
+func addressIdentity() string {
 	interfaces, err := net.Interfaces()
 	if err != nil {
 		return ""
