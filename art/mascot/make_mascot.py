@@ -410,6 +410,105 @@ look = Vector((0, 0, 1.2)) - cam.location
 cam.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
 scene.camera = cam
 
+# ---------------------------------------------------------------- moods ---
+# MASCOT_MOOD=sleepy or worried renders LOLO's two resting moods instead of
+# a move: two stills each (a and b), which art/mascot/pack_moods.py packs
+# into app/assets/mascot/lolo_moods.png. The app shows sleepy while the VPN
+# is off and worried after a connect failed.
+#
+#   sleepy   eyes closed (two glowing arcs), a small mouth, the antenna
+#            drooping and its tip dim, "z"s floating up; b breathes in
+#   worried  raised inner brows, a small frown, hands up by his face and
+#            a drop of sweat; b leans the other way
+#
+#   MASCOT_MOOD=sleepy blender -b --python art/mascot/make_mascot.py -- OUT
+#
+# writes OUT/mood_a.png and OUT/mood_b.png.
+MOOD = os.environ.get("MASCOT_MOOD", "")
+
+
+def letter_z(name, size, loc, parent):
+    cu = bpy.data.curves.new(name, "FONT")
+    cu.body = "z"
+    cu.size = size
+    cu.extrude = 0.02
+    cu.align_x = "CENTER"
+    cu.align_y = "CENTER"
+    ob = bpy.data.objects.new(name, cu)
+    ob.data.materials.append(LINE)
+    ob.location = loc
+    ob.rotation_euler = (math.radians(90), 0, math.radians(-12))
+    return link(ob, parent)
+
+
+def render_still(path):
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    print("RENDERED", path, flush=True)
+
+
+if MOOD:
+    IDLE_HANDS = {-1: (-1.15, -0.72, 0.28), 1: (1.15, -0.72, 0.28)}
+    NERVOUS_HANDS = {-1: (-0.34, -1.1, 0.4), 1: (0.34, -1.1, 0.4)}
+    heart.hide_render = True
+    for ob in eyes_happy:
+        ob.hide_render = True
+    for s, t in targets.items():
+        t.location = IDLE_HANDS[s] if MOOD == "sleepy" else NERVOUS_HANDS[s]
+    os.makedirs(OUT, exist_ok=True)
+    if MOOD == "sleepy":
+        for ob in eyes_open:
+            ob.hide_render = True
+        for s in (-1, 1):
+            x = 0.33 * s
+            y = front_y(x, face_z)
+            shut = arc(f"SleepyEye.{'L' if s < 0 else 'R'}", EYE, 0.11, 0.03,
+                       keep_top=False, parent=root, span=0.9)
+            shut.location = (x, y - 0.01, face_z + 0.02)
+            shut.rotation_euler = (math.radians(-8), 0, 0)
+        mouth.scale = (0.55, 0.55, 0.45)
+        antenna.rotation_euler = (0, math.radians(38), 0)
+        TIP.node_tree.nodes["Emission"].inputs[1].default_value = 0.35
+        zs = [letter_z("Z.1", 0.22, (0.78, -0.9, 1.95), root),
+              letter_z("Z.2", 0.3, (1.02, -0.9, 2.3), root)]
+        mover.rotation_euler = (0, math.radians(6), 0)
+        root.scale = (1.01, 1.01, 0.98)
+        render_still(os.path.join(OUT, "mood_a.png"))
+        # Breathing in: a little taller, the "z"s drift up.
+        root.scale = (0.99, 0.99, 1.02)
+        zs[0].location.z += 0.12
+        zs[1].location.z += 0.12
+        zs[1].scale = (1.12, 1.12, 1.12)
+        render_still(os.path.join(OUT, "mood_b.png"))
+    elif MOOD == "worried":
+        for s in (-1, 1):
+            side = "L" if s < 0 else "R"
+            x = 0.33 * s
+            z = face_z + 0.29
+            brow = capsule(f"Brow.{side}", LINE, 0.2, 0.028, root)
+            # Lying across, the inner end (towards the middle) raised.
+            brow.location = (x + 0.1 * s, front_y(x, z, 0.01), z - 0.03)
+            brow.rotation_euler = (0, math.radians(90 * s + 20 * s), 0)
+        for ob in eyes_open:
+            ob.scale = (ob.scale[0] * 0.92, ob.scale[1], ob.scale[2] * 0.85)
+        mouth.hide_render = True
+        frown = arc("Frown", LINE, 0.09, 0.024, keep_top=True, parent=root,
+                    span=0.75)
+        frown.location = (0, front_y(0, 1.0, -0.005), 1.0)
+        frown.rotation_euler = (math.radians(-12), 0, 0)
+        SWEAT = principled("Sweat", (0.35, 0.75, 1.0, 1), rough=0.05,
+                           coat=1.0, emit=(0.35, 0.75, 1.0, 1), strength=0.5)
+        drop = sphere("Sweat", SWEAT, (0.7, -0.66, 1.55), (0.09, 0.06, 0.13),
+                      root, segs=24)
+        mover.rotation_euler = (0, math.radians(-4), 0)
+        render_still(os.path.join(OUT, "mood_a.png"))
+        mover.rotation_euler = (0, math.radians(4), 0)
+        drop.location.z -= 0.08
+        render_still(os.path.join(OUT, "mood_b.png"))
+    else:
+        raise SystemExit("MASCOT_MOOD is sleepy or worried")
+    raise SystemExit(0)
+
 # ------------------------------------------------------------ animation ---
 def mirror(p):
     return {-1: (-p[0], p[1], p[2]), 1: p}
