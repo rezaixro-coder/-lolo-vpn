@@ -605,5 +605,19 @@
   "resetSettings": "重置设置",
   "resetSettingsText": "确定要恢复为默认设置吗？",
   "reset": "重置",
-  "resetSettingsDone": "设置已重置"
+  "resetSettingsDone": "设置已重置",
+  "statsSession": "本次会话",
+  "statsMonthLeft": "本月剩余",
+  "favouritesSection": "收藏",
+  "addFavourite": "加入收藏",
+  "removeFavourite": "取消收藏",
+  "onboardingSkip": "跳过",
+  "onboardingNext": "下一步",
+  "onboardingDone": "开始吧",
+  "onboarding1Title": "你好，我是 LOLO！",
+  "onboarding1Body": "我会保护你的连接隐私。轻点大按钮一下，你就受到保护了。",
+  "onboarding2Title": "选择你的位置",
+  "onboarding2Body": "选择一个位置，或让我帮你找最快的。给常用位置加星，它们会排在最上面。",
+  "onboarding3Title": "实时查看",
+  "onboarding3Body": "速度、延迟和已用流量都在主屏幕上。如果出了问题，我会告诉你。"
 }

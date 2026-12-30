@@ -663,10 +663,143 @@ def svg_master():
         f.write(svg)
 
 
+# ------------------------------------------------------------ the widget
+
+WIDGET_STATES = {
+    # name: (rim, eyes, halo alpha, closed eyes, rim arc)
+    # Off: asleep, grey, his eyes closed. Connecting: a grey rim filling
+    # with mint from the top, like the tray's frames. Connected: green.
+    'off': ((92, 102, 97), (120, 130, 125), 0, True, None),
+    'connecting': ((70, 78, 74), (124, 245, 181), 0x30, False, (124, 245, 181)),
+    'on': (GREEN, GREEN, 0x40, False, None),
+}
+
+
+def widget_shapes(state, side=96):
+    """The home-screen widget's button for one state: LOLO Bot's face on a
+    near-black disc with a halo in the state's color. A list of
+    (path data, fill, stroke, stroke width, gradient) in a side x side box,
+    drawn in order; fill and stroke are (r, g, b, a) or None, gradient a
+    (top color, bottom color, y0, y1) for a vertical fill."""
+    rim, eyes, halo, closed, arc = WIDGET_STATES[state]
+    c = side / 2
+    out = []
+    if halo:
+        out.append((circle_path(c, c, side * 0.49), rim + (halo,) if arc is None else arc + (halo,), None, 0, None))
+    out.append((circle_path(c, c, side * 0.455), TILE + (255,), (eyes if not closed else rim) + (90,), side * 0.012, None))
+    # The bot with its bow, 0.74 of the side across, a little low so the
+    # bow has room.
+    pts = [p for sh in (LOOP, mirror(LOOP), KNOT, TAIL_L, TAIL_R) for p in points(transform(sh, BOW_AT, BOW_TILT, BOW_SCALE))]
+    x0 = min(min(p[0] for p in pts), HEAD[0] - R_OUT)
+    y0 = min(min(p[1] for p in pts), HEAD[1] - R_OUT)
+    x1 = max(max(p[0] for p in pts), HEAD[0] + R_OUT)
+    y1 = max(max(p[1] for p in pts), HEAD[1] + R_OUT)
+    k = side * 0.70 / max(x1 - x0, y1 - y0)
+    dx = c - (x0 + x1) / 2 * k
+    dy = c - (y0 + y1) / 2 * k + side * 0.01
+    hx, hy = HEAD[0] * k + dx, HEAD[1] * k + dy
+    out.append((circle_path(hx, hy, R_OUT * k), rim + (255,), None, 0, None))
+    if arc is not None:
+        # Three quarters of the rim filled clockwise from the top.
+        r = (R_OUT + R_IN) / 2 * k
+        a0, a1 = -90, 180
+        p0 = (hx + r * math.cos(math.radians(a0)), hy + r * math.sin(math.radians(a0)))
+        p1 = (hx + r * math.cos(math.radians(a1)), hy + r * math.sin(math.radians(a1)))
+        d = 'M%.2f,%.2f A%.2f,%.2f 0 1,1 %.2f,%.2f' % (p0[0], p0[1], r, r, p1[0], p1[1])
+        out.append((d, None, arc + (255,), (R_OUT - R_IN) * k, None))
+    out.append((circle_path(hx, hy, R_IN * k), (0, 0, 0, 255), None, 0, None))
+    for ex in EYES:
+        if closed:
+            # Asleep: a closed eye, a soft curve like a smile.
+            r = EYE_RX * 0.95 * k
+            ey = (EYE_Y + 10) * k + dy
+            d = 'M%.2f,%.2f A%.2f,%.2f 0 0,0 %.2f,%.2f' % (ex * k + dx - r, ey, r, r * 0.8, ex * k + dx + r, ey)
+            out.append((d, None, eyes + (255,), 22 * k, None))
+        else:
+            out.append((ellipse_path(ex * k + dx, EYE_Y * k + dy, EYE_RX * k, EYE_RY * k), eyes + (255,), None, 0, None))
+            out.append((circle_path((ex + 21) * k + dx, (EYE_Y - 40) * k + dy, 22 * k), WHITE + (255,), None, 0, None))
+    sx, sy, ro, ri = 512, 610, 90, 62
+    if closed:
+        sx, sy, ro, ri = 512, 640, 60, 40
+    out.append((smile_path(sx, sy, ro, ri, k, dx, dy), eyes + (255,), None, 0, None))
+    for shape, fill, kind in bow_parts('small'):
+        if kind != 'solid':
+            continue
+        d = path_data(transform(shape, BOW_AT, BOW_TILT, BOW_SCALE), k, dx, dy)
+        if fill[0] == 'grad':
+            out.append((d, None, PINK_EDGE + (255,), 7 * k, (fill[1], fill[2])))
+        else:
+            out.append((d, fill + (255,) if len(fill) == 3 else fill, PINK_EDGE + (255,), 7 * k, None))
+    return out
+
+
+def _argb(c):
+    return '#%02X%02X%02X%02X' % (c[3], c[0], c[1], c[2])
+
+
+def widget_vector(state, side=96):
+    """The widget's button as a VectorDrawable."""
+    paths = []
+    for d, fill, stroke, width, grad in widget_shapes(state, side):
+        attrs = ['android:pathData="%s"' % d]
+        if fill is not None:
+            attrs.append('android:fillColor="%s"' % _argb(fill))
+        if stroke is not None:
+            attrs += ['android:strokeColor="%s"' % _argb(stroke), 'android:strokeWidth="%.2f"' % width,
+                      'android:strokeLineCap="round"', 'android:strokeLineJoin="round"']
+        inner = ''
+        if grad is not None:
+            inner = ('\n        <aapt:attr name="android:fillColor">\n'
+                     '            <gradient android:type="linear" android:startX="0" android:startY="%.2f"'
+                     ' android:endX="0" android:endY="%.2f" android:startColor="%s" android:endColor="%s" />\n'
+                     '        </aapt:attr>\n    ' % (side * 0.05, side * 0.35, _argb(grad[0] + (255,)), _argb(grad[1] + (255,))))
+        paths.append('    <path\n        %s>%s</path>' % ('\n        '.join(attrs), inner))
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<!-- The home-screen widget\'s button, %s: LOLO Bot\'s face on a dark disc\n'
+            '     in the state\'s color. Made by tool/app_icons.py (widget_vectors). -->\n'
+            '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+            '    xmlns:aapt="http://schemas.android.com/aapt"\n'
+            '    android:width="%ddp"\n    android:height="%ddp"\n'
+            '    android:viewportWidth="%d"\n    android:viewportHeight="%d">\n%s\n</vector>\n'
+            % (state, side, side, side, side, '\n'.join(paths)))
+
+
+def widget_svg(state, side=96):
+    """The same button as SVG, for checking it (and for previews)."""
+    defs, body = [], []
+    for i, (d, fill, stroke, width, grad) in enumerate(widget_shapes(state, side)):
+        css = lambda c: 'rgb(%d,%d,%d)" %s-opacity="%.3f' % (c[0], c[1], c[2], '%s', c[3] / 255)
+        a = []
+        if grad is not None:
+            defs.append('<linearGradient id="g%d" gradientUnits="userSpaceOnUse" x1="0" y1="%.2f" x2="0" y2="%.2f">'
+                        '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+                        % (i, side * 0.05, side * 0.35, hexc(grad[0]), hexc(grad[1])))
+            a.append('fill="url(#g%d)"' % i)
+        elif fill is not None:
+            a.append(('fill="' + css(fill) + '"') % 'fill')
+        else:
+            a.append('fill="none"')
+        if stroke is not None:
+            a.append(('stroke="' + css(stroke) + '"') % 'stroke')
+            a.append('stroke-width="%.2f" stroke-linecap="round" stroke-linejoin="round"' % width)
+        body.append('<path d="%s" %s/>' % (d, ' '.join(a)))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><defs>%s</defs>%s</svg>'
+            % (side, side, side, side, ''.join(defs), ''.join(body)))
+
+
+def widget_vectors():
+    """drawable/widget_button_{off,connecting,on}.xml."""
+    drawable = os.path.join(RES, 'drawable')
+    for state in WIDGET_STATES:
+        with open(os.path.join(drawable, 'widget_button_%s.xml' % state), 'w', newline='\n') as f:
+            f.write(widget_vector(state))
+
+
 def main():
     svg_master()
     android()
     android_vectors()
+    widget_vectors()
     tv_banner()
     macos()
     flat()

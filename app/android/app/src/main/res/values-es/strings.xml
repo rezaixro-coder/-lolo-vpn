@@ -12,4 +12,7 @@
     <string name="widget_description">Conecte o desconecte con un toque</string>
     <string name="widget_connect">Toque para conectar</string>
     <string name="widget_disconnect">Toque para desconectar</string>
+    <!-- The Quick Settings tile's state, under its name (Android 10+). -->
+    <string name="tile_connected">Conectado</string>
+    <string name="tile_off">Desactivado</string>
 </resources>

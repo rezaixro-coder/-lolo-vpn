@@ -605,5 +605,19 @@
   "resetSettings": "Beállítások visszaállítása",
   "resetSettingsText": "Biztosan vissza szeretne térni az alapértelmezett beállításokhoz?",
   "reset": "Visszaállítás",
-  "resetSettingsDone": "A beállítások visszaálltak"
+  "resetSettingsDone": "A beállítások visszaálltak",
+  "statsSession": "Ez a munkamenet",
+  "statsMonthLeft": "Maradt ebben a hónapban",
+  "favouritesSection": "Kedvencek",
+  "addFavourite": "Hozzáadás a kedvencekhez",
+  "removeFavourite": "Eltávolítás a kedvencek közül",
+  "onboardingSkip": "Kihagyás",
+  "onboardingNext": "Tovább",
+  "onboardingDone": "Rajta",
+  "onboarding1Title": "Szia, LOLO vagyok!",
+  "onboarding1Body": "Privátan tartom a kapcsolatodat. Egy koppintás a nagy gombra, és védve vagy.",
+  "onboarding2Title": "Válassz helyet",
+  "onboarding2Body": "Válassz egy helyszínt, vagy hagyd, hogy megkeressem a leggyorsabbat. Csillagozd meg a kedvenceidet, hogy felül maradjanak.",
+  "onboarding3Title": "Kövesd élőben",
+  "onboarding3Body": "A sebesség, a ping és a felhasznált adat a kezdőképernyőn van. Ha valami gond van, szólok."
 }

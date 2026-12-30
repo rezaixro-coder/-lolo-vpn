@@ -2136,4 +2136,49 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'Đã đặt lại cài đặt';
+
+  @override
+  String get statsSession => 'Phiên này';
+
+  @override
+  String get statsMonthLeft => 'Còn lại tháng này';
+
+  @override
+  String get favouritesSection => 'Yêu thích';
+
+  @override
+  String get addFavourite => 'Thêm vào yêu thích';
+
+  @override
+  String get removeFavourite => 'Xóa khỏi yêu thích';
+
+  @override
+  String get onboardingSkip => 'Bỏ qua';
+
+  @override
+  String get onboardingNext => 'Tiếp';
+
+  @override
+  String get onboardingDone => 'Bắt đầu nào';
+
+  @override
+  String get onboarding1Title => 'Chào, mình là LOLO!';
+
+  @override
+  String get onboarding1Body =>
+      'Mình giữ kết nối của bạn riêng tư. Chạm một lần vào nút lớn là bạn được bảo vệ.';
+
+  @override
+  String get onboarding2Title => 'Chọn nơi của bạn';
+
+  @override
+  String get onboarding2Body =>
+      'Chọn một vị trí hoặc để mình tìm nơi nhanh nhất. Gắn sao cho mục yêu thích để chúng luôn ở trên cùng.';
+
+  @override
+  String get onboarding3Title => 'Xem trực tiếp';
+
+  @override
+  String get onboarding3Body =>
+      'Tốc độ, ping và dữ liệu đã dùng hiện ngay trên màn hình chính. Nếu có gì sai, mình sẽ báo bạn.';
 }

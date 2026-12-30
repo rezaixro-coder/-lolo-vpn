@@ -20,6 +20,7 @@ import 'browser_signin.dart';
 import 'bypass_apps_page.dart';
 import 'connection_mode.dart';
 import 'format.dart';
+import 'live_stats.dart';
 import 'lolo_mascot.dart';
 import 'port_dialog.dart';
 import 'widgets.dart';
@@ -468,6 +469,16 @@ class _DesktopHome extends StatelessWidget {
           child: _OrbWithMascot(
             connected: connected,
             settings: settings,
+            mood: LoloMood.forState(
+              // Awake as soon as he is asked to connect.
+              on: on || confirming || status.connectPending,
+              failed:
+                  failing ||
+                  gaveUp ||
+                  (on &&
+                      !status.connectPending &&
+                      status.state.phase == Phase.error),
+            ),
             orb: _PowerOrb(
               palette: p,
               on: on,
@@ -686,6 +697,23 @@ class _DesktopHome extends StatelessWidget {
           settings: settings,
           connected: connected,
           palette: p,
+        ),
+        // The connection live: speeds, ping, this session's data and the
+        // month's left.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          child: connected
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _LiveStats(
+                    core: core,
+                    status: status,
+                    palette: p,
+                    compact: true,
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
         ),
         // Side by side when there is room.
         LayoutBuilder(
@@ -1082,7 +1110,9 @@ class _HomePalette {
     cardBorder: Color(0x14FFFFFF),
     idle: Midnight.idle,
     connected: Midnight.connected,
-    busy: Midnight.busy,
+    // Connecting is green too, lighter than connected: the switch's ring
+    // pulses while it lasts (_ConnectingRing).
+    busy: Color(0xFF7CF5B5),
     error: Midnight.error,
     second: Color(0xFF00C853),
     third: Color(0xFF1B5E20),
@@ -1100,7 +1130,7 @@ class _HomePalette {
     cardBorder: Color(0x121B5E20),
     idle: Color(0xFF1B8F4A),
     connected: Color(0xFF00C853),
-    busy: Color(0xFFF08C00),
+    busy: Color(0xFF00A152),
     error: Color(0xFFE5484D),
     second: Color(0xFF69F0AE),
     third: Color(0xFF2E7D32),
@@ -1274,7 +1304,9 @@ class _PhoneHome extends StatelessWidget {
         ? status.exit!.ipv4
         : status.exit?.ipv6 ?? '';
     final proxyOnly = Platform.isAndroid && AndroidCore.mode.value == 'proxy';
-    final accent = !on
+    final accent = status.connectPending
+        ? p.busy
+        : !on
         ? p.idle
         : confirming
         ? p.busy
@@ -1334,6 +1366,16 @@ class _PhoneHome extends StatelessWidget {
                 child: _OrbWithMascot(
                   connected: connected,
                   settings: settings,
+                  mood: LoloMood.forState(
+                    // Awake as soon as he is asked to connect.
+                    on: on || connecting || status.connectPending,
+                    failed:
+                        failing ||
+                        gaveUp ||
+                        (on &&
+                            !status.connectPending &&
+                            status.state.phase == Phase.error),
+                  ),
                   scale: short ? 0.68 : 1,
                   orb: _PowerOrb(
                     palette: p,
@@ -1815,6 +1857,17 @@ class _PhoneHome extends StatelessWidget {
                 connected: connected,
                 palette: p,
               ),
+              if (connected)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _LiveStats(
+                    core: core,
+                    status: status,
+                    palette: p,
+                    compact: short,
+                    wide: width - 2 * side >= 480,
+                  ),
+                ),
               if (sideBySide)
                 IntrinsicHeight(
                   child: Row(
@@ -2052,12 +2105,16 @@ class _OrbWithMascot extends StatelessWidget {
     required this.orb,
     required this.connected,
     required this.settings,
+    this.mood = LoloMood.happy,
     this.scale = 1,
   });
 
   final Widget orb;
   final bool connected;
   final AppSettings settings;
+
+  /// Asleep while off, worried after a failure (LoloMood.forState).
+  final LoloMood mood;
 
   /// The switch's own scale, which the mascot keeps to.
   final double scale;
@@ -2074,6 +2131,7 @@ class _OrbWithMascot extends StatelessWidget {
           bottom: 0,
           child: LoloMascot(
             connected: connected,
+            mood: mood,
             size: size,
             countConnect: settings.countConnect,
           ),
@@ -2147,7 +2205,10 @@ class _PowerOrb extends StatelessWidget {
                 ),
               ),
             ),
-            Container(
+            // The glow and the ring change color softly between states.
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeInOut,
               width: area,
               height: area,
               decoration: BoxDecoration(
@@ -2160,7 +2221,9 @@ class _PowerOrb extends StatelessWidget {
                 ),
               ),
             ),
-            Container(
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeInOut,
               width: ring,
               height: ring,
               decoration: BoxDecoration(
@@ -2174,7 +2237,8 @@ class _PowerOrb extends StatelessWidget {
             // Connecting can take a while when Mozilla is slow to answer,
             // so the ring keeps moving to show the wait is expected and
             // something is still happening.
-            if (busy || connecting) _ConnectingRing(size: ring, color: accent),
+            if (busy || connecting)
+              _ConnectingRing(size: ring, reach: area, color: accent),
             AnimatedContainer(
               duration: const Duration(milliseconds: 400),
               width: disc,
@@ -2238,9 +2302,17 @@ class _PowerOrb extends StatelessWidget {
 /// expensive. The ticker exists only while this widget does, so a connected
 /// or idle app animates nothing at all.
 class _ConnectingRing extends StatefulWidget {
-  const _ConnectingRing({required this.size, required this.color});
+  const _ConnectingRing({
+    required this.size,
+    required this.color,
+    double? reach,
+  }) : reach = reach ?? size;
 
+  /// The ring's diameter, where the arc runs.
   final double size;
+
+  /// How far the pulses spread: the switch's whole area.
+  final double reach;
   final Color color;
 
   @override
@@ -2272,9 +2344,14 @@ class _ConnectingRingState extends State<_ConnectingRing>
     }
     return RepaintBoundary(
       child: SizedBox.square(
-        dimension: widget.size,
+        dimension: widget.reach,
         child: CustomPaint(
-          painter: _ConnectingArc(_turn, widget.color, still: still),
+          painter: _ConnectingArc(
+            _turn,
+            widget.color,
+            still: still,
+            ring: widget.size / 2,
+          ),
         ),
       ),
     );
@@ -2283,8 +2360,15 @@ class _ConnectingRingState extends State<_ConnectingRing>
 
 class _ConnectingArc extends CustomPainter {
   // The controller drives the repaints, so build is not run per frame.
-  _ConnectingArc(this.turn, this.color, {this.still = false})
-    : super(repaint: turn);
+  _ConnectingArc(
+    this.turn,
+    this.color, {
+    this.still = false,
+    required this.ring,
+  }) : super(repaint: turn);
+
+  /// The arc's radius; the pulses spread from it to the painter's edge.
+  final double ring;
 
   final Animation<double> turn;
   final Color color;
@@ -2296,8 +2380,20 @@ class _ConnectingArc extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = still ? 0.0 : turn.value;
     final center = size.center(Offset.zero);
-    final radius = size.width / 2;
+    final radius = ring;
     final circle = Rect.fromCircle(center: center, radius: radius);
+
+    // Two green waves leaving the ring in turn, fading as they spread:
+    // the switch "breathes" while it connects. Thin strokes, no blur.
+    final reach = size.width / 2 - 2;
+    final wave = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    for (final phase in still ? const [0.35] : const [0.0, 0.5]) {
+      final e = Curves.easeOut.transform(pulseAt(t, phase));
+      wave.color = color.withValues(alpha: 0.7 * (1 - e));
+      canvas.drawCircle(center, radius + (reach - radius) * e, wave);
+    }
 
     // Only this arc is drawn. A ring here would sit on the switch's own
     // outline and add its colour to it, which made the whole circle read as
@@ -2338,8 +2434,13 @@ class _ConnectingArc extends CustomPainter {
 
   @override
   bool shouldRepaint(_ConnectingArc old) =>
-      old.color != color || old.still != still;
+      old.color != color || old.still != still || old.ring != ring;
 }
+
+/// How far a connecting pulse has spread (0 at the ring, 1 at the edge)
+/// [t] into the ring's turn, for the wave that starts at [phase].
+@visibleForTesting
+double pulseAt(double t, double phase) => (t + phase) % 1.0;
 
 /// How many times the contour lines have been painted. Drawing them costs
 /// some 3,400 trigonometric calls, so they are painted once, in a layer of
@@ -2387,6 +2488,200 @@ class _Contours extends CustomPainter {
 
   @override
   bool shouldRepaint(_Contours old) => old.color != color || old.alpha != alpha;
+}
+
+/// The connection live, on the home while connected: the speeds of the
+/// last minute as a sparkline (download filled, upload a line), the real
+/// delay with signal bars, the data used since connecting, and what is left
+/// of the month's quota when the account has one (SessionStats).
+class _LiveStats extends StatelessWidget {
+  const _LiveStats({
+    required this.core,
+    required this.status,
+    required this.palette,
+    this.compact = false,
+    this.wide = true,
+  });
+
+  final CoreController core;
+  final CoreStatus status;
+  final _HomePalette palette;
+  final bool compact;
+
+  /// Room for the four figures in one row; two by two otherwise.
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = palette;
+    final stats = SessionStats.of(core);
+    final t = status.traffic;
+    final test = core.lastTest;
+    final warp = status.warpActive;
+    final ping = test != null && test.ok ? test.responseMs : 0;
+    final pingColor = ping > 0
+        ? delayColor(ping, throughWarp: warp)
+        : p.muted;
+    final usage = status.activeAccount?.usage;
+    final String? left = usage == null
+        ? null
+        : usage.unlimited
+        ? l.unlimited
+        : formatBytes(usage.remainingBytes.clamp(0, usage.limitBytes));
+    final muted = theme.textTheme.labelSmall?.copyWith(
+      color: p.muted,
+      fontWeight: FontWeight.w600,
+    );
+    return _HomeCard(
+      palette: p,
+      compact: compact,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(l.liveTraffic, style: muted)),
+                Tooltip(
+                  message: l.realDelay,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PingBars(
+                        filled: pingBars(ping, throughWarp: warp),
+                        color: pingColor,
+                        height: 12,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        ping > 0 ? l.milliseconds(ping) : '—',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: pingColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: compact ? 34 : 44,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: Sparkline(
+                    down: List.of(stats.down),
+                    up: List.of(stats.up),
+                    downColor: p.connected,
+                    upColor: const Color(0xFFFF5FA2),
+                    baseline: p.text.withValues(alpha: 0.10),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            // Four figures in a row where there is room, two by two on a
+            // narrow screen, so no name is cut.
+            Builder(
+              builder: (context) {
+                final figures = [
+                  _LiveFigure(
+                    icon: Icons.south_rounded,
+                    color: p.connected,
+                    text: formatRate(t?.downRate ?? 0),
+                    palette: p,
+                  ),
+                  _LiveFigure(
+                    icon: Icons.north_rounded,
+                    color: const Color(0xFFFF5FA2),
+                    text: formatRate(t?.upRate ?? 0),
+                    palette: p,
+                  ),
+                  _LiveFigure(
+                    label: l.statsSession,
+                    text: formatBytes(stats.sessionBytes),
+                    palette: p,
+                  ),
+                  if (left != null)
+                    _LiveFigure(
+                      label: l.statsMonthLeft,
+                      text: left,
+                      palette: p,
+                    ),
+                ];
+                Widget row(List<Widget> items) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final f in items) Expanded(child: f),
+                    if (items.length == 1) const Spacer(),
+                  ],
+                );
+                if (wide) return row(figures);
+                return Column(
+                  children: [
+                    row(figures.sublist(0, 2)),
+                    const SizedBox(height: 8),
+                    row(figures.sublist(2)),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One figure of [_LiveStats]: a small arrow or a name over the value.
+class _LiveFigure extends StatelessWidget {
+  const _LiveFigure({
+    required this.text,
+    required this.palette,
+    this.icon,
+    this.color,
+    this.label,
+  });
+
+  final String text;
+  final _HomePalette palette;
+  final IconData? icon;
+  final Color? color;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (icon != null)
+          Icon(icon, size: 14, color: color)
+        else
+          Text(
+            label ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(color: palette.muted),
+          ),
+        const SizedBox(height: 2),
+        Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: palette.text,
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// The data used of the active account: a ring that fills as it is used,

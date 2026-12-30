@@ -130,4 +130,37 @@ void main() {
       ),
     );
   });
+
+  test('keeps the starred locations', () async {
+    final s = await AppSettings.load(dir.path);
+    s.toggleFavourite('de');
+    s.toggleFavourite('NL');
+    expect(s.isFavourite('DE'), isTrue);
+    s.toggleFavourite('nl');
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final again = await AppSettings.load(dir.path);
+    expect(again.favouriteLocations, {'DE'});
+    expect(again.isFavourite('de'), isTrue);
+    expect(again.isFavourite('NL'), isFalse);
+  });
+
+  test('a new install sees the introduction once', () async {
+    final s = await AppSettings.load(dir.path);
+    expect(s.showOnboarding, isTrue);
+    // Saved before it was seen (the welcome page), it is still to come.
+    s.update(firstRun: false);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect((await AppSettings.load(dir.path)).showOnboarding, isTrue);
+    s.update(showOnboarding: false);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect((await AppSettings.load(dir.path)).showOnboarding, isFalse);
+  });
+
+  test('an install from before the introduction never sees it', () async {
+    File('${dir.path}/app-settings.json')
+        .writeAsStringSync('{"language": "en", "welcome_done": true}');
+    final s = await AppSettings.load(dir.path);
+    expect(s.firstRun, isFalse);
+    expect(s.showOnboarding, isFalse);
+  });
 }

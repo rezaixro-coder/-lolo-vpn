@@ -2131,4 +2131,49 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'সেটিংস রিসেট হয়েছে';
+
+  @override
+  String get statsSession => 'এই সেশন';
+
+  @override
+  String get statsMonthLeft => 'এই মাসে বাকি';
+
+  @override
+  String get favouritesSection => 'প্রিয়';
+
+  @override
+  String get addFavourite => 'প্রিয়তে যোগ করুন';
+
+  @override
+  String get removeFavourite => 'প্রিয় থেকে সরান';
+
+  @override
+  String get onboardingSkip => 'এড়িয়ে যান';
+
+  @override
+  String get onboardingNext => 'পরবর্তী';
+
+  @override
+  String get onboardingDone => 'চলুন শুরু করি';
+
+  @override
+  String get onboarding1Title => 'হাই, আমি LOLO!';
+
+  @override
+  String get onboarding1Body =>
+      'আমি আপনার সংযোগ ব্যক্তিগত রাখি। বড় বোতামে একবার ট্যাপ করলেই আপনি সুরক্ষিত।';
+
+  @override
+  String get onboarding2Title => 'আপনার জায়গা বেছে নিন';
+
+  @override
+  String get onboarding2Body =>
+      'একটি লোকেশন বেছে নিন বা আমাকে সবচেয়ে দ্রুতটি খুঁজতে দিন। প্রিয়গুলোতে তারা দিন, সেগুলো উপরে থাকবে।';
+
+  @override
+  String get onboarding3Title => 'লাইভ দেখুন';
+
+  @override
+  String get onboarding3Body =>
+      'গতি, পিং আর ব্যবহৃত ডেটা হোম স্ক্রিনেই আছে। কিছু ভুল হলে আমি জানাব।';
 }

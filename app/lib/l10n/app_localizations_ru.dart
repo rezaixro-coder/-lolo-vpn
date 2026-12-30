@@ -2153,4 +2153,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'Настройки сброшены';
+
+  @override
+  String get statsSession => 'Этот сеанс';
+
+  @override
+  String get statsMonthLeft => 'Осталось в этом месяце';
+
+  @override
+  String get favouritesSection => 'Избранное';
+
+  @override
+  String get addFavourite => 'Добавить в избранное';
+
+  @override
+  String get removeFavourite => 'Убрать из избранного';
+
+  @override
+  String get onboardingSkip => 'Пропустить';
+
+  @override
+  String get onboardingNext => 'Далее';
+
+  @override
+  String get onboardingDone => 'Поехали';
+
+  @override
+  String get onboarding1Title => 'Привет, я LOLO!';
+
+  @override
+  String get onboarding1Body =>
+      'Я сохраняю ваше соединение приватным. Одно касание большой кнопки — и вы под защитой.';
+
+  @override
+  String get onboarding2Title => 'Выберите место';
+
+  @override
+  String get onboarding2Body =>
+      'Выберите локацию или позвольте мне найти самую быструю. Отмечайте избранное звёздочкой, чтобы оно было сверху.';
+
+  @override
+  String get onboarding3Title => 'Следите вживую';
+
+  @override
+  String get onboarding3Body =>
+      'Скорость, пинг и израсходованный трафик — прямо на главном экране. Если что-то пойдёт не так, я скажу.';
 }

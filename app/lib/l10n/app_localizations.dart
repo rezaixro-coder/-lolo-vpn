@@ -3755,6 +3755,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings reset'**
   String get resetSettingsDone;
+
+  /// On the home's live card: the data used since the connection came up.
+  ///
+  /// In en, this message translates to:
+  /// **'This session'**
+  String get statsSession;
+
+  /// On the home's live card: what is left of the account's monthly quota.
+  ///
+  /// In en, this message translates to:
+  /// **'Left this month'**
+  String get statsMonthLeft;
+
+  /// The server list's section of starred locations.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get favouritesSection;
+
+  /// Tooltip of a location's star button (not starred yet).
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get addFavourite;
+
+  /// Tooltip of a location's star button (starred).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get removeFavourite;
+
+  /// Leaves the first-run introduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// The introduction's next screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Ends the introduction (its last screen).
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go'**
+  String get onboardingDone;
+
+  /// Introduction screen 1: LOLO, the mascot, says hello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, I\'m LOLO!'**
+  String get onboarding1Title;
+
+  /// Introduction screen 1.
+  ///
+  /// In en, this message translates to:
+  /// **'I keep your connection private. One tap on the big button and you\'re protected.'**
+  String get onboarding1Body;
+
+  /// Introduction screen 2: choosing a location.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your place'**
+  String get onboarding2Title;
+
+  /// Introduction screen 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a location or let me find the fastest one. Star your favourites to keep them on top.'**
+  String get onboarding2Body;
+
+  /// Introduction screen 3: the live figures on the home.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch it live'**
+  String get onboarding3Title;
+
+  /// Introduction screen 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Your speed, ping and the data you\'ve used are right on the home screen. If something goes wrong, I\'ll tell you.'**
+  String get onboarding3Body;
 }
 
 class _AppLocalizationsDelegate

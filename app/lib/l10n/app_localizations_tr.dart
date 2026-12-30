@@ -2139,4 +2139,49 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'Ayarlar sıfırlandı';
+
+  @override
+  String get statsSession => 'Bu oturum';
+
+  @override
+  String get statsMonthLeft => 'Bu ay kalan';
+
+  @override
+  String get favouritesSection => 'Favoriler';
+
+  @override
+  String get addFavourite => 'Favorilere ekle';
+
+  @override
+  String get removeFavourite => 'Favorilerden çıkar';
+
+  @override
+  String get onboardingSkip => 'Geç';
+
+  @override
+  String get onboardingNext => 'İleri';
+
+  @override
+  String get onboardingDone => 'Hadi başlayalım';
+
+  @override
+  String get onboarding1Title => 'Merhaba, ben LOLO!';
+
+  @override
+  String get onboarding1Body =>
+      'Bağlantını gizli tutarım. Büyük düğmeye bir dokunuş ve korunuyorsun.';
+
+  @override
+  String get onboarding2Title => 'Yerini seç';
+
+  @override
+  String get onboarding2Body =>
+      'Bir konum seç ya da en hızlısını ben bulayım. Favorilerini yıldızla, en üstte kalsınlar.';
+
+  @override
+  String get onboarding3Title => 'Canlı izle';
+
+  @override
+  String get onboarding3Body =>
+      'Hızın, pingin ve kullandığın veri ana ekranda. Bir sorun olursa sana söylerim.';
 }

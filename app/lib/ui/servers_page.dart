@@ -12,6 +12,7 @@ import '../core/core_controller.dart';
 import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import 'format.dart';
+import 'live_stats.dart';
 import 'browser_signin.dart';
 import 'widgets.dart';
 
@@ -360,6 +361,12 @@ class _ServersPageState extends State<ServersPage> {
         _summary ??
         (_pingedAt == null ? null : l.testedAgo(formatAgo(l, _pingedAt!)));
     final noAccounts = _noAccounts;
+    // The starred locations, fastest first like the list below.
+    final favourites = [
+      for (final loc in countries)
+        if (loc.code != warpPlace && widget.settings.isFavourite(loc.code))
+          loc,
+    ];
     return ListView(
       padding: pagePadding(context),
       children: [
@@ -398,6 +405,15 @@ class _ServersPageState extends State<ServersPage> {
             ),
           ],
         ),
+        if (favourites.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          _SectionHeader(title: l.favouritesSection),
+          _ChoiceCard(
+            children: [
+              for (final loc in favourites) _locationRow(l, loc, chosen),
+            ],
+          ),
+        ],
         const SizedBox(height: 20),
         _SectionHeader(
           title: l.locationsSection,
@@ -507,23 +523,34 @@ class _ServersPageState extends State<ServersPage> {
                     onTap: () => _choose(_warpChoice),
                   )
                 else
-                  _ChoiceRow(
-                  key: ValueKey(loc.code),
-                  leading: CountryFlag(code: loc.code, width: 36),
-                  title: locationName(l, loc.code, loc.name),
-                  subtitle: _subtitle(loc),
-                  delay: _Delay(
-                    location: loc,
-                    testing: _pending.contains(loc.code),
-                    throughWarp: _throughWarp,
-                  ),
-                  selected: chosen == loc.code.toLowerCase(),
-                  busy: _busy?.toLowerCase() == loc.code.toLowerCase(),
-                  onTap: () => _choose(loc.code),
-                ),
+                  _locationRow(l, loc, chosen),
             ],
           ),
       ],
+    );
+  }
+
+  /// A country's row: its flag, name and city, its delay with signal
+  /// bars, and a star that keeps it under Favourites.
+  Widget _locationRow(AppLocalizations l, Location loc, String chosen) {
+    final starred = widget.settings.isFavourite(loc.code);
+    return _ChoiceRow(
+      key: ValueKey(loc.code),
+      leading: CountryFlag(code: loc.code, width: 36),
+      title: locationName(l, loc.code, loc.name),
+      subtitle: _subtitle(loc),
+      delay: _Delay(
+        location: loc,
+        testing: _pending.contains(loc.code),
+        throughWarp: _throughWarp,
+      ),
+      selected: chosen == loc.code.toLowerCase(),
+      busy: _busy?.toLowerCase() == loc.code.toLowerCase(),
+      onTap: () => _choose(loc.code),
+      favourite: starred,
+      onFavourite: () => setState(
+        () => widget.settings.toggleFavourite(loc.code),
+      ),
     );
   }
 
@@ -793,7 +820,13 @@ class _ChoiceRow extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.delay,
+    this.favourite,
+    this.onFavourite,
   });
+
+  /// Starred (a country only; null for the other choices).
+  final bool? favourite;
+  final VoidCallback? onFavourite;
 
   final Widget leading;
   final String title;
@@ -847,7 +880,30 @@ class _ChoiceRow extends StatelessWidget {
                 ),
               ),
               if (delay != null) ...[const SizedBox(width: 10), delay!],
-              const SizedBox(width: 6),
+              if (favourite != null)
+                IconButton(
+                  onPressed: onFavourite,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: favourite!
+                      ? AppLocalizations.of(context).removeFavourite
+                      : AppLocalizations.of(context).addFavourite,
+                  icon: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    transitionBuilder: (child, a) =>
+                        ScaleTransition(scale: a, child: child),
+                    child: Icon(
+                      favourite!
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      key: ValueKey(favourite),
+                      color: favourite!
+                          ? const Color(0xFF00C853)
+                          : scheme.outline,
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(width: 6),
               SizedBox.square(
                 dimension: 24,
                 child: busy
@@ -931,13 +987,27 @@ class _Delay extends StatelessWidget {
       );
     }
     // A figure from an earlier test reads as one: faded, and saying so.
+    // An answer carries signal bars before its figure.
     final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: label,
+      child: loc.answered
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PingBars(
+                  filled: pingBars(loc.pingMs, throughWarp: throughWarp),
+                  color: color,
+                  height: 11,
+                ),
+                const SizedBox(width: 5),
+                label,
+              ],
+            )
+          : label,
     );
     if (!loc.cached) return chip;
     return Tooltip(

@@ -92,8 +92,11 @@ class CoreService : VpnService() {
                 mobile.Mobile.running() -> mobile.Mobile.exitCountry()
                 else -> ""
             }
+            val wasConnected = connected
             connected = on && code.length == 2
             ConnectWidget.updateAll(this@CoreService)
+            // The tile's subtitle says Connecting… until it is up.
+            if (connected != wasConnected) QuickTile.refresh(this@CoreService)
             // Proxy mode names the address apps connect to; the VPN needs none.
             val proxy = if (usesVpn(this@CoreService) || !mobile.Mobile.running()) "" else mobile.Mobile.proxyAddress()
             val speed = if (showSpeed(this@CoreService) && !offline && mobile.Mobile.running()) speedText(mobile.Mobile.speed()) else ""

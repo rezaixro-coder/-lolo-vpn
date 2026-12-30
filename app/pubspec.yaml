@@ -44,6 +44,9 @@ flutter:
     - assets/mascot/lolo_heart.png
     - assets/mascot/lolo_jump.png
     - assets/mascot/lolo_roll.png
+    # His two resting moods, sleepy (off) and worried (a failed connect),
+    # two stills each (art/mascot/pack_moods.py).
+    - assets/mascot/lolo_moods.png
     - assets/fonts/Inter/OFL.txt
 
   fonts:

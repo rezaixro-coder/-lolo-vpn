@@ -12,4 +12,7 @@
     <string name="widget_description">اتصال یا قطع اتصال با یک ضربه</string>
     <string name="widget_connect">برای اتصال ضربه بزنید</string>
     <string name="widget_disconnect">برای قطع اتصال ضربه بزنید</string>
+    <!-- The Quick Settings tile's state, under its name (Android 10+). -->
+    <string name="tile_connected">متصل</string>
+    <string name="tile_off">خاموش</string>
 </resources>

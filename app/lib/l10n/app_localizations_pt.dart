@@ -2151,4 +2151,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'Configurações redefinidas';
+
+  @override
+  String get statsSession => 'Esta sessão';
+
+  @override
+  String get statsMonthLeft => 'Resta este mês';
+
+  @override
+  String get favouritesSection => 'Favoritos';
+
+  @override
+  String get addFavourite => 'Adicionar aos favoritos';
+
+  @override
+  String get removeFavourite => 'Remover dos favoritos';
+
+  @override
+  String get onboardingSkip => 'Pular';
+
+  @override
+  String get onboardingNext => 'Próximo';
+
+  @override
+  String get onboardingDone => 'Vamos lá';
+
+  @override
+  String get onboarding1Title => 'Oi, eu sou o LOLO!';
+
+  @override
+  String get onboarding1Body =>
+      'Eu mantenho sua conexão privada. Um toque no botão grande e você está protegido.';
+
+  @override
+  String get onboarding2Title => 'Escolha seu lugar';
+
+  @override
+  String get onboarding2Body =>
+      'Escolha um local ou deixe que eu encontre o mais rápido. Marque seus favoritos com estrela para mantê-los no topo.';
+
+  @override
+  String get onboarding3Title => 'Acompanhe ao vivo';
+
+  @override
+  String get onboarding3Body =>
+      'Sua velocidade, ping e dados usados ficam na tela inicial. Se algo der errado, eu aviso.';
 }

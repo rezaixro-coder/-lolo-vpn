@@ -2135,4 +2135,49 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'Pengaturan diatur ulang';
+
+  @override
+  String get statsSession => 'Sesi ini';
+
+  @override
+  String get statsMonthLeft => 'Sisa bulan ini';
+
+  @override
+  String get favouritesSection => 'Favorit';
+
+  @override
+  String get addFavourite => 'Tambahkan ke favorit';
+
+  @override
+  String get removeFavourite => 'Hapus dari favorit';
+
+  @override
+  String get onboardingSkip => 'Lewati';
+
+  @override
+  String get onboardingNext => 'Berikutnya';
+
+  @override
+  String get onboardingDone => 'Ayo mulai';
+
+  @override
+  String get onboarding1Title => 'Hai, aku LOLO!';
+
+  @override
+  String get onboarding1Body =>
+      'Aku menjaga koneksimu tetap pribadi. Sekali ketuk tombol besar dan kamu terlindungi.';
+
+  @override
+  String get onboarding2Title => 'Pilih tempatmu';
+
+  @override
+  String get onboarding2Body =>
+      'Pilih lokasi atau biar aku cari yang tercepat. Beri bintang pada favoritmu agar tetap di atas.';
+
+  @override
+  String get onboarding3Title => 'Pantau langsung';
+
+  @override
+  String get onboarding3Body =>
+      'Kecepatan, ping, dan data yang terpakai ada di layar utama. Kalau ada masalah, aku akan memberitahumu.';
 }

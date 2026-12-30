@@ -12,4 +12,7 @@
     <string name="widget_description">Kết nối hoặc ngắt kết nối chỉ với một chạm</string>
     <string name="widget_connect">Chạm để kết nối</string>
     <string name="widget_disconnect">Chạm để ngắt kết nối</string>
+    <!-- The Quick Settings tile's state, under its name (Android 10+). -->
+    <string name="tile_connected">Đã kết nối</string>
+    <string name="tile_off">Tắt</string>
 </resources>
