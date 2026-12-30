@@ -92,6 +92,11 @@ type Tun struct {
 	// adapter), MinTunMTU to MaxTunMTU; 0 keeps each one's own (1500 on the
 	// phone, 9000 on the desktop).
 	MTU int `json:"mtu,omitempty"`
+	// KillSwitch blocks the computer's connections outside the TUN while
+	// it runs, connected or reconnecting to Mozilla, but the core's and
+	// the TUN service's own, the local network, and DHCP (Windows: filters;
+	// Linux: strict routes). Not on macOS. Off by default.
+	KillSwitch bool `json:"kill_switch,omitempty"`
 }
 
 // The bounds of tun.mtu: IPv6 needs 1280.
@@ -273,8 +278,10 @@ type Proxy struct {
 	Country string `json:"country"`
 	// Server pins an exact upstream host:port.
 	Server string `json:"server"`
-	// Transport is "h2" (HTTP/2 over TCP), "h3" (HTTP/3 over QUIC), or "h1"
-	// (HTTP/1.1 over TLS, a connection per tunnel).
+	// Transport is "auto" (HTTP/2 or HTTP/3, whichever was faster on the
+	// network, measured in the background and remembered per network), "h2"
+	// (HTTP/2 over TCP), "h3" (HTTP/3 over QUIC), or "h1" (HTTP/1.1 over
+	// TLS, a connection per tunnel).
 	Transport string `json:"transport"`
 	// IPVersion is the IP version of the connections to Mozilla's servers
 	// alone (not the sign-in, the DNS, or the API): "auto" tries IPv4 first
@@ -447,7 +454,7 @@ func Default() Config {
 		Version: CurrentVersion,
 		Proxy: Proxy{
 			Listen:              DefaultProxyListen,
-			Transport:           "h2",
+			Transport:           "auto",
 			IPVersion:           "auto",
 			UpstreamConnections: 1,
 			MaxConnections:      256,
@@ -857,8 +864,8 @@ func (c Config) Validate() error {
 	if strings.TrimSpace(p.Country) != "" && strings.TrimSpace(p.Server) != "" {
 		return errors.New("proxy.country and proxy.server are mutually exclusive")
 	}
-	if p.Transport != "h2" && p.Transport != "h3" && p.Transport != "h1" {
-		return fmt.Errorf("proxy.transport must be \"h2\", \"h3\", or \"h1\", not %q", p.Transport)
+	if p.Transport != "auto" && p.Transport != "h2" && p.Transport != "h3" && p.Transport != "h1" {
+		return fmt.Errorf("proxy.transport must be \"auto\", \"h2\", \"h3\", or \"h1\", not %q", p.Transport)
 	}
 	switch p.IPVersion {
 	case "", "auto", "dual", "ipv6_first", "ipv4", "ipv6":

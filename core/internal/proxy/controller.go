@@ -158,18 +158,7 @@ func NewController(cfg ControllerConfig) (*Controller, error) {
 		if cfg.WarpOnly {
 			return warpSession{}, nil
 		}
-		switch transports.current() {
-		case TransportH3:
-			// QUIC would go straight to Mozilla, around WARP or the
-			// user's proxy, whose SOCKS5 connections are TCP.
-			if resolver.UpstreamProxy() != "" {
-				return nil, errH3ThroughProxy
-			}
-			return newH3ProxySession(target, token, cfg.Timeout)
-		case TransportH1:
-			return newH1ProxySession(target, token, cfg.Timeout)
-		}
-		return newH2ProxySession(target, token, cfg.Timeout)
+		return newTransportSession(transports.current(), target, token, cfg.Timeout)
 	}
 	sessions := cfg.Sessions
 	if sessions < 1 {
@@ -241,6 +230,22 @@ func NewController(cfg ControllerConfig) (*Controller, error) {
 	}
 	controller.writeStatus("startup")
 	return controller, nil
+}
+
+// newTransportSession opens a session to target over transport.
+func newTransportSession(transport string, target *url.URL, token string, timeout time.Duration) (proxySession, error) {
+	switch transport {
+	case TransportH3:
+		// QUIC would go straight to Mozilla, around WARP or the user's
+		// proxy, whose SOCKS5 connections are TCP.
+		if resolver.UpstreamProxy() != "" {
+			return nil, errH3ThroughProxy
+		}
+		return newH3ProxySession(target, token, timeout)
+	case TransportH1:
+		return newH1ProxySession(target, token, timeout)
+	}
+	return newH2ProxySession(target, token, timeout)
 }
 
 func (c *Controller) OpenTunnel(authority string) (net.Conn, error) {

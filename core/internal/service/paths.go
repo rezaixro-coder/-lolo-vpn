@@ -103,6 +103,7 @@ func LoadConfig(paths DataPaths, forceVerbose bool) (config.Config, error) {
 		return config.Config{}, fmt.Errorf("invalid network.api_relay: %w", err)
 	}
 	guardian.LoadTokenRouteCache(filepath.Join(paths.Dir, "guardian-route.json"))
+	loadTransportMemory(paths.Dir)
 	return cfg, nil
 }
 

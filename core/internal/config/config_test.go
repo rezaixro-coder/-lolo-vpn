@@ -47,7 +47,7 @@ func TestLoadKeepsDefaultsForOmittedFields(t *testing.T) {
 	if cfg.Proxy.Listen != "127.0.0.1:2080" || cfg.Proxy.Country != "DE" || cfg.Accounts.SwitchThresholdPercent != 80 {
 		t.Fatalf("explicit values not applied: %+v", cfg)
 	}
-	if cfg.Proxy.Transport != "h2" {
+	if cfg.Proxy.Transport != "auto" {
 		t.Fatalf("defaults not kept for omitted fields: %+v", cfg)
 	}
 	if cfg.SystemProxy.Mode != SystemProxyClear {
@@ -672,7 +672,7 @@ func TestResetConnection(t *testing.T) {
 
 	got := ResetConnection(cfg)
 	def := Default()
-	if got.Proxy.Transport != "h2" || got.Proxy.IPVersion != "auto" {
+	if got.Proxy.Transport != "auto" || got.Proxy.IPVersion != "auto" {
 		t.Fatalf("proxy: %+v", got.Proxy)
 	}
 	if got.Network.HelloSplit != def.Network.HelloSplit || !got.Network.SharedRelayEnabled ||
@@ -717,5 +717,23 @@ func TestWarpOtherPortsDefault(t *testing.T) {
 	}
 	if !cfg.Routing.WarpOtherPorts {
 		t.Fatalf("%+v", cfg.Routing)
+	}
+}
+
+// proxy.transport takes "auto" (the default) beside the three protocols.
+func TestTransportAutoIsValid(t *testing.T) {
+	cfg := Default()
+	if cfg.Proxy.Transport != "auto" {
+		t.Fatalf("default transport %q, want auto", cfg.Proxy.Transport)
+	}
+	for _, tr := range []string{"auto", "h1", "h2", "h3"} {
+		cfg.Proxy.Transport = tr
+		if err := cfg.Validate(); err != nil {
+			t.Fatalf("%s: %v", tr, err)
+		}
+	}
+	cfg.Proxy.Transport = "h4"
+	if err := cfg.Validate(); err == nil {
+		t.Fatal("h4 accepted")
 	}
 }
