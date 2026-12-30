@@ -288,6 +288,7 @@ class _SettingsListState extends State<_SettingsList> {
       SettingsSection.routing,
       SettingsSection.dns,
       SettingsSection.usage,
+      SettingsSection.speed,
       SettingsSection.warp,
       SettingsSection.relay,
       SettingsSection.fragment,
@@ -351,6 +352,7 @@ class _SettingsListState extends State<_SettingsList> {
             Icons.data_usage_rounded,
             l.dataUsage,
           ),
+          section(SettingsSection.speed, Icons.speed_rounded, l.speedTest),
           row(
             Icons.receipt_long_outlined,
             l.navLogs,

@@ -20,6 +20,7 @@ import 'format.dart';
 import 'port_dialog.dart';
 import 'relay_test_dialog.dart';
 import 'reset_settings.dart';
+import 'speed_page.dart';
 import 'warp_details.dart';
 import 'widgets.dart';
 
@@ -85,6 +86,7 @@ enum SettingsSection {
   dns,
   routing,
   usage,
+  speed,
   tun,
   advanced,
 }
@@ -123,6 +125,7 @@ List<(String, List<SettingsEntry>)> settingsGroups(
     l.groupApp,
     [
       (SettingsSection.usage, Icons.data_usage_rounded, l.dataUsage),
+      (SettingsSection.speed, Icons.speed_rounded, l.speedTest),
       // The app's port and the web dashboard: computers only; last of all,
       // after the logs the computer's list adds.
       if (!Platform.isAndroid)
@@ -142,14 +145,18 @@ bool settingOnThisPlatform(AppLocalizations l, String name) {
     l.startOnBoot,
     l.autostartShowsWindow,
     l.connectOnStartup,
+    l.killSwitch,
   };
   final androidOnly = {
+    l.alwaysOnVpn,
     l.showAppModeSwitch,
     l.speedInNotification,
     l.connectionMode,
     l.bypassApps,
   };
   if (!computer && computerOnly.contains(name)) return false;
+  // The kill switch is Windows' and Linux's: macOS has none.
+  if (Platform.isMacOS && name == l.killSwitch) return false;
   if (!Platform.isAndroid && androidOnly.contains(name)) return false;
   return true;
 }
@@ -180,6 +187,7 @@ List<(SettingsSection, String)> settingsIndex(AppLocalizations l) => [
   (SettingsSection.general, l.speedInNotification),
   (SettingsSection.general, l.startOnBoot),
   (SettingsSection.general, l.theme),
+  (SettingsSection.connection, l.alwaysOnVpn),
   (SettingsSection.connection, l.connectionMode),
   (SettingsSection.connection, l.ipVersion),
   (SettingsSection.connection, l.listenAddress),
@@ -223,6 +231,8 @@ List<(SettingsSection, String)> settingsIndex(AppLocalizations l) => [
   (SettingsSection.routing, l.rulesTitle),
   (SettingsSection.routing, l.sectionRouting),
   (SettingsSection.routing, l.testDestination),
+  (SettingsSection.speed, l.speedTest),
+  (SettingsSection.tun, l.killSwitch),
   (SettingsSection.tun, l.sectionTun),
   (SettingsSection.tun, l.tunPrograms),
   (SettingsSection.tun, l.udpNoticeSetting),
@@ -650,6 +660,8 @@ class _SettingsPageState extends State<SettingsPage> {
               _general(l, s)
             else if (open == SettingsSection.usage)
               _usage(l, s)
+            else if (open == SettingsSection.speed)
+              _speed(l)
             else if (_config == null)
               const LinearProgressIndicator()
             else
@@ -798,6 +810,28 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _usage(AppLocalizations l, AppSettings s) =>
       DataUsageView(core: _core);
 
+  Widget _speed(AppLocalizations l) => Panel(
+    title: l.speedTest,
+    icon: Icons.speed_rounded,
+    child: SpeedTestView(core: _core),
+  );
+
+  /// Opens Android's VPN settings for Always-on VPN and its kill switch
+  /// ("Block connections without VPN").
+  Future<void> _openVpnSettings() async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await AndroidCore.openVpnSettings();
+    } on PlatformException {
+      opened = false;
+    }
+    if (!opened) {
+      messenger.showSnackBar(SnackBar(content: Text(l.vpnSettingsMissing)));
+    }
+  }
+
   Widget _connection(AppLocalizations l) {
     final status = _core.status;
     final proxyListen = _str(['proxy', 'listen']);
@@ -814,18 +848,22 @@ class _SettingsPageState extends State<SettingsPage> {
               _Choice<String>(
                 icon: Icons.http_rounded,
                 title: l.transport,
+                // Unset is the core's default, the automatic choice.
                 value: switch (_str(['proxy', 'transport'])) {
                   'h3' => 'h3',
+                  'h2' => 'h2',
                   'h1' => 'h1',
-                  _ => 'h2',
+                  _ => 'auto',
                 },
                 onChanged: _saving
                     ? null
                     : (v) => _save({
                         ['proxy', 'transport']: v,
                       }),
-                // In the order of the protocols; HTTP/2 stays the default.
+                // Automatic first (HTTP/2 or HTTP/3, whichever was faster on
+                // this network), then the protocols in their order.
                 options: [
+                  ('auto', l.transportAuto, null),
                   // A TLS connection per site connection: for networks
                   // that slow or cut long connections.
                   ('h1', l.transportH1, null),
@@ -892,6 +930,32 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
         ),
+        // Android keeps the VPN up and blocks what goes around it in its
+        // own settings (Always-on VPN): the kill switch on a phone.
+        if (Platform.isAndroid) ...[
+          const SizedBox(height: 16),
+          Panel(
+            title: l.alwaysOnVpn,
+            icon: Icons.shield_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.alwaysOnVpnHint,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.tonalIcon(
+                  onPressed: _openVpnSettings,
+                  icon: const Icon(Icons.settings_outlined),
+                  label: Text(l.openVpnSettings),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         // Where apps on this device (and the network) connect.
         Panel(
@@ -1807,15 +1871,43 @@ class _SettingsPageState extends State<SettingsPage> {
           Panel(
             title: l.sectionTun,
             icon: Icons.vpn_lock_rounded,
-            // The home page's card when a program's call or game was
-            // refused.
-            child: _Row(
-              icon: Icons.call_rounded,
-              label: l.udpNoticeSetting,
-              child: Switch(
-                value: s.udpNotice,
-                onChanged: (v) => s.update(udpNotice: v),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The home page's card when a program's call or game was
+                // refused.
+                _Row(
+                  icon: Icons.call_rounded,
+                  label: l.udpNoticeSetting,
+                  child: Switch(
+                    value: s.udpNotice,
+                    onChanged: (v) => s.update(udpNotice: v),
+                  ),
+                ),
+                // tun.kill_switch: nothing leaves outside the TUN while it
+                // runs (Windows' filters, Linux's routes; not on macOS).
+                if (!Platform.isMacOS) ...[
+                  _Row(
+                    icon: Icons.gpp_good_outlined,
+                    label: l.killSwitch,
+                    child: Switch(
+                      value: _get(['tun', 'kill_switch']) == true,
+                      onChanged: _saving || _config == null
+                          ? null
+                          : (v) => _save({
+                              ['tun', 'kill_switch']: v,
+                            }),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      l.killSwitchHint,
+                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 16),

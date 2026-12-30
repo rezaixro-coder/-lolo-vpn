@@ -2167,4 +2167,74 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get onboarding3Body =>
       'سرعت، پینگ و حجم مصرف‌شده همین‌جا در صفحه اصلی است. اگر مشکلی پیش بیاید، به شما می‌گویم.';
+
+  @override
+  String get speedTest => 'تست سرعت';
+
+  @override
+  String get speedTestHint =>
+      'اتصال از طریق LOLO VPN را می‌سنجد: تاخیر تا سرور، سپس سرعت دانلود و آپلود.';
+
+  @override
+  String get speedTestStart => 'شروع تست';
+
+  @override
+  String get speedTestAgain => 'تست دوباره';
+
+  @override
+  String get speedTestRunning => 'در حال تست…';
+
+  @override
+  String get speedTestDownload => 'دانلود';
+
+  @override
+  String get speedTestUpload => 'آپلود';
+
+  @override
+  String get speedTestLatency => 'پینگ';
+
+  @override
+  String get speedTestJitter => 'نوسان (Jitter)';
+
+  @override
+  String get speedTestDataNote =>
+      'هر تست حدود ۱۰۰ مگابایت داده مصرف می‌کند (۷۵ مگابایت دانلود، ۳۰ مگابایت آپلود) که از سهمیه ماهانه حساب و بسته اینترنت شما کم می‌شود.';
+
+  @override
+  String get speedTestNeedsConnection =>
+      'اول وصل شوید: تست از داخل VPN انجام می‌شود.';
+
+  @override
+  String get speedTestBusy => 'یک تست سرعت در حال اجراست.';
+
+  @override
+  String get speedTestFailed => 'تست کامل نشد.';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return 'از طریق $transport · $used مصرف شد';
+  }
+
+  @override
+  String get killSwitch => 'کیل‌سوییچ';
+
+  @override
+  String get killSwitchHint =>
+      'تا وقتی حالت TUN روشن است، هیچ اتصالی بیرون از VPN از این کامپیوتر خارج نمی‌شود، حتی هنگام اتصال دوباره. شبکه محلی کار می‌کند.';
+
+  @override
+  String get alwaysOnVpn => 'VPN همیشه روشن و کیل‌سوییچ';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'اندروید می‌تواند LOLO VPN را خودش روشن کند و هر اتصال بدون VPN را ببندد. در تنظیمات VPN اندروید، LOLO VPN را باز کنید و «VPN همیشه روشن» و «مسدود کردن اتصال‌های بدون VPN» را روشن کنید.';
+
+  @override
+  String get openVpnSettings => 'باز کردن تنظیمات VPN';
+
+  @override
+  String get vpnSettingsMissing => 'این دستگاه تنظیمات VPN ندارد.';
+
+  @override
+  String get transportAuto => 'خودکار (سریع‌ترین در این شبکه)';
 }

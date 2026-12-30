@@ -2203,4 +2203,74 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get onboarding3Body =>
       'Ta vitesse, ton ping et les données utilisées sont sur l\'écran d\'accueil. Si quelque chose ne va pas, je te le dirai.';
+
+  @override
+  String get speedTest => 'Test de débit';
+
+  @override
+  String get speedTestHint =>
+      'Mesure la connexion via LOLO VPN : le délai jusqu\'au serveur, puis les débits descendant et montant.';
+
+  @override
+  String get speedTestStart => 'Lancer le test';
+
+  @override
+  String get speedTestAgain => 'Tester à nouveau';
+
+  @override
+  String get speedTestRunning => 'Test en cours…';
+
+  @override
+  String get speedTestDownload => 'Téléchargement';
+
+  @override
+  String get speedTestUpload => 'Envoi';
+
+  @override
+  String get speedTestLatency => 'Ping';
+
+  @override
+  String get speedTestJitter => 'Gigue';
+
+  @override
+  String get speedTestDataNote =>
+      'Un test utilise jusqu\'à environ 100 Mo de données (75 Mo en réception, 30 Mo en envoi). Ils comptent dans les données mensuelles du compte et votre forfait mobile.';
+
+  @override
+  String get speedTestNeedsConnection =>
+      'Connectez-vous d\'abord : le test passe par le VPN.';
+
+  @override
+  String get speedTestBusy => 'Un test de débit est déjà en cours.';
+
+  @override
+  String get speedTestFailed => 'Le test n\'a pas abouti.';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return 'Via $transport · $used utilisés';
+  }
+
+  @override
+  String get killSwitch => 'Kill switch';
+
+  @override
+  String get killSwitchHint =>
+      'Tant que le mode TUN fonctionne, rien ne sort de cet ordinateur hors du VPN, même pendant une reconnexion. Le réseau local reste accessible.';
+
+  @override
+  String get alwaysOnVpn => 'VPN permanent et kill switch';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'Android peut lancer LOLO VPN tout seul et bloquer toute connexion sans lui. Dans les paramètres VPN d\'Android, ouvrez LOLO VPN et activez « VPN permanent » et « Bloquer les connexions sans VPN ».';
+
+  @override
+  String get openVpnSettings => 'Ouvrir les paramètres VPN';
+
+  @override
+  String get vpnSettingsMissing => 'Cet appareil n\'a pas de paramètres VPN.';
+
+  @override
+  String get transportAuto => 'Automatique (le plus rapide sur ce réseau)';
 }

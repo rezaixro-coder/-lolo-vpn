@@ -2176,4 +2176,74 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get onboarding3Body =>
       'গতি, পিং আর ব্যবহৃত ডেটা হোম স্ক্রিনেই আছে। কিছু ভুল হলে আমি জানাব।';
+
+  @override
+  String get speedTest => 'গতি পরীক্ষা';
+
+  @override
+  String get speedTestHint =>
+      'LOLO VPN দিয়ে সংযোগ মাপে: সার্ভার পর্যন্ত বিলম্ব, তারপর ডাউনলোড ও আপলোডের গতি।';
+
+  @override
+  String get speedTestStart => 'পরীক্ষা শুরু';
+
+  @override
+  String get speedTestAgain => 'আবার পরীক্ষা';
+
+  @override
+  String get speedTestRunning => 'পরীক্ষা চলছে…';
+
+  @override
+  String get speedTestDownload => 'ডাউনলোড';
+
+  @override
+  String get speedTestUpload => 'আপলোড';
+
+  @override
+  String get speedTestLatency => 'পিং';
+
+  @override
+  String get speedTestJitter => 'জিটার';
+
+  @override
+  String get speedTestDataNote =>
+      'একটি পরীক্ষায় প্রায় 100 MB ডেটা লাগে (75 MB ডাউন, 30 MB আপ)। এটি অ্যাকাউন্টের মাসিক ডেটা ও আপনার মোবাইল প্ল্যান থেকে কাটা যায়।';
+
+  @override
+  String get speedTestNeedsConnection =>
+      'আগে সংযোগ করুন: পরীক্ষা VPN দিয়ে চলে।';
+
+  @override
+  String get speedTestBusy => 'একটি গতি পরীক্ষা ইতিমধ্যে চলছে।';
+
+  @override
+  String get speedTestFailed => 'পরীক্ষা শেষ হয়নি।';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return '$transport দিয়ে · $used ব্যবহৃত';
+  }
+
+  @override
+  String get killSwitch => 'কিল সুইচ';
+
+  @override
+  String get killSwitchHint =>
+      'TUN মোড চলার সময় এই কম্পিউটার থেকে VPN-এর বাইরে কিছুই যায় না, আবার সংযোগের সময়ও না। লোকাল নেটওয়ার্ক চলবে।';
+
+  @override
+  String get alwaysOnVpn => 'সবসময়-চালু VPN ও কিল সুইচ';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'Android নিজেই LOLO VPN চালু করতে ও VPN ছাড়া সব সংযোগ আটকাতে পারে। Android-এর VPN সেটিংসে LOLO VPN খুলে \"সবসময়-চালু VPN\" ও \"VPN ছাড়া সংযোগ ব্লক করুন\" চালু করুন।';
+
+  @override
+  String get openVpnSettings => 'VPN সেটিংস খুলুন';
+
+  @override
+  String get vpnSettingsMissing => 'এই ডিভাইসে খোলার মতো VPN সেটিংস নেই।';
+
+  @override
+  String get transportAuto => 'স্বয়ংক্রিয় (এই নেটওয়ার্কে দ্রুততম)';
 }

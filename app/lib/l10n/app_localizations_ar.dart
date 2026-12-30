@@ -2190,4 +2190,73 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onboarding3Body =>
       'سرعتك وزمن الاستجابة والبيانات المستخدمة على الشاشة الرئيسية. إذا حدث خطأ فسأخبرك.';
+
+  @override
+  String get speedTest => 'اختبار السرعة';
+
+  @override
+  String get speedTestHint =>
+      'يقيس الاتصال عبر LOLO VPN: التأخير حتى الخادم، ثم سرعة التنزيل والرفع.';
+
+  @override
+  String get speedTestStart => 'بدء الاختبار';
+
+  @override
+  String get speedTestAgain => 'اختبار مجددًا';
+
+  @override
+  String get speedTestRunning => 'جارٍ الاختبار…';
+
+  @override
+  String get speedTestDownload => 'التنزيل';
+
+  @override
+  String get speedTestUpload => 'الرفع';
+
+  @override
+  String get speedTestLatency => 'زمن الاستجابة';
+
+  @override
+  String get speedTestJitter => 'التذبذب';
+
+  @override
+  String get speedTestDataNote =>
+      'يستهلك الاختبار نحو 100 ميغابايت من البيانات (75 تنزيلًا و30 رفعًا)، وتُحتسب من بيانات الحساب الشهرية ومن باقة الجوال.';
+
+  @override
+  String get speedTestNeedsConnection => 'اتصل أولًا: يجري الاختبار عبر VPN.';
+
+  @override
+  String get speedTestBusy => 'هناك اختبار سرعة قيد التشغيل.';
+
+  @override
+  String get speedTestFailed => 'لم يكتمل الاختبار.';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return 'عبر $transport · استُهلك $used';
+  }
+
+  @override
+  String get killSwitch => 'مفتاح القطع';
+
+  @override
+  String get killSwitchHint =>
+      'أثناء تشغيل وضع TUN لا يخرج أي اتصال من هذا الحاسوب خارج VPN، حتى أثناء إعادة الاتصال. تبقى الشبكة المحلية تعمل.';
+
+  @override
+  String get alwaysOnVpn => 'VPN الدائم ومفتاح القطع';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'يمكن لأندرويد تشغيل LOLO VPN تلقائيًا وحظر كل اتصال بدونه. في إعدادات VPN في أندرويد افتح LOLO VPN وفعّل «VPN قيد التشغيل دائمًا» و«حظر الاتصالات بدون VPN».';
+
+  @override
+  String get openVpnSettings => 'فتح إعدادات VPN';
+
+  @override
+  String get vpnSettingsMissing => 'لا توجد إعدادات VPN على هذا الجهاز.';
+
+  @override
+  String get transportAuto => 'تلقائي (الأسرع على هذه الشبكة)';
 }

@@ -2092,6 +2092,73 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboarding3Body => '速度、延迟和已用流量都在主屏幕上。如果出了问题，我会告诉你。';
+
+  @override
+  String get speedTest => '测速';
+
+  @override
+  String get speedTestHint => '通过 LOLO VPN 测量连接：到服务器的延迟，然后是下载和上传速度。';
+
+  @override
+  String get speedTestStart => '开始测速';
+
+  @override
+  String get speedTestAgain => '再测一次';
+
+  @override
+  String get speedTestRunning => '正在测速…';
+
+  @override
+  String get speedTestDownload => '下载';
+
+  @override
+  String get speedTestUpload => '上传';
+
+  @override
+  String get speedTestLatency => '延迟';
+
+  @override
+  String get speedTestJitter => '抖动';
+
+  @override
+  String get speedTestDataNote =>
+      '每次测速约使用 100 MB 流量（下载 75 MB，上传 30 MB），计入账号的每月流量和你的手机套餐。';
+
+  @override
+  String get speedTestNeedsConnection => '请先连接：测速通过 VPN 进行。';
+
+  @override
+  String get speedTestBusy => '已有测速正在进行。';
+
+  @override
+  String get speedTestFailed => '测速未完成。';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return '经由 $transport · 已用 $used';
+  }
+
+  @override
+  String get killSwitch => '断网保护';
+
+  @override
+  String get killSwitchHint => 'TUN 模式运行时，本机所有连接都只能走 VPN，重连期间也是如此。局域网仍可使用。';
+
+  @override
+  String get alwaysOnVpn => '始终开启的 VPN 与断网保护';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'Android 可以自动启动 LOLO VPN，并拦截所有不经过 VPN 的连接。在 Android 的 VPN 设置中打开 LOLO VPN，开启“始终开启的 VPN”和“屏蔽未使用 VPN 的连接”。';
+
+  @override
+  String get openVpnSettings => '打开 VPN 设置';
+
+  @override
+  String get vpnSettingsMissing => '此设备没有可打开的 VPN 设置。';
+
+  @override
+  String get transportAuto => '自动（此网络上最快的）';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4183,4 +4250,71 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboarding3Body => '速度、延遲和已用流量都在主畫面上。如果出了問題，我會告訴你。';
+
+  @override
+  String get speedTest => '測速';
+
+  @override
+  String get speedTestHint => '透過 LOLO VPN 測量連線：到伺服器的延遲，接著是下載和上傳速度。';
+
+  @override
+  String get speedTestStart => '開始測速';
+
+  @override
+  String get speedTestAgain => '再測一次';
+
+  @override
+  String get speedTestRunning => '正在測速…';
+
+  @override
+  String get speedTestDownload => '下載';
+
+  @override
+  String get speedTestUpload => '上傳';
+
+  @override
+  String get speedTestLatency => '延遲';
+
+  @override
+  String get speedTestJitter => '抖動';
+
+  @override
+  String get speedTestDataNote =>
+      '每次測速約使用 100 MB 流量（下載 75 MB，上傳 30 MB），計入帳號的每月流量和你的行動方案。';
+
+  @override
+  String get speedTestNeedsConnection => '請先連線：測速會經過 VPN。';
+
+  @override
+  String get speedTestBusy => '已有測速正在進行。';
+
+  @override
+  String get speedTestFailed => '測速未完成。';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return '經由 $transport · 已用 $used';
+  }
+
+  @override
+  String get killSwitch => '斷網保護';
+
+  @override
+  String get killSwitchHint => 'TUN 模式執行時，本機所有連線都只能走 VPN，重新連線期間也一樣。區域網路仍可使用。';
+
+  @override
+  String get alwaysOnVpn => '永久連線 VPN 與斷網保護';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'Android 可以自動啟動 LOLO VPN，並封鎖所有不經過 VPN 的連線。在 Android 的 VPN 設定中開啟 LOLO VPN，啟用「永久連線的 VPN」和「封鎖未使用 VPN 的連線」。';
+
+  @override
+  String get openVpnSettings => '開啟 VPN 設定';
+
+  @override
+  String get vpnSettingsMissing => '此裝置沒有可開啟的 VPN 設定。';
+
+  @override
+  String get transportAuto => '自動（此網路上最快的）';
 }

@@ -275,6 +275,18 @@ class CoreApi {
     await _json('POST', '/api/warp/test', const {}, _slowest),
   );
 
+  /// Runs the speed test through the tunnel: the delay, then about
+  /// 75 MB down and 30 MB up at most. The proxy must be running and no
+  /// other test running (409 otherwise). The core stops it after 45 s; a
+  /// sleeping proxy wakes first, so this waits longer.
+  Future<SpeedTestResult> speedTest() async => SpeedTestResult.fromJson(
+    await _json('POST', '/api/speedtest', const {}, speedTestTimeout),
+  );
+
+  /// The last speed test's result, and whether one runs now.
+  Future<SpeedTestState> speedTestState() async =>
+      SpeedTestState.fromJson(await _json('GET', '/api/speedtest'));
+
   /// Measures the delay again; [status] shows it.
   Future<void> delay() => _json('POST', '/api/delay', const {}, _slow);
 
@@ -765,6 +777,9 @@ class CoreApi {
   static const _normal = Duration(seconds: 10);
   static const _slow = Duration(seconds: 60);
   static const _slowest = Duration(seconds: 150);
+
+  /// How long [speedTest] waits for its answer.
+  static const speedTestTimeout = Duration(seconds: 90);
 
   static String _seg(String s) => Uri.encodeComponent(s);
 

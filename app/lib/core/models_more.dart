@@ -360,3 +360,56 @@ class ProxyConnection {
 
   bool get open => end == null;
 }
+
+/// A speed test's outcome (POST /api/speedtest): the delay through the
+/// tunnel, how much it varied, and the speeds down and up in bits per
+/// second (0 when that part failed).
+class SpeedTestResult {
+  SpeedTestResult.fromJson(Map<String, Object?> j)
+    : at = _time(j['at']),
+      ok = _bool(j['ok']),
+      error = _str(j['error']),
+      errorCode = _str(j['error_code']),
+      latencyMs = _int(j['latency_ms']),
+      jitterMs = _int(j['jitter_ms']),
+      downloadBps = _int(j['download_bps']),
+      uploadBps = _int(j['upload_bps']),
+      downloadBytes = _int(j['download_bytes']),
+      uploadBytes = _int(j['upload_bytes']),
+      durationMs = _int(j['duration_ms']),
+      transport = _str(j['transport']),
+      server = _str(j['server']);
+
+  final DateTime? at;
+  final bool ok;
+  final String error;
+
+  /// Why the test failed, as a [Failure] code.
+  final String errorCode;
+  final int latencyMs;
+  final int jitterMs;
+  final int downloadBps;
+  final int uploadBps;
+  final int downloadBytes;
+  final int uploadBytes;
+  final int durationMs;
+
+  /// What carried it: the transport (h1, h2, h3) and the server's country.
+  final String transport;
+  final String server;
+
+  /// The data the test moved, both ways.
+  int get bytesUsed => downloadBytes + uploadBytes;
+}
+
+/// The core's last speed test and whether one runs (GET /api/speedtest).
+class SpeedTestState {
+  SpeedTestState.fromJson(Map<String, Object?> j)
+    : running = _bool(j['running']),
+      last = j['last'] is Map<String, Object?>
+          ? SpeedTestResult.fromJson(j['last']! as Map<String, Object?>)
+          : null;
+
+  final bool running;
+  final SpeedTestResult? last;
+}

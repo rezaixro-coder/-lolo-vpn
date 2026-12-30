@@ -2181,4 +2181,74 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get onboarding3Body =>
       'Tốc độ, ping và dữ liệu đã dùng hiện ngay trên màn hình chính. Nếu có gì sai, mình sẽ báo bạn.';
+
+  @override
+  String get speedTest => 'Kiểm tra tốc độ';
+
+  @override
+  String get speedTestHint =>
+      'Đo kết nối qua LOLO VPN: độ trễ tới máy chủ, rồi tốc độ tải xuống và tải lên.';
+
+  @override
+  String get speedTestStart => 'Bắt đầu';
+
+  @override
+  String get speedTestAgain => 'Kiểm tra lại';
+
+  @override
+  String get speedTestRunning => 'Đang kiểm tra…';
+
+  @override
+  String get speedTestDownload => 'Tải xuống';
+
+  @override
+  String get speedTestUpload => 'Tải lên';
+
+  @override
+  String get speedTestLatency => 'Ping';
+
+  @override
+  String get speedTestJitter => 'Jitter';
+
+  @override
+  String get speedTestDataNote =>
+      'Mỗi lần kiểm tra dùng khoảng 100 MB dữ liệu (75 MB xuống, 30 MB lên), tính vào dữ liệu tháng của tài khoản và gói di động của bạn.';
+
+  @override
+  String get speedTestNeedsConnection =>
+      'Hãy kết nối trước: bài kiểm tra chạy qua VPN.';
+
+  @override
+  String get speedTestBusy => 'Đang có một bài kiểm tra tốc độ chạy.';
+
+  @override
+  String get speedTestFailed => 'Bài kiểm tra chưa hoàn tất.';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return 'Qua $transport · đã dùng $used';
+  }
+
+  @override
+  String get killSwitch => 'Kill switch';
+
+  @override
+  String get killSwitchHint =>
+      'Khi chế độ TUN đang chạy, không gì rời máy tính này ngoài VPN, kể cả lúc kết nối lại. Mạng nội bộ vẫn hoạt động.';
+
+  @override
+  String get alwaysOnVpn => 'VPN luôn bật và kill switch';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'Android có thể tự bật LOLO VPN và chặn mọi kết nối không qua VPN. Trong cài đặt VPN của Android, mở LOLO VPN rồi bật \"VPN luôn bật\" và \"Chặn kết nối không có VPN\".';
+
+  @override
+  String get openVpnSettings => 'Mở cài đặt VPN';
+
+  @override
+  String get vpnSettingsMissing => 'Thiết bị này không có cài đặt VPN.';
+
+  @override
+  String get transportAuto => 'Tự động (nhanh nhất trên mạng này)';
 }

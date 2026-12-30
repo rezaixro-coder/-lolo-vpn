@@ -379,6 +379,11 @@ class AndroidCore {
       await _channel.invokeMethod<String>('installApk', {'path': path}) ??
       'no answer';
 
+  /// Opens Android's VPN settings, where "Always-on VPN" and "Block
+  /// connections without VPN" are; false when the phone has none.
+  static Future<bool> openVpnSettings() async =>
+      await _channel.invokeMethod<bool>('openVpnSettings') ?? false;
+
   /// Opens [url] in the app that handles it (such as a tg:// link).
   static Future<bool> openUrl(String url) async =>
       await _channel.invokeMethod<bool>('openUrl', {'url': url}) ?? false;

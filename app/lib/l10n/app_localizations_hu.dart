@@ -2197,4 +2197,75 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get onboarding3Body =>
       'A sebesség, a ping és a felhasznált adat a kezdőképernyőn van. Ha valami gond van, szólok.';
+
+  @override
+  String get speedTest => 'Sebességmérés';
+
+  @override
+  String get speedTestHint =>
+      'A LOLO VPN-en át méri a kapcsolatot: a késleltetést a szerverig, majd a le- és feltöltési sebességet.';
+
+  @override
+  String get speedTestStart => 'Mérés indítása';
+
+  @override
+  String get speedTestAgain => 'Újramérés';
+
+  @override
+  String get speedTestRunning => 'Mérés…';
+
+  @override
+  String get speedTestDownload => 'Letöltés';
+
+  @override
+  String get speedTestUpload => 'Feltöltés';
+
+  @override
+  String get speedTestLatency => 'Ping';
+
+  @override
+  String get speedTestJitter => 'Jitter';
+
+  @override
+  String get speedTestDataNote =>
+      'Egy mérés kb. 100 MB adatot használ (75 MB le, 30 MB fel). Ez a fiók havi adatkeretéből és a mobilcsomagodból megy.';
+
+  @override
+  String get speedTestNeedsConnection =>
+      'Előbb csatlakozz: a mérés a VPN-en át fut.';
+
+  @override
+  String get speedTestBusy => 'Már fut egy sebességmérés.';
+
+  @override
+  String get speedTestFailed => 'A mérés nem fejeződött be.';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return '$transport · $used felhasználva';
+  }
+
+  @override
+  String get killSwitch => 'Kill switch';
+
+  @override
+  String get killSwitchHint =>
+      'Amíg a TUN mód fut, semmi sem hagyja el a gépet a VPN-en kívül, újracsatlakozás közben sem. A helyi hálózat működik.';
+
+  @override
+  String get alwaysOnVpn => 'Mindig bekapcsolt VPN és kill switch';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'Az Android magától elindíthatja a LOLO VPN-t, és letilthat minden kapcsolatot nélküle. Az Android VPN-beállításaiban nyisd meg a LOLO VPN-t, és kapcsold be a „Mindig bekapcsolt VPN” és a „VPN nélküli kapcsolatok letiltása” opciót.';
+
+  @override
+  String get openVpnSettings => 'VPN-beállítások megnyitása';
+
+  @override
+  String get vpnSettingsMissing =>
+      'Ezen az eszközön nincsenek VPN-beállítások.';
+
+  @override
+  String get transportAuto => 'Automatikus (a leggyorsabb ezen a hálózaton)';
 }

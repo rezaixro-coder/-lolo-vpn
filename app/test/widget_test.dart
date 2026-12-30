@@ -131,6 +131,28 @@ class FakeApi implements CoreApi {
     return ConnectionTest.fromJson(_lastTest);
   }
 
+  /// How many speed tests ran.
+  int speedTests = 0;
+
+  @override
+  Future<SpeedTestResult> speedTest() async {
+    speedTests++;
+    return SpeedTestResult.fromJson({
+      'ok': true,
+      'latency_ms': 61,
+      'jitter_ms': 4,
+      'download_bps': 48000000,
+      'upload_bps': 21000000,
+      'download_bytes': 40000000,
+      'upload_bytes': 12000000,
+      'transport': 'h3',
+    });
+  }
+
+  @override
+  Future<SpeedTestState> speedTestState() async =>
+      SpeedTestState.fromJson({'running': false, 'last': null});
+
   bool portTaken = false;
   String location = '';
   Map<String, Object?> config = {
@@ -2109,7 +2131,10 @@ void main() {
       'If Mozilla is blocked, WARP, Relay server, TLS fragmentation, '
       'Upstream proxy',
     );
-    expect(texts(2), 'App, Data usage, Logs, Advanced, Reset settings');
+    expect(
+      texts(2),
+      'App, Data usage, Speed test, Logs, Advanced, Reset settings',
+    );
 
     // Logs, in the side menu too, open that same page.
     await tester.tap(
@@ -2527,6 +2552,78 @@ void main() {
     await tester.tap(find.text('IPv6 only'));
     await tester.pumpAndSettle();
     expect((api.config['proxy'] as Map<String, Object?>)['ip_version'], 'ipv6');
+
+    await tester.pumpWidget(const SizedBox());
+    core.dispose();
+  });
+
+  testWidgets('the protocol is Automatic until another is chosen', (
+    tester,
+  ) async {
+    stillMotion(tester);
+    tester.view.physicalSize = const Size(1200, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final api = FakeApi();
+    final core = CoreController(
+      () async => api,
+      pollInterval: const Duration(hours: 1),
+    );
+    await tester.pumpWidget(VpnApp(core: core, settings: AppSettings()));
+    core.start();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Connection').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Automatic (fastest on this network)'), findsOneWidget);
+    await tester.tap(find.text('Protocol'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('HTTP/3 (QUIC)').last);
+    await tester.pumpAndSettle();
+    expect((api.config['proxy'] as Map<String, Object?>)['transport'], 'h3');
+    await tester.tap(find.text('Protocol'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Automatic (fastest on this network)').last);
+    await tester.pumpAndSettle();
+    expect((api.config['proxy'] as Map<String, Object?>)['transport'], 'auto');
+
+    await tester.pumpWidget(const SizedBox());
+    core.dispose();
+  });
+
+  testWidgets('the speed test is in the settings and runs through the core', (
+    tester,
+  ) async {
+    stillMotion(tester);
+    tester.view.physicalSize = const Size(1200, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final api = FakeApi();
+    final core = CoreController(
+      () async => api,
+      pollInterval: const Duration(hours: 1),
+    );
+    await tester.pumpWidget(VpnApp(core: core, settings: AppSettings()));
+    core.start();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    // Found by the search too.
+    await tester.enterText(find.byType(TextField).first, 'speed');
+    await tester.pumpAndSettle();
+    expect(find.text('Speed test'), findsWidgets);
+    await tester.tap(find.text('Speed test').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Start test'), findsOneWidget);
+    await tester.tap(find.text('Start test'));
+    await tester.pumpAndSettle();
+    expect(api.speedTests, 1);
+    expect(find.text('48.0'), findsOneWidget);
+    expect(find.text('Test again'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     core.dispose();
@@ -5084,6 +5181,36 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(find.text('No programs yet.'), findsOneWidget);
+      await done(tester, core);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+    testWidgets('the TUN settings have the kill switch, off until set', (
+      tester,
+    ) async {
+      final (api, core, _) = await pumpTun(
+        tester,
+        mode: 'tun',
+        tun: {'state': 'on', 'installed': true, 'programs_supported': true},
+      );
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('TUN settings'));
+      await tester.pumpAndSettle();
+      final row = find.text('Kill switch');
+      expect(row, findsOneWidget);
+      expect(
+        find.textContaining('nothing leaves this computer outside the VPN'),
+        findsOneWidget,
+      );
+      final toggle = find.descendant(
+        of: find.ancestor(of: row, matching: find.byType(Row)).first,
+        matching: find.byType(Switch),
+      );
+      expect(tester.widget<Switch>(toggle).value, isFalse);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect((api.config['tun'] as Map)['kill_switch'], isTrue);
+      expect(tester.widget<Switch>(toggle).value, isTrue);
       await done(tester, core);
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 

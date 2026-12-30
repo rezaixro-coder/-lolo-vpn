@@ -2199,4 +2199,74 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onboarding3Body =>
       'Tu velocidad, ping y datos usados están en la pantalla de inicio. Si algo falla, te lo diré.';
+
+  @override
+  String get speedTest => 'Prueba de velocidad';
+
+  @override
+  String get speedTestHint =>
+      'Mide la conexión a través de LOLO VPN: el retardo hasta el servidor y luego la velocidad de bajada y de subida.';
+
+  @override
+  String get speedTestStart => 'Iniciar prueba';
+
+  @override
+  String get speedTestAgain => 'Probar de nuevo';
+
+  @override
+  String get speedTestRunning => 'Probando…';
+
+  @override
+  String get speedTestDownload => 'Descarga';
+
+  @override
+  String get speedTestUpload => 'Subida';
+
+  @override
+  String get speedTestLatency => 'Ping';
+
+  @override
+  String get speedTestJitter => 'Jitter';
+
+  @override
+  String get speedTestDataNote =>
+      'Una prueba usa hasta unos 100 MB de datos (75 MB de bajada, 30 MB de subida). Cuenta para los datos mensuales de la cuenta y para tu plan móvil.';
+
+  @override
+  String get speedTestNeedsConnection =>
+      'Conéctate primero: la prueba pasa por la VPN.';
+
+  @override
+  String get speedTestBusy => 'Ya hay una prueba de velocidad en curso.';
+
+  @override
+  String get speedTestFailed => 'La prueba no terminó.';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return 'Por $transport · $used usados';
+  }
+
+  @override
+  String get killSwitch => 'Kill switch';
+
+  @override
+  String get killSwitchHint =>
+      'Mientras el modo TUN está activo, nada sale de este ordenador fuera de la VPN, ni siquiera al reconectar. La red local sigue funcionando.';
+
+  @override
+  String get alwaysOnVpn => 'VPN siempre activada y kill switch';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'Android puede iniciar LOLO VPN por sí solo y bloquear toda conexión sin ella. En los ajustes de VPN de Android, abre LOLO VPN y activa «VPN siempre activada» y «Bloquear conexiones sin VPN».';
+
+  @override
+  String get openVpnSettings => 'Abrir ajustes de VPN';
+
+  @override
+  String get vpnSettingsMissing => 'Este dispositivo no tiene ajustes de VPN.';
+
+  @override
+  String get transportAuto => 'Automático (el más rápido en esta red)';
 }

@@ -3839,6 +3839,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your speed, ping and the data you\'ve used are right on the home screen. If something goes wrong, I\'ll tell you.'**
   String get onboarding3Body;
+
+  /// No description provided for @speedTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed test'**
+  String get speedTest;
+
+  /// No description provided for @speedTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Measures the connection through LOLO VPN: the delay to the server, then how fast data comes down and goes up.'**
+  String get speedTestHint;
+
+  /// No description provided for @speedTestStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start test'**
+  String get speedTestStart;
+
+  /// No description provided for @speedTestAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Test again'**
+  String get speedTestAgain;
+
+  /// No description provided for @speedTestRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get speedTestRunning;
+
+  /// No description provided for @speedTestDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get speedTestDownload;
+
+  /// No description provided for @speedTestUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get speedTestUpload;
+
+  /// No description provided for @speedTestLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping'**
+  String get speedTestLatency;
+
+  /// No description provided for @speedTestJitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Jitter'**
+  String get speedTestJitter;
+
+  /// No description provided for @speedTestDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A test uses up to about 100 MB of data (75 MB down, 30 MB up). It counts toward the account\'s monthly data and your mobile plan.'**
+  String get speedTestDataNote;
+
+  /// No description provided for @speedTestNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect first: the test runs through the VPN.'**
+  String get speedTestNeedsConnection;
+
+  /// No description provided for @speedTestBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'A speed test is already running.'**
+  String get speedTestBusy;
+
+  /// No description provided for @speedTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The test did not finish.'**
+  String get speedTestFailed;
+
+  /// Under a finished speed test: the transport that carried it (H2, H3) and the data it used.
+  ///
+  /// In en, this message translates to:
+  /// **'Through {transport} · {used} used'**
+  String speedTestDetails(String transport, String used);
+
+  /// No description provided for @killSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Kill switch'**
+  String get killSwitch;
+
+  /// No description provided for @killSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'While the TUN mode runs, nothing leaves this computer outside the VPN, even while it reconnects. The local network still works.'**
+  String get killSwitchHint;
+
+  /// No description provided for @alwaysOnVpn.
+  ///
+  /// In en, this message translates to:
+  /// **'Always-on VPN and kill switch'**
+  String get alwaysOnVpn;
+
+  /// No description provided for @alwaysOnVpnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android can start LOLO VPN by itself and block every connection without it. In Android\'s VPN settings, open LOLO VPN and turn on \"Always-on VPN\" and \"Block connections without VPN\".'**
+  String get alwaysOnVpnHint;
+
+  /// No description provided for @openVpnSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open VPN settings'**
+  String get openVpnSettings;
+
+  /// No description provided for @vpnSettingsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no VPN settings to open.'**
+  String get vpnSettingsMissing;
+
+  /// No description provided for @transportAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (fastest on this network)'**
+  String get transportAuto;
 }
 
 class _AppLocalizationsDelegate

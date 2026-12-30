@@ -2180,4 +2180,74 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get onboarding3Body =>
       'Kecepatan, ping, dan data yang terpakai ada di layar utama. Kalau ada masalah, aku akan memberitahumu.';
+
+  @override
+  String get speedTest => 'Tes kecepatan';
+
+  @override
+  String get speedTestHint =>
+      'Mengukur koneksi lewat LOLO VPN: jeda ke server, lalu kecepatan unduh dan unggah.';
+
+  @override
+  String get speedTestStart => 'Mulai tes';
+
+  @override
+  String get speedTestAgain => 'Tes lagi';
+
+  @override
+  String get speedTestRunning => 'Sedang mengetes…';
+
+  @override
+  String get speedTestDownload => 'Unduh';
+
+  @override
+  String get speedTestUpload => 'Unggah';
+
+  @override
+  String get speedTestLatency => 'Ping';
+
+  @override
+  String get speedTestJitter => 'Jitter';
+
+  @override
+  String get speedTestDataNote =>
+      'Satu tes memakai sekitar 100 MB data (75 MB unduh, 30 MB unggah). Ini dihitung dalam kuota bulanan akun dan paket seluler Anda.';
+
+  @override
+  String get speedTestNeedsConnection =>
+      'Sambungkan dulu: tes berjalan lewat VPN.';
+
+  @override
+  String get speedTestBusy => 'Tes kecepatan sedang berjalan.';
+
+  @override
+  String get speedTestFailed => 'Tes tidak selesai.';
+
+  @override
+  String speedTestDetails(String transport, String used) {
+    return 'Lewat $transport · $used terpakai';
+  }
+
+  @override
+  String get killSwitch => 'Kill switch';
+
+  @override
+  String get killSwitchHint =>
+      'Selama mode TUN berjalan, tidak ada yang keluar dari komputer ini di luar VPN, bahkan saat menyambung ulang. Jaringan lokal tetap berfungsi.';
+
+  @override
+  String get alwaysOnVpn => 'VPN selalu aktif dan kill switch';
+
+  @override
+  String get alwaysOnVpnHint =>
+      'Android bisa menyalakan LOLO VPN sendiri dan memblokir semua koneksi tanpanya. Di setelan VPN Android, buka LOLO VPN lalu aktifkan \"VPN selalu aktif\" dan \"Blokir koneksi tanpa VPN\".';
+
+  @override
+  String get openVpnSettings => 'Buka setelan VPN';
+
+  @override
+  String get vpnSettingsMissing => 'Perangkat ini tidak punya setelan VPN.';
+
+  @override
+  String get transportAuto => 'Otomatis (tercepat di jaringan ini)';
 }

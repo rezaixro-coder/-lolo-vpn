@@ -19,6 +19,7 @@ const _builders = {
   'routing': SettingsSection.routing,
   'routingWarp': SettingsSection.routing,
   'tun': SettingsSection.tun,
+  'speed': SettingsSection.speed,
   'dns': SettingsSection.dns,
   'advanced': SettingsSection.advanced,
 };
