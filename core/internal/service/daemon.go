@@ -719,7 +719,7 @@ func (d *Daemon) networkChange(up bool) {
 // networkWatchInterval is how often a computer's networks are read for a
 // change (networkNow); reading them sends nothing. Tests replace both.
 var (
-	networkWatchInterval = 2 * time.Second
+	networkWatchInterval = time.Second
 	networkNow           = netstate.Current
 )
 
@@ -777,6 +777,9 @@ func (d *Daemon) reconnectOnNewNetwork(engine *proxyEngine, controller *proxy.Co
 		}
 		if err = controller.Reconnect(); err == nil {
 			logx.Info("reconnected to Mozilla on the new network")
+			if engine.auto {
+				d.afterAutoConnect(engine, controller)
+			}
 			d.autoTest(engine, "network changed")
 			return
 		}

@@ -128,6 +128,9 @@ type Message struct {
 	UDPPorts []PortRange `json:"udp_ports,omitempty"`
 	// MTU (open) is the adapter's MTU (tun.mtu); 0 keeps the service's own.
 	MTU int `json:"mtu,omitempty"`
+	// KillSwitch (open) blocks connections outside the adapter while it
+	// runs (tun.kill_switch); a service that does not know it ignores it.
+	KillSwitch bool `json:"kill_switch,omitempty"`
 	// Code and Message (error, failed) say why.
 	Code    string `json:"code,omitempty"`
 	Message string `json:"message,omitempty"`

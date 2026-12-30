@@ -340,12 +340,16 @@ func edgeStalled(host string, a netip.Addr) bool {
 	return ok && time.Since(v.(time.Time)) < stallAvoid
 }
 
-// ForgetEdgeFailures forgets which own and spare addresses answered: on
-// another network, the own ones may answer again.
+// ForgetEdgeFailures forgets which own and spare addresses answered, and
+// which TLS hello: on another network, the own ones and Firefox's hello may
+// answer again.
 func ForgetEdgeFailures() {
 	ownFailed.Clear()
 	workingSpares.Clear()
 	stalledEdges.Clear()
+	// Firefox's TLS hello may pass on the new network.
+	upstreamGoTLS.Store(false)
+	goHelloWins.Store(0)
 }
 
 func ownFailedRecently(host string) bool {

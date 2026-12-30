@@ -49,6 +49,10 @@ type proxyEngine struct {
 	// tunSOCKS serves the TUN listener's connections (tun.go).
 	tunSOCKS  *proxy.SOCKSServer
 	transport string
+	// auto: proxy.transport is "auto", and planned the transport the next
+	// connection starts on (transport_auto.go).
+	auto    bool
+	planned atomic.Pointer[string]
 	// lastController is the last controller the engine ran, kept after it
 	// sleeps: its transport, which may differ from proxy.transport when
 	// that did not connect (proxy.TransportOrder), is where the next wake
@@ -102,7 +106,11 @@ func (d *Daemon) startEngine() (*proxyEngine, error) {
 		statusFile: d.paths.Status,
 		listener:   ln,
 		transport:  engineTransport(cfg),
+		auto:       cfg.Proxy.Transport == proxy.TransportAuto,
 		startedAt:  time.Now(),
+	}
+	if engine.auto {
+		engine.planned.Store(&engine.transport)
 	}
 	engine.selected, engine.selectionSource = d.expectedSelection(cfg)
 	engine.idle.lastUsed, engine.idle.sleeping = engine.startedAt, engine.startedAt
@@ -161,6 +169,10 @@ func (d *Daemon) expectedSelection(cfg config.Config) (proxy.Candidate, string) 
 // builds the controller with its first H2/H3 session. idle.wakeMu is held.
 func (d *Daemon) connectEngine(ctx context.Context, e *proxyEngine) (*proxy.Controller, error) {
 	cfg := e.cfg
+	if e.auto {
+		// The network may have changed since the engine started.
+		e.upstream.Transports = proxy.TransportOrder(e.plan())
+	}
 	server := strings.TrimSpace(cfg.Proxy.Server)
 	country := strings.TrimSpace(cfg.Proxy.Country)
 
@@ -463,6 +475,9 @@ func (d *Daemon) runController(engine *proxyEngine, controller *proxy.Controller
 	engine.idle.mu.Unlock()
 	go controller.RunRenewalLoop()
 	go controller.RunQuotaMonitorLoop()
+	if engine.auto {
+		d.afterAutoConnect(engine, controller)
+	}
 	return true
 }
 
@@ -583,13 +598,18 @@ func (d *Daemon) firefoxVersion() string {
 	return version
 }
 
-// engineTransport is proxy.transport, or "h2" for HTTP/3 through an
-// upstream proxy: a SOCKS5 connection is TCP, and QUIC is not.
+// engineTransport is proxy.transport (for "auto", the one remembered for
+// this network), or "h2" for HTTP/3 through an upstream proxy: a SOCKS5
+// connection is TCP, and QUIC is not.
 func engineTransport(cfg config.Config) string {
-	if (cfg.Network.UpstreamProxyInUse() != "" || warpActive.Load()) && cfg.Proxy.Transport == "h3" {
+	t := cfg.Proxy.Transport
+	if t == proxy.TransportAuto {
+		t = autoTransport()
+	}
+	if (cfg.Network.UpstreamProxyInUse() != "" || warpActive.Load()) && t == "h3" {
 		return "h2"
 	}
-	return cfg.Proxy.Transport
+	return t
 }
 
 // currentTransport is the transport the engine uses: proxy.transport, or
@@ -598,21 +618,36 @@ func (e *proxyEngine) currentTransport() string {
 	if c := e.lastController.Load(); c != nil {
 		return c.Transport()
 	}
+	if p := e.planned.Load(); p != nil {
+		return *p
+	}
 	return e.transport
 }
 
 // wakeTransports is the order the next wake tries: from the last
 // controller's transport, else proxy.transport's.
 func (e *proxyEngine) wakeTransports() []string {
+	if e.auto {
+		// What the network remembers, which a transport that did not
+		// connect, or a measurement, changed.
+		return proxy.TransportOrder(e.plan())
+	}
 	if c := e.lastController.Load(); c != nil {
 		return c.Transports()
 	}
 	return proxy.TransportOrder(e.transport)
 }
 
-// resetTransport goes back to proxy.transport, on another network.
+// resetTransport goes back to proxy.transport, on another network; for
+// "auto", to the transport remembered for the new network.
 func (e *proxyEngine) resetTransport() {
-	if c := e.lastController.Swap(nil); c != nil {
-		c.ResetTransport()
+	c := e.lastController.Swap(nil)
+	if c == nil {
+		return
 	}
+	if e.auto {
+		c.UseTransports(proxy.TransportOrder(e.plan()))
+		return
+	}
+	c.ResetTransport()
 }

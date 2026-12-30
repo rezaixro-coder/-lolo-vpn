@@ -69,8 +69,10 @@ type Server struct {
 	// Replaced in tests.
 	openDevice   func(tunstack.Config) (device, error)
 	startFilters func(index uint32, programs []string, blockIPv6 bool) (io.Closer, error)
-	adapterUp    func(index uint32) bool
-	clientPath   func(net.Conn) (string, error)
+	// startKillSwitch blocks connections outside the adapter (tun.kill_switch).
+	startKillSwitch func(index uint32, programs []string) (io.Closer, error)
+	adapterUp       func(index uint32) bool
+	clientPath      func(net.Conn) (string, error)
 	// allowed reports whether a client may use the service (a Unix
 	// socket's peer; on Windows the pipe's access list decided).
 	allowed func(net.Conn) bool
@@ -93,9 +95,10 @@ func NewServer(cfg Config) *Server {
 		openDevice: func(c tunstack.Config) (device, error) {
 			return tunstack.Open(c)
 		},
-		startFilters: startFilters,
-		adapterUp:    adapterUp,
-		allowed:      tunapi.Allowed,
+		startFilters:    startFilters,
+		startKillSwitch: startKillSwitch,
+		adapterUp:       adapterUp,
+		allowed:         tunapi.Allowed,
 		clientPath: func(c net.Conn) (string, error) {
 			pid, err := tunapi.ClientProcess(c)
 			if err != nil {

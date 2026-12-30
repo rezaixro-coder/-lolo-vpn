@@ -12,3 +12,7 @@ import (
 func startFilters(uint32, []string, bool) (io.Closer, error) {
 	return nil, errors.New("the DNS filters of the TUN mode are not available on this system")
 }
+
+func startKillSwitch(uint32, []string) (io.Closer, error) {
+	return nil, errors.New("the kill switch is not available on this system")
+}

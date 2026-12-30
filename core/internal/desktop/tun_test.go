@@ -32,6 +32,7 @@ type fakeHost struct {
 	upstream string
 	// upstreamNotes are NoteTunUpstream's calls, "program loop".
 	upstreamNotes []string
+	killSwitch    atomic.Bool
 }
 
 func (h *fakeHost) TunUpstream() string {
@@ -59,6 +60,8 @@ func (h *fakeHost) lastUpstreamNote() string {
 }
 
 func (h *fakeHost) TunMTU() int { return 0 }
+
+func (h *fakeHost) TunKillSwitch() bool { return h.killSwitch.Load() }
 
 func (h *fakeHost) TunPrograms() []config.TunProgram {
 	h.mu.Lock()
@@ -740,4 +743,60 @@ func TestUpstreamProgramOnThisComputerOnly(t *testing.T) {
 	if asked != 5 {
 		t.Errorf("looked for %d programs, want 5", asked)
 	}
+}
+
+// The kill switch goes with the open, and a change while the TUN runs opens
+// it again with the new one.
+func TestTheKillSwitchGoesWithTheOpen(t *testing.T) {
+	host, svc := setup(t, true)
+	host.killSwitch.Store(true)
+	opens := make(chan bool, 2)
+	closed := make(chan struct{})
+	serve := func(done chan<- struct{}) func(*tunapi.Conn) {
+		return func(c *tunapi.Conn) {
+			expect(t, c, tunapi.TypeHello)
+			c.Send(tunapi.Hello("2.0.0"))
+			open := expect(t, c, tunapi.TypeOpen)
+			opens <- open.KillSwitch
+			c.Send(tunapi.Message{Type: tunapi.TypeOpened, Interface: &tunapi.Interface{Name: "LOLO VPN", Index: 7, LUID: 9}})
+			expect(t, c, tunapi.TypeRoute)
+			c.Send(tunapi.Message{Type: tunapi.TypeRouted})
+			for {
+				m, err := c.Receive()
+				if err != nil {
+					return
+				}
+				if m.Type == tunapi.TypeClose {
+					if done != nil {
+						close(done)
+					}
+					c.Send(tunapi.Message{Type: tunapi.TypeClosed})
+					return
+				}
+			}
+		}
+	}
+	svc.handlers <- serve(closed)
+	host.wanted.Store(true)
+	defer runSync(t, host, "")()
+	waitState(t, host, service.TunOn, "")
+	if on := <-opens; !on {
+		t.Fatal("the open did not carry the kill switch")
+	}
+	svc.handlers <- serve(nil)
+	host.killSwitch.Store(false)
+	select {
+	case <-closed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("turning the kill switch off did not close the TUN")
+	}
+	select {
+	case on := <-opens:
+		if on {
+			t.Fatal("opened again with the kill switch still on")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the TUN did not open again")
+	}
+	waitState(t, host, service.TunOn, "")
 }
