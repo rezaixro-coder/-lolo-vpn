@@ -349,20 +349,48 @@ func (d *Daemon) operator(ctx context.Context) netOperator {
 		return op
 	}
 	d.operatorCache.mu.Unlock()
-	ctx, cancel := context.WithTimeout(ctx, operatorLookup)
-	defer cancel()
-	key, name, country := evasion.NetworkMemory().Operator(ctx, fetchDirect)
-	if key == "" {
+	// A network seen before: what was found then, at once; asked again
+	// in the background, in case it changed (operator_cache.go).
+	if op, ok := savedOperator(local); ok {
+		d.keepOperator(local, op)
+		d.refreshOperator(local)
+		return op
+	}
+	op := d.lookupOperator(ctx)
+	if op.key == "" {
 		return netOperator{key: local}
 	}
-	op := netOperator{key: key, name: name, country: country}
-	// The network's name for what is remembered of it elsewhere (the
-	// Guardian route), stable where local addresses are not.
-	netstate.SetLabel(key)
+	d.keepOperator(local, op)
+	saveOperator(local, op)
+	return op
+}
+
+// askOperator asks the network's operator, outside the VPN; tests replace
+// it.
+var askOperator = func(ctx context.Context) (key, name, country string) {
+	return evasion.NetworkMemory().Operator(ctx, fetchDirect)
+}
+
+// lookupOperator asks who the network's operator is, within
+// operatorLookup; zero when nothing answered.
+func (d *Daemon) lookupOperator(ctx context.Context) netOperator {
+	ctx, cancel := context.WithTimeout(ctx, operatorLookup)
+	defer cancel()
+	key, name, country := askOperator(ctx)
+	if key == "" {
+		return netOperator{}
+	}
+	return netOperator{key: key, name: name, country: country}
+}
+
+// keepOperator makes op the operator of the local network, and its name
+// the network's (netstate.Label) for what is remembered of it elsewhere
+// (the Guardian route), stable where local addresses are not.
+func (d *Daemon) keepOperator(local string, op netOperator) {
+	netstate.SetLabel(op.key)
 	d.operatorCache.mu.Lock()
 	d.operatorCache.local, d.operatorCache.op = local, op
 	d.operatorCache.mu.Unlock()
-	return op
 }
 
 // forgetOperator drops the operator found: the network changed, and on
