@@ -2273,4 +2273,156 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get transportAuto => 'Automatique (le plus rapide sur ce réseau)';
+
+  @override
+  String get sharedTitle => 'Compte partagé LOLO';
+
+  @override
+  String get sharedActive =>
+      'Connecté via le compte partagé de LOLO. Aucun compte Firefox nécessaire.';
+
+  @override
+  String get sharedModeAuto => 'Automatique';
+
+  @override
+  String get sharedModeShared => 'Partagé LOLO';
+
+  @override
+  String get sharedModeOwn => 'Mes comptes';
+
+  @override
+  String get sharedModeHint =>
+      'Automatique utilise le compte partagé jusqu\'à ce que vous ajoutiez votre propre compte.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'Données partagées restantes ce mois-ci : $left';
+  }
+
+  @override
+  String get sharedDataUnlimited =>
+      'Données partagées : sans limite pour le moment';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'Cet appareil aujourd\'hui : $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'Code d\'accès';
+
+  @override
+  String get sharedCodeHint => 'Le propriétaire du panneau vous donne ce code.';
+
+  @override
+  String get sharedCodeSave => 'Enregistrer le code';
+
+  @override
+  String get sharedCodeRemove => 'Supprimer le code';
+
+  @override
+  String get sharedCodeSaved => 'Code d\'accès enregistré';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'Code : $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'Partager mon compte via le panneau';
+
+  @override
+  String get sharedOwnerHint =>
+      'Propriétaire uniquement : envoie la connexion de votre compte Firefox à votre panneau LOLO VPN, pour que tout le monde se connecte par lui. Elle reste scellée dans le panneau et n\'est jamais envoyée à d\'autres appareils.';
+
+  @override
+  String get sharedAdminPassword => 'Mot de passe administrateur du panneau';
+
+  @override
+  String get sharedOwnerButton => 'Partager mon compte';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '$email partagé via le panneau';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'Ajoutez d\'abord votre compte Firefox sur cet appareil.';
+
+  @override
+  String get sharedWrongPassword => 'Mot de passe administrateur incorrect';
+
+  @override
+  String get welcomeConnectHow => 'Comment voulez-vous vous connecter ?';
+
+  @override
+  String get welcomeShared => 'Se connecter avec LOLO, sans compte';
+
+  @override
+  String get welcomeSharedHint =>
+      'Commencez tout de suite avec le compte partagé de LOLO.';
+
+  @override
+  String get welcomeOwn => 'Utiliser mon propre compte Firefox';
+
+  @override
+  String get welcomeOwnHint =>
+      'Connectez-vous avec votre compte Firefox pour avoir vos propres données mensuelles.';
+
+  @override
+  String get sharedNotLinked =>
+      'Le compte partagé de LOLO n\'est pas encore prêt. Réessayez plus tard ou ajoutez votre propre compte.';
+
+  @override
+  String get sharedRelink =>
+      'Le propriétaire du compte partagé de LOLO doit se reconnecter. Réessayez plus tard ou ajoutez votre propre compte.';
+
+  @override
+  String get sharedCodeRequired =>
+      'Ce panneau LOLO demande un code d\'accès. Saisissez-le dans la page Comptes.';
+
+  @override
+  String get sharedCodeInvalid => 'Ce code d\'accès n\'est pas valide.';
+
+  @override
+  String get sharedCodeDisabled => 'Ce code d\'accès a été désactivé.';
+
+  @override
+  String get sharedCodeExpired => 'Ce code d\'accès a expiré.';
+
+  @override
+  String get sharedCodeQuota =>
+      'Ce code d\'accès a utilisé toutes ses données.';
+
+  @override
+  String get sharedCodeInUse =>
+      'Ce code d\'accès est utilisé sur un autre appareil.';
+
+  @override
+  String get sharedDeviceBlocked =>
+      'Le propriétaire du panneau a bloqué cet appareil.';
+
+  @override
+  String get sharedCapDaily =>
+      'Cet appareil a utilisé les données partagées du jour. Il pourra se reconnecter demain.';
+
+  @override
+  String get sharedCapMonthly =>
+      'Cet appareil a utilisé les données partagées du mois.';
+
+  @override
+  String get sharedQuota =>
+      'Le compte partagé de LOLO a utilisé les données du mois.';
+
+  @override
+  String get sharedRateLimited =>
+      'Le panneau LOLO est occupé. Nouvel essai sous peu.';
+
+  @override
+  String get sharedPanelFull => 'Le panneau LOLO n\'accepte plus d\'appareils.';
+
+  @override
+  String get sharedOther =>
+      'Le panneau LOLO n\'a pas pu fournir de connexion pour l\'instant. Nouvel essai sous peu.';
 }

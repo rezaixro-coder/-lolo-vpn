@@ -2250,4 +2250,152 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get transportAuto => 'Otomatis (tercepat di jaringan ini)';
+
+  @override
+  String get sharedTitle => 'Akun bersama LOLO';
+
+  @override
+  String get sharedActive =>
+      'Terhubung lewat akun bersama LOLO. Tidak perlu akun Firefox.';
+
+  @override
+  String get sharedModeAuto => 'Otomatis';
+
+  @override
+  String get sharedModeShared => 'Bersama LOLO';
+
+  @override
+  String get sharedModeOwn => 'Akun saya sendiri';
+
+  @override
+  String get sharedModeHint =>
+      'Otomatis memakai akun bersama sampai Anda menambahkan akun sendiri.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'Sisa data bersama bulan ini: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'Data bersama: saat ini tanpa batas';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'Perangkat ini hari ini: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'Kode akses';
+
+  @override
+  String get sharedCodeHint => 'Pemilik panel memberi Anda kode ini.';
+
+  @override
+  String get sharedCodeSave => 'Simpan kode';
+
+  @override
+  String get sharedCodeRemove => 'Hapus kode';
+
+  @override
+  String get sharedCodeSaved => 'Kode akses disimpan';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'Kode: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'Bagikan akun saya lewat panel';
+
+  @override
+  String get sharedOwnerHint =>
+      'Khusus pemilik: mengirim login akun Firefox Anda ke panel LOLO VPN Anda, agar semua orang bisa terhubung lewatnya. Login tetap tersegel di panel dan tidak pernah dikirim ke perangkat lain.';
+
+  @override
+  String get sharedAdminPassword => 'Kata sandi admin panel';
+
+  @override
+  String get sharedOwnerButton => 'Bagikan akun saya';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '$email dibagikan lewat panel';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'Tambahkan akun Firefox Anda di perangkat ini terlebih dulu.';
+
+  @override
+  String get sharedWrongPassword => 'Kata sandi admin salah';
+
+  @override
+  String get welcomeConnectHow => 'Bagaimana Anda ingin terhubung?';
+
+  @override
+  String get welcomeShared => 'Terhubung dengan LOLO, tanpa akun';
+
+  @override
+  String get welcomeSharedHint =>
+      'Mulai sekarang juga lewat akun bersama LOLO.';
+
+  @override
+  String get welcomeOwn => 'Pakai akun Firefox saya sendiri';
+
+  @override
+  String get welcomeOwnHint =>
+      'Masuk dengan akun Firefox untuk data bulanan Anda sendiri.';
+
+  @override
+  String get sharedNotLinked =>
+      'Akun bersama LOLO belum siap. Coba lagi nanti, atau tambahkan akun Anda sendiri.';
+
+  @override
+  String get sharedRelink =>
+      'Pemilik akun bersama LOLO perlu masuk lagi. Coba lagi nanti, atau tambahkan akun Anda sendiri.';
+
+  @override
+  String get sharedCodeRequired =>
+      'Panel LOLO ini memerlukan kode akses. Masukkan di halaman Akun.';
+
+  @override
+  String get sharedCodeInvalid => 'Kode akses itu tidak valid.';
+
+  @override
+  String get sharedCodeDisabled => 'Kode akses itu dinonaktifkan.';
+
+  @override
+  String get sharedCodeExpired => 'Kode akses itu sudah kedaluwarsa.';
+
+  @override
+  String get sharedCodeQuota => 'Kode akses itu sudah memakai semua datanya.';
+
+  @override
+  String get sharedCodeInUse =>
+      'Kode akses itu sedang dipakai di perangkat lain.';
+
+  @override
+  String get sharedDeviceBlocked => 'Pemilik panel memblokir perangkat ini.';
+
+  @override
+  String get sharedCapDaily =>
+      'Perangkat ini sudah memakai data bersama hari ini. Bisa terhubung lagi besok.';
+
+  @override
+  String get sharedCapMonthly =>
+      'Perangkat ini sudah memakai data bersama bulan ini.';
+
+  @override
+  String get sharedQuota => 'Akun bersama LOLO sudah memakai data bulan ini.';
+
+  @override
+  String get sharedRateLimited =>
+      'Panel LOLO sedang sibuk. Akan dicoba lagi sebentar lagi.';
+
+  @override
+  String get sharedPanelFull => 'Panel LOLO tidak menerima perangkat lagi.';
+
+  @override
+  String get sharedOther =>
+      'Panel LOLO tidak bisa memberi koneksi sekarang. Akan dicoba lagi sebentar lagi.';
 }

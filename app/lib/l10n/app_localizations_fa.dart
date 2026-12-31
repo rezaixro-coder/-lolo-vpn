@@ -2237,4 +2237,152 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get transportAuto => 'خودکار (سریع‌ترین در این شبکه)';
+
+  @override
+  String get sharedTitle => 'حساب اشتراکی LOLO';
+
+  @override
+  String get sharedActive =>
+      'از راه حساب اشتراکی LOLO وصل هستید. حساب Firefox لازم نیست.';
+
+  @override
+  String get sharedModeAuto => 'خودکار';
+
+  @override
+  String get sharedModeShared => 'اشتراکی LOLO';
+
+  @override
+  String get sharedModeOwn => 'حساب‌های خودم';
+
+  @override
+  String get sharedModeHint =>
+      '«خودکار» تا وقتی حساب خودتان را اضافه نکرده‌اید از حساب اشتراکی استفاده می‌کند.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'حجم اشتراکی باقی‌مانده این ماه: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'حجم اشتراکی: فعلاً بدون محدودیت';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'مصرف امروز این دستگاه: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'کد دسترسی';
+
+  @override
+  String get sharedCodeHint => 'این کد را صاحب پنل به شما می‌دهد.';
+
+  @override
+  String get sharedCodeSave => 'ذخیره کد';
+
+  @override
+  String get sharedCodeRemove => 'حذف کد';
+
+  @override
+  String get sharedCodeSaved => 'کد دسترسی ذخیره شد';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'کد: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'اشتراک حساب من از راه پنل';
+
+  @override
+  String get sharedOwnerHint =>
+      'فقط برای صاحب پنل: ورود حساب Firefox شما را به پنل LOLO VPN خودتان می‌فرستد تا همه از راه آن وصل شوند. این اطلاعات در پنل مهر و موم می‌ماند و هرگز به دستگاه‌های دیگر فرستاده نمی‌شود.';
+
+  @override
+  String get sharedAdminPassword => 'رمز مدیر پنل';
+
+  @override
+  String get sharedOwnerButton => 'اشتراک حساب من';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return 'حساب $email از راه پنل به اشتراک گذاشته شد';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'اول حساب Firefox خود را در این دستگاه اضافه کنید.';
+
+  @override
+  String get sharedWrongPassword => 'رمز مدیر اشتباه است';
+
+  @override
+  String get welcomeConnectHow => 'چطور می‌خواهید وصل شوید؟';
+
+  @override
+  String get welcomeShared => 'اتصال با LOLO، بدون نیاز به حساب';
+
+  @override
+  String get welcomeSharedHint =>
+      'همین حالا از راه حساب اشتراکی LOLO شروع کنید.';
+
+  @override
+  String get welcomeOwn => 'استفاده از حساب Firefox خودم';
+
+  @override
+  String get welcomeOwnHint =>
+      'با حساب Firefox خود وارد شوید تا حجم ماهانه خودتان را داشته باشید.';
+
+  @override
+  String get sharedNotLinked =>
+      'حساب اشتراکی LOLO هنوز آماده نیست. بعداً دوباره امتحان کنید یا حساب خودتان را اضافه کنید.';
+
+  @override
+  String get sharedRelink =>
+      'صاحب حساب اشتراکی LOLO باید دوباره وارد شود. بعداً دوباره امتحان کنید یا حساب خودتان را اضافه کنید.';
+
+  @override
+  String get sharedCodeRequired =>
+      'این پنل LOLO کد دسترسی می‌خواهد. آن را در صفحه حساب‌ها وارد کنید.';
+
+  @override
+  String get sharedCodeInvalid => 'این کد دسترسی معتبر نیست.';
+
+  @override
+  String get sharedCodeDisabled => 'این کد دسترسی خاموش شده است.';
+
+  @override
+  String get sharedCodeExpired => 'این کد دسترسی منقضی شده است.';
+
+  @override
+  String get sharedCodeQuota => 'حجم این کد دسترسی تمام شده است.';
+
+  @override
+  String get sharedCodeInUse =>
+      'این کد دسترسی روی دستگاه دیگری در حال استفاده است.';
+
+  @override
+  String get sharedDeviceBlocked => 'صاحب پنل این دستگاه را مسدود کرده است.';
+
+  @override
+  String get sharedCapDaily =>
+      'این دستگاه حجم اشتراکی امروز را مصرف کرده است. فردا دوباره می‌تواند وصل شود.';
+
+  @override
+  String get sharedCapMonthly =>
+      'این دستگاه حجم اشتراکی این ماه را مصرف کرده است.';
+
+  @override
+  String get sharedQuota => 'حجم این ماه حساب اشتراکی LOLO تمام شده است.';
+
+  @override
+  String get sharedRateLimited =>
+      'پنل LOLO شلوغ است. به‌زودی دوباره امتحان می‌شود.';
+
+  @override
+  String get sharedPanelFull => 'پنل LOLO دستگاه بیشتری نمی‌پذیرد.';
+
+  @override
+  String get sharedOther =>
+      'پنل LOLO الان نتوانست اتصال بدهد. به‌زودی دوباره امتحان می‌شود.';
 }

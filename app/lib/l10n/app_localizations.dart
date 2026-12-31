@@ -3965,6 +3965,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic (fastest on this network)'**
   String get transportAuto;
+
+  /// No description provided for @sharedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO shared account'**
+  String get sharedTitle;
+
+  /// No description provided for @sharedActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected through LOLO\'s shared account. No Firefox Account needed.'**
+  String get sharedActive;
+
+  /// No description provided for @sharedModeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get sharedModeAuto;
+
+  /// No description provided for @sharedModeShared.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO shared'**
+  String get sharedModeShared;
+
+  /// No description provided for @sharedModeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'My own accounts'**
+  String get sharedModeOwn;
+
+  /// No description provided for @sharedModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic uses the shared account until you add an account of your own.'**
+  String get sharedModeHint;
+
+  /// No description provided for @sharedDataLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared data left this month: {left}'**
+  String sharedDataLeft(String left);
+
+  /// No description provided for @sharedDataUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared data: no limit right now'**
+  String get sharedDataUnlimited;
+
+  /// No description provided for @sharedDeviceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'This device today: {used}'**
+  String sharedDeviceToday(String used);
+
+  /// No description provided for @sharedCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access code'**
+  String get sharedCodeLabel;
+
+  /// No description provided for @sharedCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The panel\'s owner gives you this code.'**
+  String get sharedCodeHint;
+
+  /// No description provided for @sharedCodeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save code'**
+  String get sharedCodeSave;
+
+  /// No description provided for @sharedCodeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove code'**
+  String get sharedCodeRemove;
+
+  /// No description provided for @sharedCodeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Access code saved'**
+  String get sharedCodeSaved;
+
+  /// No description provided for @sharedCodeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Code: {code}'**
+  String sharedCodeKept(String code);
+
+  /// No description provided for @sharedOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my account through the panel'**
+  String get sharedOwnerTitle;
+
+  /// No description provided for @sharedOwnerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner only: sends your Firefox Account\'s sign-in to your LOLO VPN panel, so everyone can connect through it. It stays sealed in the panel and is never sent to other devices.'**
+  String get sharedOwnerHint;
+
+  /// No description provided for @sharedAdminPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Panel admin password'**
+  String get sharedAdminPassword;
+
+  /// No description provided for @sharedOwnerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my account'**
+  String get sharedOwnerButton;
+
+  /// No description provided for @sharedOwnerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared {email} through the panel'**
+  String sharedOwnerDone(String email);
+
+  /// No description provided for @sharedOwnerNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your Firefox Account on this device first.'**
+  String get sharedOwnerNeedsAccount;
+
+  /// No description provided for @sharedWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong admin password'**
+  String get sharedWrongPassword;
+
+  /// No description provided for @welcomeConnectHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to connect?'**
+  String get welcomeConnectHow;
+
+  /// No description provided for @welcomeShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with LOLO, no account needed'**
+  String get welcomeShared;
+
+  /// No description provided for @welcomeSharedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start right away through LOLO\'s shared account.'**
+  String get welcomeSharedHint;
+
+  /// No description provided for @welcomeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my own Firefox Account'**
+  String get welcomeOwn;
+
+  /// No description provided for @welcomeOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your Firefox Account for your own monthly data.'**
+  String get welcomeOwnHint;
+
+  /// No description provided for @sharedNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO\'s shared account isn\'t ready yet. Try again later, or add your own account.'**
+  String get sharedNotLinked;
+
+  /// No description provided for @sharedRelink.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO\'s shared account needs its owner to sign in again. Try again later, or add your own account.'**
+  String get sharedRelink;
+
+  /// No description provided for @sharedCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This LOLO panel needs an access code. Enter it on the Accounts page.'**
+  String get sharedCodeRequired;
+
+  /// No description provided for @sharedCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That access code isn\'t valid.'**
+  String get sharedCodeInvalid;
+
+  /// No description provided for @sharedCodeDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'That access code was turned off.'**
+  String get sharedCodeDisabled;
+
+  /// No description provided for @sharedCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That access code has expired.'**
+  String get sharedCodeExpired;
+
+  /// No description provided for @sharedCodeQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'That access code has used all its data.'**
+  String get sharedCodeQuota;
+
+  /// No description provided for @sharedCodeInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'That access code is in use on another device.'**
+  String get sharedCodeInUse;
+
+  /// No description provided for @sharedDeviceBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The panel\'s owner blocked this device.'**
+  String get sharedDeviceBlocked;
+
+  /// No description provided for @sharedCapDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'This device used today\'s shared data. It can connect again tomorrow.'**
+  String get sharedCapDaily;
+
+  /// No description provided for @sharedCapMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'This device used this month\'s shared data.'**
+  String get sharedCapMonthly;
+
+  /// No description provided for @sharedQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO\'s shared account has used this month\'s data.'**
+  String get sharedQuota;
+
+  /// No description provided for @sharedRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO\'s panel is busy. Trying again shortly.'**
+  String get sharedRateLimited;
+
+  /// No description provided for @sharedPanelFull.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO\'s panel takes no more devices.'**
+  String get sharedPanelFull;
+
+  /// No description provided for @sharedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO\'s panel couldn\'t give a connection right now. Trying again shortly.'**
+  String get sharedOther;
 }
 
 class _AppLocalizationsDelegate

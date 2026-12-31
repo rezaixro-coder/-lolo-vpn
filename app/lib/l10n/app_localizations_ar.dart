@@ -2259,4 +2259,149 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transportAuto => 'تلقائي (الأسرع على هذه الشبكة)';
+
+  @override
+  String get sharedTitle => 'حساب LOLO المشترك';
+
+  @override
+  String get sharedActive =>
+      'أنت متصل عبر حساب LOLO المشترك. لا حاجة إلى حساب Firefox.';
+
+  @override
+  String get sharedModeAuto => 'تلقائي';
+
+  @override
+  String get sharedModeShared => 'LOLO المشترك';
+
+  @override
+  String get sharedModeOwn => 'حساباتي';
+
+  @override
+  String get sharedModeHint =>
+      'يستخدم «تلقائي» الحساب المشترك حتى تضيف حسابًا خاصًا بك.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'البيانات المشتركة المتبقية هذا الشهر: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'البيانات المشتركة: بلا حد حاليًا';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'هذا الجهاز اليوم: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'رمز الوصول';
+
+  @override
+  String get sharedCodeHint => 'يعطيك مالك اللوحة هذا الرمز.';
+
+  @override
+  String get sharedCodeSave => 'حفظ الرمز';
+
+  @override
+  String get sharedCodeRemove => 'إزالة الرمز';
+
+  @override
+  String get sharedCodeSaved => 'تم حفظ رمز الوصول';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'الرمز: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'مشاركة حسابي عبر اللوحة';
+
+  @override
+  String get sharedOwnerHint =>
+      'للمالك فقط: يرسل تسجيل دخول حساب Firefox الخاص بك إلى لوحة LOLO VPN الخاصة بك ليتصل الجميع عبره. يبقى مختومًا في اللوحة ولا يُرسل أبدًا إلى أجهزة أخرى.';
+
+  @override
+  String get sharedAdminPassword => 'كلمة مرور مدير اللوحة';
+
+  @override
+  String get sharedOwnerButton => 'مشاركة حسابي';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return 'تمت مشاركة $email عبر اللوحة';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'أضف حساب Firefox على هذا الجهاز أولًا.';
+
+  @override
+  String get sharedWrongPassword => 'كلمة مرور المدير خاطئة';
+
+  @override
+  String get welcomeConnectHow => 'كيف تريد الاتصال؟';
+
+  @override
+  String get welcomeShared => 'الاتصال عبر LOLO، بلا حاجة إلى حساب';
+
+  @override
+  String get welcomeSharedHint => 'ابدأ فورًا عبر حساب LOLO المشترك.';
+
+  @override
+  String get welcomeOwn => 'استخدام حساب Firefox الخاص بي';
+
+  @override
+  String get welcomeOwnHint =>
+      'سجّل الدخول بحساب Firefox لتحصل على بياناتك الشهرية الخاصة.';
+
+  @override
+  String get sharedNotLinked =>
+      'حساب LOLO المشترك غير جاهز بعد. حاول لاحقًا أو أضف حسابك الخاص.';
+
+  @override
+  String get sharedRelink =>
+      'يحتاج مالك حساب LOLO المشترك إلى تسجيل الدخول مجددًا. حاول لاحقًا أو أضف حسابك الخاص.';
+
+  @override
+  String get sharedCodeRequired =>
+      'تتطلب لوحة LOLO هذه رمز وصول. أدخله في صفحة الحسابات.';
+
+  @override
+  String get sharedCodeInvalid => 'رمز الوصول هذا غير صالح.';
+
+  @override
+  String get sharedCodeDisabled => 'تم إيقاف رمز الوصول هذا.';
+
+  @override
+  String get sharedCodeExpired => 'انتهت صلاحية رمز الوصول هذا.';
+
+  @override
+  String get sharedCodeQuota => 'استهلك رمز الوصول هذا كل بياناته.';
+
+  @override
+  String get sharedCodeInUse => 'رمز الوصول هذا مستخدم على جهاز آخر.';
+
+  @override
+  String get sharedDeviceBlocked => 'حظر مالك اللوحة هذا الجهاز.';
+
+  @override
+  String get sharedCapDaily =>
+      'استهلك هذا الجهاز بيانات اليوم المشتركة. يمكنه الاتصال مجددًا غدًا.';
+
+  @override
+  String get sharedCapMonthly => 'استهلك هذا الجهاز بيانات هذا الشهر المشتركة.';
+
+  @override
+  String get sharedQuota => 'استهلك حساب LOLO المشترك بيانات هذا الشهر.';
+
+  @override
+  String get sharedRateLimited =>
+      'لوحة LOLO مشغولة. ستتم المحاولة مجددًا قريبًا.';
+
+  @override
+  String get sharedPanelFull => 'لا تقبل لوحة LOLO أجهزة أخرى.';
+
+  @override
+  String get sharedOther =>
+      'تعذّر على لوحة LOLO توفير اتصال الآن. ستتم المحاولة مجددًا قريبًا.';
 }

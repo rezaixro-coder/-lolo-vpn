@@ -2251,4 +2251,155 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get transportAuto => 'Tự động (nhanh nhất trên mạng này)';
+
+  @override
+  String get sharedTitle => 'Tài khoản dùng chung LOLO';
+
+  @override
+  String get sharedActive =>
+      'Đã kết nối qua tài khoản dùng chung của LOLO. Không cần tài khoản Firefox.';
+
+  @override
+  String get sharedModeAuto => 'Tự động';
+
+  @override
+  String get sharedModeShared => 'LOLO dùng chung';
+
+  @override
+  String get sharedModeOwn => 'Tài khoản của tôi';
+
+  @override
+  String get sharedModeHint =>
+      'Tự động dùng tài khoản chung cho đến khi bạn thêm tài khoản riêng.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'Dữ liệu chung còn lại tháng này: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'Dữ liệu chung: hiện không giới hạn';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'Thiết bị này hôm nay: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'Mã truy cập';
+
+  @override
+  String get sharedCodeHint => 'Chủ bảng điều khiển sẽ đưa bạn mã này.';
+
+  @override
+  String get sharedCodeSave => 'Lưu mã';
+
+  @override
+  String get sharedCodeRemove => 'Xóa mã';
+
+  @override
+  String get sharedCodeSaved => 'Đã lưu mã truy cập';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'Mã: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle =>
+      'Chia sẻ tài khoản của tôi qua bảng điều khiển';
+
+  @override
+  String get sharedOwnerHint =>
+      'Chỉ dành cho chủ sở hữu: gửi thông tin đăng nhập tài khoản Firefox của bạn tới bảng điều khiển LOLO VPN của bạn để mọi người kết nối qua đó. Nó được niêm phong trong bảng điều khiển và không bao giờ gửi tới thiết bị khác.';
+
+  @override
+  String get sharedAdminPassword => 'Mật khẩu quản trị bảng điều khiển';
+
+  @override
+  String get sharedOwnerButton => 'Chia sẻ tài khoản';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return 'Đã chia sẻ $email qua bảng điều khiển';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'Hãy thêm tài khoản Firefox trên thiết bị này trước.';
+
+  @override
+  String get sharedWrongPassword => 'Sai mật khẩu quản trị';
+
+  @override
+  String get welcomeConnectHow => 'Bạn muốn kết nối như thế nào?';
+
+  @override
+  String get welcomeShared => 'Kết nối với LOLO, không cần tài khoản';
+
+  @override
+  String get welcomeSharedHint =>
+      'Bắt đầu ngay qua tài khoản dùng chung của LOLO.';
+
+  @override
+  String get welcomeOwn => 'Dùng tài khoản Firefox của tôi';
+
+  @override
+  String get welcomeOwnHint =>
+      'Đăng nhập tài khoản Firefox để có dữ liệu hằng tháng của riêng bạn.';
+
+  @override
+  String get sharedNotLinked =>
+      'Tài khoản dùng chung của LOLO chưa sẵn sàng. Hãy thử lại sau, hoặc thêm tài khoản của bạn.';
+
+  @override
+  String get sharedRelink =>
+      'Chủ tài khoản dùng chung của LOLO cần đăng nhập lại. Hãy thử lại sau, hoặc thêm tài khoản của bạn.';
+
+  @override
+  String get sharedCodeRequired =>
+      'Bảng điều khiển LOLO này cần mã truy cập. Hãy nhập trên trang Tài khoản.';
+
+  @override
+  String get sharedCodeInvalid => 'Mã truy cập đó không hợp lệ.';
+
+  @override
+  String get sharedCodeDisabled => 'Mã truy cập đó đã bị tắt.';
+
+  @override
+  String get sharedCodeExpired => 'Mã truy cập đó đã hết hạn.';
+
+  @override
+  String get sharedCodeQuota => 'Mã truy cập đó đã dùng hết dữ liệu.';
+
+  @override
+  String get sharedCodeInUse =>
+      'Mã truy cập đó đang được dùng trên thiết bị khác.';
+
+  @override
+  String get sharedDeviceBlocked => 'Chủ bảng điều khiển đã chặn thiết bị này.';
+
+  @override
+  String get sharedCapDaily =>
+      'Thiết bị này đã dùng hết dữ liệu chung hôm nay. Ngày mai có thể kết nối lại.';
+
+  @override
+  String get sharedCapMonthly =>
+      'Thiết bị này đã dùng hết dữ liệu chung tháng này.';
+
+  @override
+  String get sharedQuota =>
+      'Tài khoản dùng chung của LOLO đã dùng hết dữ liệu tháng này.';
+
+  @override
+  String get sharedRateLimited =>
+      'Bảng điều khiển LOLO đang bận. Sẽ sớm thử lại.';
+
+  @override
+  String get sharedPanelFull =>
+      'Bảng điều khiển LOLO không nhận thêm thiết bị.';
+
+  @override
+  String get sharedOther =>
+      'Bảng điều khiển LOLO hiện không thể cấp kết nối. Sẽ sớm thử lại.';
 }

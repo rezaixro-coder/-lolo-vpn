@@ -2261,4 +2261,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transportAuto => 'Automatic (fastest on this network)';
+
+  @override
+  String get sharedTitle => 'LOLO shared account';
+
+  @override
+  String get sharedActive =>
+      'Connected through LOLO\'s shared account. No Firefox Account needed.';
+
+  @override
+  String get sharedModeAuto => 'Automatic';
+
+  @override
+  String get sharedModeShared => 'LOLO shared';
+
+  @override
+  String get sharedModeOwn => 'My own accounts';
+
+  @override
+  String get sharedModeHint =>
+      'Automatic uses the shared account until you add an account of your own.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'Shared data left this month: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'Shared data: no limit right now';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'This device today: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'Access code';
+
+  @override
+  String get sharedCodeHint => 'The panel\'s owner gives you this code.';
+
+  @override
+  String get sharedCodeSave => 'Save code';
+
+  @override
+  String get sharedCodeRemove => 'Remove code';
+
+  @override
+  String get sharedCodeSaved => 'Access code saved';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'Code: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'Share my account through the panel';
+
+  @override
+  String get sharedOwnerHint =>
+      'Owner only: sends your Firefox Account\'s sign-in to your LOLO VPN panel, so everyone can connect through it. It stays sealed in the panel and is never sent to other devices.';
+
+  @override
+  String get sharedAdminPassword => 'Panel admin password';
+
+  @override
+  String get sharedOwnerButton => 'Share my account';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return 'Shared $email through the panel';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'Add your Firefox Account on this device first.';
+
+  @override
+  String get sharedWrongPassword => 'Wrong admin password';
+
+  @override
+  String get welcomeConnectHow => 'How do you want to connect?';
+
+  @override
+  String get welcomeShared => 'Connect with LOLO, no account needed';
+
+  @override
+  String get welcomeSharedHint =>
+      'Start right away through LOLO\'s shared account.';
+
+  @override
+  String get welcomeOwn => 'Use my own Firefox Account';
+
+  @override
+  String get welcomeOwnHint =>
+      'Sign in with your Firefox Account for your own monthly data.';
+
+  @override
+  String get sharedNotLinked =>
+      'LOLO\'s shared account isn\'t ready yet. Try again later, or add your own account.';
+
+  @override
+  String get sharedRelink =>
+      'LOLO\'s shared account needs its owner to sign in again. Try again later, or add your own account.';
+
+  @override
+  String get sharedCodeRequired =>
+      'This LOLO panel needs an access code. Enter it on the Accounts page.';
+
+  @override
+  String get sharedCodeInvalid => 'That access code isn\'t valid.';
+
+  @override
+  String get sharedCodeDisabled => 'That access code was turned off.';
+
+  @override
+  String get sharedCodeExpired => 'That access code has expired.';
+
+  @override
+  String get sharedCodeQuota => 'That access code has used all its data.';
+
+  @override
+  String get sharedCodeInUse => 'That access code is in use on another device.';
+
+  @override
+  String get sharedDeviceBlocked => 'The panel\'s owner blocked this device.';
+
+  @override
+  String get sharedCapDaily =>
+      'This device used today\'s shared data. It can connect again tomorrow.';
+
+  @override
+  String get sharedCapMonthly => 'This device used this month\'s shared data.';
+
+  @override
+  String get sharedQuota =>
+      'LOLO\'s shared account has used this month\'s data.';
+
+  @override
+  String get sharedRateLimited =>
+      'LOLO\'s panel is busy. Trying again shortly.';
+
+  @override
+  String get sharedPanelFull => 'LOLO\'s panel takes no more devices.';
+
+  @override
+  String get sharedOther =>
+      'LOLO\'s panel couldn\'t give a connection right now. Trying again shortly.';
 }

@@ -2267,4 +2267,155 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get transportAuto => 'Automático (o mais rápido nesta rede)';
+
+  @override
+  String get sharedTitle => 'Conta partilhada da LOLO';
+
+  @override
+  String get sharedActive =>
+      'Conectado pela conta partilhada da LOLO. Não precisa de conta Firefox.';
+
+  @override
+  String get sharedModeAuto => 'Automático';
+
+  @override
+  String get sharedModeShared => 'Partilhada LOLO';
+
+  @override
+  String get sharedModeOwn => 'As minhas contas';
+
+  @override
+  String get sharedModeHint =>
+      'O automático usa a conta partilhada até adicionar uma conta sua.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'Dados partilhados restantes este mês: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'Dados partilhados: sem limite por agora';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'Este dispositivo hoje: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'Código de acesso';
+
+  @override
+  String get sharedCodeHint => 'O dono do painel dá-lhe este código.';
+
+  @override
+  String get sharedCodeSave => 'Guardar código';
+
+  @override
+  String get sharedCodeRemove => 'Remover código';
+
+  @override
+  String get sharedCodeSaved => 'Código de acesso guardado';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'Código: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'Partilhar a minha conta pelo painel';
+
+  @override
+  String get sharedOwnerHint =>
+      'Só para o dono: envia o início de sessão da sua conta Firefox para o seu painel LOLO VPN, para que todos se liguem através dela. Fica selado no painel e nunca é enviado para outros dispositivos.';
+
+  @override
+  String get sharedAdminPassword => 'Palavra-passe de administrador do painel';
+
+  @override
+  String get sharedOwnerButton => 'Partilhar a minha conta';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '$email partilhada pelo painel';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'Adicione primeiro a sua conta Firefox neste dispositivo.';
+
+  @override
+  String get sharedWrongPassword => 'Palavra-passe de administrador errada';
+
+  @override
+  String get welcomeConnectHow => 'Como quer ligar-se?';
+
+  @override
+  String get welcomeShared => 'Ligar com a LOLO, sem conta';
+
+  @override
+  String get welcomeSharedHint => 'Comece já pela conta partilhada da LOLO.';
+
+  @override
+  String get welcomeOwn => 'Usar a minha conta Firefox';
+
+  @override
+  String get welcomeOwnHint =>
+      'Inicie sessão com a sua conta Firefox para ter os seus próprios dados mensais.';
+
+  @override
+  String get sharedNotLinked =>
+      'A conta partilhada da LOLO ainda não está pronta. Tente mais tarde ou adicione a sua conta.';
+
+  @override
+  String get sharedRelink =>
+      'O dono da conta partilhada da LOLO tem de iniciar sessão de novo. Tente mais tarde ou adicione a sua conta.';
+
+  @override
+  String get sharedCodeRequired =>
+      'Este painel LOLO pede um código de acesso. Introduza-o na página Contas.';
+
+  @override
+  String get sharedCodeInvalid => 'Esse código de acesso não é válido.';
+
+  @override
+  String get sharedCodeDisabled => 'Esse código de acesso foi desativado.';
+
+  @override
+  String get sharedCodeExpired => 'Esse código de acesso expirou.';
+
+  @override
+  String get sharedCodeQuota =>
+      'Esse código de acesso usou todos os seus dados.';
+
+  @override
+  String get sharedCodeInUse =>
+      'Esse código de acesso está a ser usado noutro dispositivo.';
+
+  @override
+  String get sharedDeviceBlocked =>
+      'O dono do painel bloqueou este dispositivo.';
+
+  @override
+  String get sharedCapDaily =>
+      'Este dispositivo usou os dados partilhados de hoje. Pode ligar-se de novo amanhã.';
+
+  @override
+  String get sharedCapMonthly =>
+      'Este dispositivo usou os dados partilhados deste mês.';
+
+  @override
+  String get sharedQuota =>
+      'A conta partilhada da LOLO usou os dados deste mês.';
+
+  @override
+  String get sharedRateLimited =>
+      'O painel da LOLO está ocupado. Vai tentar de novo em breve.';
+
+  @override
+  String get sharedPanelFull =>
+      'O painel da LOLO não aceita mais dispositivos.';
+
+  @override
+  String get sharedOther =>
+      'O painel da LOLO não conseguiu dar uma ligação agora. Vai tentar de novo em breve.';
 }

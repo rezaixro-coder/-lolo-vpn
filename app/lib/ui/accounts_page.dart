@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import 'backup.dart';
 import 'browser_signin.dart';
 import 'format.dart';
+import 'shared_card.dart';
 import 'signin_dialog.dart';
 import 'widgets.dart';
 
@@ -58,6 +59,10 @@ class _AccountsPageState extends State<AccountsPage> {
           ],
         ),
         const SizedBox(height: 20),
+        if (core.status?.shared case final shared? when shared.available) ...[
+          SharedCard(core: core, shared: shared),
+          const SizedBox(height: 12),
+        ],
         if (core.accounts == null)
           const Center(child: CircularProgressIndicator())
         else ...[
@@ -326,7 +331,10 @@ String? accountReason(AppLocalizations l, Account a, double threshold) {
 /// Whether every account that has been read reports no limit, in which case
 /// the note must not name a monthly allowance that is not being applied.
 bool _noLimitNow(List<Account> list) {
-  final read = [for (final a in list) if (a.usage != null) a.usage!];
+  final read = [
+    for (final a in list)
+      if (a.usage != null) a.usage!,
+  ];
   return read.isNotEmpty && read.every((u) => u.unlimited);
 }
 

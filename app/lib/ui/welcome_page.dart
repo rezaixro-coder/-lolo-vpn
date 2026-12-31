@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_settings.dart';
 import '../core/android_core.dart';
 import '../core/core_controller.dart';
+import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import 'widgets.dart';
 
@@ -28,6 +29,10 @@ class _WelcomePageState extends State<WelcomePage> {
   /// A manual region choice always wins over desktop language suggestions.
   bool _regionPicked = false;
   bool _saving = false;
+
+  /// Connect through LOLO's shared account (the default) rather than an
+  /// account of the user's own.
+  bool _useShared = true;
 
   @override
   void initState() {
@@ -64,6 +69,16 @@ class _WelcomePageState extends State<WelcomePage> {
         if (region.isNotEmpty) routing['region'] = region;
       }),
     );
+    final shared = widget.core.status?.shared;
+    if (shared != null && shared.available) {
+      final mode = _useShared ? SharedMode.auto : SharedMode.own;
+      if (shared.mode != mode && mounted) {
+        await runShowingErrors(
+          context,
+          () => widget.core.call((api) => api.setSharedMode(mode)),
+        );
+      }
+    }
     widget.settings.update(language: _language, firstRun: false);
   }
 
@@ -145,6 +160,29 @@ class _WelcomePageState extends State<WelcomePage> {
                         ),
                     ],
                   ),
+                  if (widget.core.status?.shared?.available ?? false) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      l.welcomeConnectHow,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    _ConnectChoice(
+                      selected: _useShared,
+                      icon: Icons.diversity_3_rounded,
+                      title: l.welcomeShared,
+                      subtitle: l.welcomeSharedHint,
+                      onTap: () => setState(() => _useShared = true),
+                    ),
+                    const SizedBox(height: 8),
+                    _ConnectChoice(
+                      selected: !_useShared,
+                      icon: Icons.person_rounded,
+                      title: l.welcomeOwn,
+                      subtitle: l.welcomeOwnHint,
+                      onTap: () => setState(() => _useShared = false),
+                    ),
+                  ],
                   const SizedBox(height: 28),
                   FilledButton(
                     // A TV starts on Start: the remote's OK goes on with
@@ -159,6 +197,73 @@ class _WelcomePageState extends State<WelcomePage> {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One way to connect on the first run, chosen with a tap.
+class _ConnectChoice extends StatelessWidget {
+  const _ConnectChoice({
+    required this.selected,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: selected ? scheme.primaryContainer : scheme.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selected ? scheme.primary : scheme.outlineVariant,
+          width: selected ? 2 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Icon(icon, color: selected ? scheme.primary : null),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: selected ? scheme.primary : scheme.outline,
+              ),
+            ],
           ),
         ),
       ),

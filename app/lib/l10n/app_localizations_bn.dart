@@ -2246,4 +2246,152 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get transportAuto => 'স্বয়ংক্রিয় (এই নেটওয়ার্কে দ্রুততম)';
+
+  @override
+  String get sharedTitle => 'LOLO শেয়ার্ড অ্যাকাউন্ট';
+
+  @override
+  String get sharedActive =>
+      'LOLO-র শেয়ার্ড অ্যাকাউন্ট দিয়ে সংযুক্ত। Firefox অ্যাকাউন্ট লাগবে না।';
+
+  @override
+  String get sharedModeAuto => 'স্বয়ংক্রিয়';
+
+  @override
+  String get sharedModeShared => 'LOLO শেয়ার্ড';
+
+  @override
+  String get sharedModeOwn => 'আমার নিজের অ্যাকাউন্ট';
+
+  @override
+  String get sharedModeHint =>
+      'নিজের অ্যাকাউন্ট যোগ না করা পর্যন্ত স্বয়ংক্রিয় মোড শেয়ার্ড অ্যাকাউন্ট ব্যবহার করে।';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'এই মাসে বাকি শেয়ার্ড ডেটা: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'শেয়ার্ড ডেটা: এখন কোনো সীমা নেই';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'আজ এই ডিভাইস: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'অ্যাক্সেস কোড';
+
+  @override
+  String get sharedCodeHint => 'প্যানেলের মালিক আপনাকে এই কোড দেন।';
+
+  @override
+  String get sharedCodeSave => 'কোড সংরক্ষণ';
+
+  @override
+  String get sharedCodeRemove => 'কোড সরান';
+
+  @override
+  String get sharedCodeSaved => 'অ্যাক্সেস কোড সংরক্ষিত';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'কোড: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle =>
+      'প্যানেলের মাধ্যমে আমার অ্যাকাউন্ট শেয়ার করুন';
+
+  @override
+  String get sharedOwnerHint =>
+      'শুধু মালিকের জন্য: আপনার Firefox অ্যাকাউন্টের সাইন-ইন আপনার LOLO VPN প্যানেলে পাঠায়, যাতে সবাই এর মাধ্যমে সংযোগ করতে পারে। এটি প্যানেলে সিল করা থাকে এবং কখনো অন্য ডিভাইসে পাঠানো হয় না।';
+
+  @override
+  String get sharedAdminPassword => 'প্যানেলের অ্যাডমিন পাসওয়ার্ড';
+
+  @override
+  String get sharedOwnerButton => 'আমার অ্যাকাউন্ট শেয়ার করুন';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '$email প্যানেলের মাধ্যমে শেয়ার করা হয়েছে';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'আগে এই ডিভাইসে আপনার Firefox অ্যাকাউন্ট যোগ করুন।';
+
+  @override
+  String get sharedWrongPassword => 'অ্যাডমিন পাসওয়ার্ড ভুল';
+
+  @override
+  String get welcomeConnectHow => 'আপনি কীভাবে সংযোগ করতে চান?';
+
+  @override
+  String get welcomeShared => 'LOLO দিয়ে সংযোগ, অ্যাকাউন্ট লাগবে না';
+
+  @override
+  String get welcomeSharedHint =>
+      'LOLO-র শেয়ার্ড অ্যাকাউন্ট দিয়ে এখনই শুরু করুন।';
+
+  @override
+  String get welcomeOwn => 'আমার নিজের Firefox অ্যাকাউন্ট ব্যবহার করুন';
+
+  @override
+  String get welcomeOwnHint =>
+      'নিজের মাসিক ডেটার জন্য Firefox অ্যাকাউন্টে সাইন ইন করুন।';
+
+  @override
+  String get sharedNotLinked =>
+      'LOLO-র শেয়ার্ড অ্যাকাউন্ট এখনো প্রস্তুত নয়। পরে আবার চেষ্টা করুন, বা নিজের অ্যাকাউন্ট যোগ করুন।';
+
+  @override
+  String get sharedRelink =>
+      'LOLO-র শেয়ার্ড অ্যাকাউন্টের মালিককে আবার সাইন ইন করতে হবে। পরে আবার চেষ্টা করুন, বা নিজের অ্যাকাউন্ট যোগ করুন।';
+
+  @override
+  String get sharedCodeRequired =>
+      'এই LOLO প্যানেলে অ্যাক্সেস কোড লাগে। অ্যাকাউন্ট পৃষ্ঠায় এটি লিখুন।';
+
+  @override
+  String get sharedCodeInvalid => 'এই অ্যাক্সেস কোড বৈধ নয়।';
+
+  @override
+  String get sharedCodeDisabled => 'এই অ্যাক্সেস কোড বন্ধ করা হয়েছে।';
+
+  @override
+  String get sharedCodeExpired => 'এই অ্যাক্সেস কোডের মেয়াদ শেষ।';
+
+  @override
+  String get sharedCodeQuota => 'এই অ্যাক্সেস কোডের সব ডেটা শেষ।';
+
+  @override
+  String get sharedCodeInUse => 'এই অ্যাক্সেস কোড অন্য ডিভাইসে ব্যবহৃত হচ্ছে।';
+
+  @override
+  String get sharedDeviceBlocked => 'প্যানেলের মালিক এই ডিভাইস ব্লক করেছেন।';
+
+  @override
+  String get sharedCapDaily =>
+      'এই ডিভাইস আজকের শেয়ার্ড ডেটা ব্যবহার করেছে। আগামীকাল আবার সংযোগ করতে পারবে।';
+
+  @override
+  String get sharedCapMonthly =>
+      'এই ডিভাইস এই মাসের শেয়ার্ড ডেটা ব্যবহার করেছে।';
+
+  @override
+  String get sharedQuota => 'LOLO-র শেয়ার্ড অ্যাকাউন্টের এই মাসের ডেটা শেষ।';
+
+  @override
+  String get sharedRateLimited =>
+      'LOLO প্যানেল ব্যস্ত। শীঘ্রই আবার চেষ্টা করা হবে।';
+
+  @override
+  String get sharedPanelFull => 'LOLO প্যানেল আর কোনো ডিভাইস নেয় না।';
+
+  @override
+  String get sharedOther =>
+      'LOLO প্যানেল এখন সংযোগ দিতে পারেনি। শীঘ্রই আবার চেষ্টা করা হবে।';
 }

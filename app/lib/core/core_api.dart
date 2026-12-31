@@ -51,10 +51,13 @@ class CoreUnavailable implements Exception {
 
 /// An error answer of the API (`{"error": "..."}` with a 4xx/5xx status).
 class CoreApiException implements Exception {
-  const CoreApiException(this.statusCode, this.message);
+  const CoreApiException(this.statusCode, this.message, [this.reason = '']);
 
   final int statusCode;
   final String message;
+
+  /// The machine-readable reason some answers carry (`reason`), or "".
+  final String reason;
 
   @override
   String toString() => message;
@@ -289,6 +292,32 @@ class CoreApi {
 
   /// Measures the delay again; [status] shows it.
   Future<void> delay() => _json('POST', '/api/delay', const {}, _slow);
+
+  /// The shared account (`GET /api/shared`).
+  Future<SharedInfo> shared() async =>
+      SharedInfo.fromJson(await _json('GET', '/api/shared'));
+
+  /// auto, shared, or own ([SharedMode]).
+  Future<SharedInfo> setSharedMode(String mode) async => SharedInfo.fromJson(
+    await _json('POST', '/api/shared/mode', {'mode': mode}),
+  );
+
+  /// Keeps the panel's access code ("" removes it); a code the panel
+  /// refuses is a [CoreApiException] with its reason.
+  Future<SharedInfo> setSharedCode(String code) async => SharedInfo.fromJson(
+    await _json('POST', '/api/shared/code', {'code': code}, _slow),
+  );
+
+  /// The owner's "share my account": sends this device's account (the
+  /// active one when [accountId] is empty) to the panel with its admin
+  /// [password]. Returns the linked email.
+  Future<String> linkShared(String password, {String accountId = ''}) async {
+    final answer = await _json('POST', '/api/shared/link', {
+      'password': password,
+      if (accountId.isNotEmpty) 'account': accountId,
+    }, _slow);
+    return answer['email'] as String? ?? '';
+  }
 
   Future<void> restartProxy() => _json('POST', '/api/proxy/restart', const {});
 
@@ -571,7 +600,8 @@ class CoreApi {
       );
 
   /// Deletes the whole site history.
-  Future<Map<String, Object?>> clearHistory() => _json('DELETE', '/api/history');
+  Future<Map<String, Object?>> clearHistory() =>
+      _json('DELETE', '/api/history');
 
   /// Turns the site history on or off.
   Future<Map<String, Object?>> setHistoryEnabled(bool enabled) =>
@@ -817,7 +847,11 @@ class CoreApi {
           {'error': final String e} => e,
           _ => 'HTTP ${res.statusCode}',
         };
-        throw CoreApiException(res.statusCode, message);
+        final reason = switch (decoded) {
+          {'reason': final String r} => r,
+          _ => '',
+        };
+        throw CoreApiException(res.statusCode, message, reason);
       }
       return decoded is Map<String, Object?> ? decoded : const {};
     } on SocketException catch (e) {

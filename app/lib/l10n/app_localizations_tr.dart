@@ -2254,4 +2254,150 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get transportAuto => 'Otomatik (bu ağda en hızlısı)';
+
+  @override
+  String get sharedTitle => 'LOLO ortak hesabı';
+
+  @override
+  String get sharedActive =>
+      'LOLO\'nun ortak hesabıyla bağlısınız. Firefox hesabı gerekmez.';
+
+  @override
+  String get sharedModeAuto => 'Otomatik';
+
+  @override
+  String get sharedModeShared => 'LOLO ortak';
+
+  @override
+  String get sharedModeOwn => 'Kendi hesaplarım';
+
+  @override
+  String get sharedModeHint =>
+      'Otomatik, kendi hesabınızı ekleyene kadar ortak hesabı kullanır.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'Bu ay kalan ortak veri: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'Ortak veri: şu an sınırsız';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'Bu cihaz bugün: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'Erişim kodu';
+
+  @override
+  String get sharedCodeHint => 'Bu kodu panelin sahibi verir.';
+
+  @override
+  String get sharedCodeSave => 'Kodu kaydet';
+
+  @override
+  String get sharedCodeRemove => 'Kodu kaldır';
+
+  @override
+  String get sharedCodeSaved => 'Erişim kodu kaydedildi';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'Kod: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'Hesabımı panel üzerinden paylaş';
+
+  @override
+  String get sharedOwnerHint =>
+      'Yalnızca sahip için: Firefox hesabınızın oturumunu kendi LOLO VPN panelinize gönderir, böylece herkes onun üzerinden bağlanabilir. Panelde mühürlü kalır ve başka cihazlara asla gönderilmez.';
+
+  @override
+  String get sharedAdminPassword => 'Panel yönetici parolası';
+
+  @override
+  String get sharedOwnerButton => 'Hesabımı paylaş';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '$email panel üzerinden paylaşıldı';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'Önce bu cihaza Firefox hesabınızı ekleyin.';
+
+  @override
+  String get sharedWrongPassword => 'Yönetici parolası yanlış';
+
+  @override
+  String get welcomeConnectHow => 'Nasıl bağlanmak istersiniz?';
+
+  @override
+  String get welcomeShared => 'LOLO ile bağlan, hesap gerekmez';
+
+  @override
+  String get welcomeSharedHint => 'LOLO\'nun ortak hesabıyla hemen başlayın.';
+
+  @override
+  String get welcomeOwn => 'Kendi Firefox hesabımı kullan';
+
+  @override
+  String get welcomeOwnHint =>
+      'Kendi aylık veriniz için Firefox hesabınızla oturum açın.';
+
+  @override
+  String get sharedNotLinked =>
+      'LOLO\'nun ortak hesabı henüz hazır değil. Daha sonra tekrar deneyin veya kendi hesabınızı ekleyin.';
+
+  @override
+  String get sharedRelink =>
+      'LOLO\'nun ortak hesabının sahibinin yeniden oturum açması gerekiyor. Daha sonra tekrar deneyin veya kendi hesabınızı ekleyin.';
+
+  @override
+  String get sharedCodeRequired =>
+      'Bu LOLO paneli erişim kodu istiyor. Hesaplar sayfasına girin.';
+
+  @override
+  String get sharedCodeInvalid => 'Bu erişim kodu geçerli değil.';
+
+  @override
+  String get sharedCodeDisabled => 'Bu erişim kodu kapatıldı.';
+
+  @override
+  String get sharedCodeExpired => 'Bu erişim kodunun süresi doldu.';
+
+  @override
+  String get sharedCodeQuota => 'Bu erişim kodu tüm verisini kullandı.';
+
+  @override
+  String get sharedCodeInUse =>
+      'Bu erişim kodu başka bir cihazda kullanılıyor.';
+
+  @override
+  String get sharedDeviceBlocked => 'Panelin sahibi bu cihazı engelledi.';
+
+  @override
+  String get sharedCapDaily =>
+      'Bu cihaz bugünkü ortak veriyi kullandı. Yarın yeniden bağlanabilir.';
+
+  @override
+  String get sharedCapMonthly => 'Bu cihaz bu ayın ortak verisini kullandı.';
+
+  @override
+  String get sharedQuota => 'LOLO\'nun ortak hesabı bu ayın verisini kullandı.';
+
+  @override
+  String get sharedRateLimited =>
+      'LOLO paneli meşgul. Kısa süre içinde yeniden denenecek.';
+
+  @override
+  String get sharedPanelFull => 'LOLO paneli daha fazla cihaz kabul etmiyor.';
+
+  @override
+  String get sharedOther =>
+      'LOLO paneli şu an bağlantı veremedi. Kısa süre içinde yeniden denenecek.';
 }

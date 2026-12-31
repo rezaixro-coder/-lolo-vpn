@@ -486,9 +486,10 @@ func (d *Daemon) sharedPass(ctx context.Context) (*guardian.ProxyPassInfo, error
 	return pass, err
 }
 
-// sharedFailurePrefix starts the connect failure a refusal leaves, so a
-// change of mode or code can clear it.
-const sharedFailurePrefix = "LOLO VPN panel: "
+// sharedFailurePrefix starts the connect failure a refusal leaves
+// ("shared:" and the panel's reason, which the apps word), so a change of
+// mode or code can clear it.
+const sharedFailurePrefix = "shared:"
 
 // sharedStop turns the proxy off because the panel refused this device.
 func (d *Daemon) sharedStop(reason, message string) {
@@ -505,7 +506,7 @@ func (d *Daemon) sharedStop(reason, message string) {
 		d.setOn(false)
 	}
 	d.mu.Lock()
-	d.connectFailure = sharedFailurePrefix + message + " [" + reason + "]"
+	d.connectFailure = sharedFailurePrefix + reason
 	d.mu.Unlock()
 }
 

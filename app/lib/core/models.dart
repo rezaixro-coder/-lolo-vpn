@@ -185,9 +185,7 @@ class UpstreamTest {
     : ok = _bool(j['ok']),
       stage = _str(j['stage']),
       error = _str(j['error']),
-      kinds = [
-        for (final k in j['kinds'] as List? ?? const []) '$k',
-      ],
+      kinds = [for (final k in j['kinds'] as List? ?? const []) '$k'],
       ms = _int(j['ms']),
       ip = _str(j['ip']),
       country = _str(j['country']);
@@ -564,6 +562,10 @@ class CoreStatus {
         final m? => PassInfo.fromJson(m),
         null => null,
       },
+      shared = switch (_mapOrNull(j['shared'])) {
+        final m? => SharedInfo.fromJson(m),
+        null => null,
+      },
       notices = [
         for (final n in (j['notices'] as List<Object?>? ?? const []))
           Notice.fromJson(_map(n)),
@@ -747,9 +749,123 @@ class CoreStatus {
   final String selectionName;
   final String dataDir;
 
-  int get totalAccounts => accountCounts['total'] ?? 0;
+  /// The LOLO VPN panel's shared account, when this core has one.
+  final SharedInfo? shared;
+
+  /// The accounts this device connects with: its own, and the shared
+  /// account as one while it is in use.
+  int get totalAccounts =>
+      (accountCounts['total'] ?? 0) + ((shared?.active ?? false) ? 1 : 0);
   int get readyAccounts => accountCounts[AccountStatus.ready] ?? 0;
 }
+
+/// The shared account's modes (core/internal/service/shared.go).
+abstract final class SharedMode {
+  /// The shared account while this device has no account of its own.
+  static const auto = 'auto';
+  static const shared = 'shared';
+  static const own = 'own';
+}
+
+/// `shared` in `GET /api/status` and `GET /api/shared`: everyone without an
+/// account of their own connects through the Firefox Account the panel's
+/// owner linked to the LOLO VPN panel.
+class SharedInfo {
+  SharedInfo.fromJson(Map<String, Object?> j)
+    : available = _bool(j['available']),
+      mode = _str(j['mode']).isEmpty ? SharedMode.auto : _str(j['mode']),
+      active = _bool(j['active']),
+      ownAccounts = _int(j['own_accounts']),
+      hasCode = _bool(j['has_code']),
+      code = _str(j['code']),
+      stopped = _bool(j['stopped']),
+      stopReason = _str(j['stop_reason']),
+      stopMessage = _str(j['stop_message']),
+      last = switch (_mapOrNull(j['last'])) {
+        final m? => SharedAnswer.fromJson(m),
+        null => null,
+      };
+
+  /// This core has a panel.
+  final bool available;
+
+  /// auto, shared, or own ([SharedMode]).
+  final String mode;
+
+  /// The passes come from the shared account now.
+  final bool active;
+  final int ownAccounts;
+
+  /// An access code is kept; [code] is it, partly hidden.
+  final bool hasCode;
+  final String code;
+
+  /// The panel's last answer refused this device; [stopReason] says why.
+  final bool stopped;
+  final String stopReason;
+  final String stopMessage;
+  final SharedAnswer? last;
+
+  /// The panel asks for an access code.
+  bool get codeMode => last?.panelMode == 'code';
+}
+
+/// The panel's last answer to this device.
+class SharedAnswer {
+  SharedAnswer.fromJson(Map<String, Object?> j)
+    : ok = _bool(j['ok']),
+      reason = _str(j['reason']),
+      message = _str(j['message']),
+      panelMode = _str(j['mode']),
+      linked = j['linked'] is bool ? j['linked'] as bool : null,
+      quotaUnlimited = _bool(_map(j['quota'])['unlimited']),
+      quotaLimit = _int(_map(j['quota'])['limit_bytes']),
+      quotaRemaining = _int(_map(j['quota'])['remaining_bytes']),
+      quotaKnown = _mapOrNull(j['quota']) != null,
+      quotaResetAt = _millis(_map(j['quota'])['reset_at']),
+      dayBytes = _int(_map(j['device'])['day_bytes']),
+      monthBytes = _int(_map(j['device'])['month_bytes']),
+      capDaily = _int(_map(j['device'])['cap_daily_bytes']),
+      capMonthly = _int(_map(j['device'])['cap_monthly_bytes']),
+      codeName = _str(_map(j['code_status'])['name']),
+      codeQuota = _int(_map(j['code_status'])['quota_bytes']),
+      codeRemaining = _int(_map(j['code_status'])['remaining_bytes']),
+      codeExpiresAt = _millis(_map(j['code_status'])['expires_at']),
+      at = _time(j['at']);
+
+  final bool ok;
+  final String reason;
+  final String message;
+
+  /// The panel's mode: open (anyone) or code (an access code is needed).
+  final String panelMode;
+  final bool? linked;
+
+  /// The shared account's month, as the panel last read it.
+  final bool quotaKnown;
+  final bool quotaUnlimited;
+  final int quotaLimit;
+  final int quotaRemaining;
+  final DateTime? quotaResetAt;
+
+  /// This device's use and the owner's caps on it (0, no cap).
+  final int dayBytes;
+  final int monthBytes;
+  final int capDaily;
+  final int capMonthly;
+
+  /// The access code's name, data (0, no limit; -1 remaining, no limit),
+  /// and expiry.
+  final String codeName;
+  final int codeQuota;
+  final int codeRemaining;
+  final DateTime? codeExpiresAt;
+  final DateTime? at;
+}
+
+/// A time in Unix milliseconds; 0 is null.
+DateTime? _millis(Object? v) =>
+    v is num && v > 0 ? DateTime.fromMillisecondsSinceEpoch(v.toInt()) : null;
 
 /// Sign-in steps (core/internal/service/signin_flow.go).
 abstract final class SignInStep {

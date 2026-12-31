@@ -2268,4 +2268,153 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transportAuto => 'Автоматически (самый быстрый в этой сети)';
+
+  @override
+  String get sharedTitle => 'Общий аккаунт LOLO';
+
+  @override
+  String get sharedActive =>
+      'Подключено через общий аккаунт LOLO. Аккаунт Firefox не нужен.';
+
+  @override
+  String get sharedModeAuto => 'Автоматически';
+
+  @override
+  String get sharedModeShared => 'Общий LOLO';
+
+  @override
+  String get sharedModeOwn => 'Мои аккаунты';
+
+  @override
+  String get sharedModeHint =>
+      'В автоматическом режиме используется общий аккаунт, пока вы не добавите свой.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'Осталось общего трафика в этом месяце: $left';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'Общий трафик: сейчас без ограничений';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'Это устройство сегодня: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'Код доступа';
+
+  @override
+  String get sharedCodeHint => 'Этот код даёт владелец панели.';
+
+  @override
+  String get sharedCodeSave => 'Сохранить код';
+
+  @override
+  String get sharedCodeRemove => 'Удалить код';
+
+  @override
+  String get sharedCodeSaved => 'Код доступа сохранён';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'Код: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'Поделиться моим аккаунтом через панель';
+
+  @override
+  String get sharedOwnerHint =>
+      'Только для владельца: отправляет вход вашего аккаунта Firefox в вашу панель LOLO VPN, чтобы все могли подключаться через него. Он хранится в панели в зашифрованном виде и никогда не передаётся другим устройствам.';
+
+  @override
+  String get sharedAdminPassword => 'Пароль администратора панели';
+
+  @override
+  String get sharedOwnerButton => 'Поделиться аккаунтом';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '$email доступен через панель';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'Сначала добавьте свой аккаунт Firefox на этом устройстве.';
+
+  @override
+  String get sharedWrongPassword => 'Неверный пароль администратора';
+
+  @override
+  String get welcomeConnectHow => 'Как вы хотите подключаться?';
+
+  @override
+  String get welcomeShared => 'Подключиться через LOLO, без аккаунта';
+
+  @override
+  String get welcomeSharedHint => 'Начните сразу через общий аккаунт LOLO.';
+
+  @override
+  String get welcomeOwn => 'Использовать свой аккаунт Firefox';
+
+  @override
+  String get welcomeOwnHint =>
+      'Войдите в аккаунт Firefox, чтобы получить свой месячный трафик.';
+
+  @override
+  String get sharedNotLinked =>
+      'Общий аккаунт LOLO ещё не готов. Попробуйте позже или добавьте свой аккаунт.';
+
+  @override
+  String get sharedRelink =>
+      'Владелец общего аккаунта LOLO должен войти снова. Попробуйте позже или добавьте свой аккаунт.';
+
+  @override
+  String get sharedCodeRequired =>
+      'Этой панели LOLO нужен код доступа. Введите его на странице «Аккаунты».';
+
+  @override
+  String get sharedCodeInvalid => 'Этот код доступа недействителен.';
+
+  @override
+  String get sharedCodeDisabled => 'Этот код доступа отключён.';
+
+  @override
+  String get sharedCodeExpired => 'Срок действия этого кода доступа истёк.';
+
+  @override
+  String get sharedCodeQuota => 'Этот код доступа израсходовал весь трафик.';
+
+  @override
+  String get sharedCodeInUse =>
+      'Этот код доступа используется на другом устройстве.';
+
+  @override
+  String get sharedDeviceBlocked =>
+      'Владелец панели заблокировал это устройство.';
+
+  @override
+  String get sharedCapDaily =>
+      'Это устройство израсходовало общий трафик на сегодня. Подключиться можно будет завтра.';
+
+  @override
+  String get sharedCapMonthly =>
+      'Это устройство израсходовало общий трафик на этот месяц.';
+
+  @override
+  String get sharedQuota =>
+      'Общий аккаунт LOLO израсходовал трафик этого месяца.';
+
+  @override
+  String get sharedRateLimited =>
+      'Панель LOLO занята. Скоро будет новая попытка.';
+
+  @override
+  String get sharedPanelFull => 'Панель LOLO больше не принимает устройства.';
+
+  @override
+  String get sharedOther =>
+      'Панель LOLO сейчас не смогла дать подключение. Скоро будет новая попытка.';
 }

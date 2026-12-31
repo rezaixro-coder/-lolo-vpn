@@ -2268,4 +2268,153 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transportAuto => 'Automatikus (a leggyorsabb ezen a hálózaton)';
+
+  @override
+  String get sharedTitle => 'LOLO közös fiók';
+
+  @override
+  String get sharedActive =>
+      'A LOLO közös fiókján keresztül kapcsolódik. Nem kell Firefox-fiók.';
+
+  @override
+  String get sharedModeAuto => 'Automatikus';
+
+  @override
+  String get sharedModeShared => 'LOLO közös';
+
+  @override
+  String get sharedModeOwn => 'Saját fiókjaim';
+
+  @override
+  String get sharedModeHint =>
+      'Az Automatikus a közös fiókot használja, amíg saját fiókot nem ad hozzá.';
+
+  @override
+  String sharedDataLeft(String left) {
+    return 'Közös adatforgalom ebben a hónapban: $left maradt';
+  }
+
+  @override
+  String get sharedDataUnlimited => 'Közös adatforgalom: most korlátlan';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return 'Ez az eszköz ma: $used';
+  }
+
+  @override
+  String get sharedCodeLabel => 'Hozzáférési kód';
+
+  @override
+  String get sharedCodeHint => 'Ezt a kódot a panel tulajdonosa adja.';
+
+  @override
+  String get sharedCodeSave => 'Kód mentése';
+
+  @override
+  String get sharedCodeRemove => 'Kód eltávolítása';
+
+  @override
+  String get sharedCodeSaved => 'Hozzáférési kód mentve';
+
+  @override
+  String sharedCodeKept(String code) {
+    return 'Kód: $code';
+  }
+
+  @override
+  String get sharedOwnerTitle => 'Fiókom megosztása a panelen keresztül';
+
+  @override
+  String get sharedOwnerHint =>
+      'Csak a tulajdonosnak: elküldi a Firefox-fiókja bejelentkezését a saját LOLO VPN paneljére, hogy mindenki rajta keresztül kapcsolódhasson. A panelben lezárva marad, és soha nem kerül más eszközre.';
+
+  @override
+  String get sharedAdminPassword => 'A panel adminjelszava';
+
+  @override
+  String get sharedOwnerButton => 'Fiókom megosztása';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '$email megosztva a panelen keresztül';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount =>
+      'Előbb adja hozzá Firefox-fiókját ezen az eszközön.';
+
+  @override
+  String get sharedWrongPassword => 'Hibás adminjelszó';
+
+  @override
+  String get welcomeConnectHow => 'Hogyan szeretne kapcsolódni?';
+
+  @override
+  String get welcomeShared => 'Kapcsolódás a LOLO-val, fiók nélkül';
+
+  @override
+  String get welcomeSharedHint => 'Kezdje azonnal a LOLO közös fiókjával.';
+
+  @override
+  String get welcomeOwn => 'Saját Firefox-fiókom használata';
+
+  @override
+  String get welcomeOwnHint =>
+      'Jelentkezzen be Firefox-fiókjával a saját havi adatforgalmáért.';
+
+  @override
+  String get sharedNotLinked =>
+      'A LOLO közös fiókja még nincs kész. Próbálja később, vagy adja hozzá saját fiókját.';
+
+  @override
+  String get sharedRelink =>
+      'A LOLO közös fiókjának tulajdonosa újra be kell jelentkezzen. Próbálja később, vagy adja hozzá saját fiókját.';
+
+  @override
+  String get sharedCodeRequired =>
+      'Ez a LOLO panel hozzáférési kódot kér. Írja be a Fiókok oldalon.';
+
+  @override
+  String get sharedCodeInvalid => 'Ez a hozzáférési kód érvénytelen.';
+
+  @override
+  String get sharedCodeDisabled => 'Ezt a hozzáférési kódot kikapcsolták.';
+
+  @override
+  String get sharedCodeExpired => 'Ez a hozzáférési kód lejárt.';
+
+  @override
+  String get sharedCodeQuota =>
+      'Ez a hozzáférési kód elhasználta az összes adatát.';
+
+  @override
+  String get sharedCodeInUse =>
+      'Ezt a hozzáférési kódot egy másik eszköz használja.';
+
+  @override
+  String get sharedDeviceBlocked =>
+      'A panel tulajdonosa letiltotta ezt az eszközt.';
+
+  @override
+  String get sharedCapDaily =>
+      'Ez az eszköz elhasználta a mai közös adatot. Holnap újra kapcsolódhat.';
+
+  @override
+  String get sharedCapMonthly =>
+      'Ez az eszköz elhasználta a havi közös adatot.';
+
+  @override
+  String get sharedQuota => 'A LOLO közös fiókja elhasználta a havi adatot.';
+
+  @override
+  String get sharedRateLimited =>
+      'A LOLO panel foglalt. Hamarosan újrapróbálja.';
+
+  @override
+  String get sharedPanelFull => 'A LOLO panel nem fogad több eszközt.';
+
+  @override
+  String get sharedOther =>
+      'A LOLO panel most nem tudott kapcsolatot adni. Hamarosan újrapróbálja.';
 }

@@ -13,6 +13,7 @@ import '../platform.dart';
 import 'country_names.dart';
 import 'format.dart';
 import 'local_country_names.dart';
+import 'shared_card.dart';
 
 /// Where a Firefox Account is made: Mozilla's site.
 const firefoxAccountSignUpUrl = 'https://accounts.firefox.com/';
@@ -316,6 +317,10 @@ String failureCodeText(AppLocalizations l, String code) {
     Failure.testSite => l.failTestSite,
     // The core's own words only on a long press (detail).
     Failure.other => l.failOther,
+    final c when c.startsWith(sharedFailurePrefix) => sharedReasonText(
+      l,
+      c.substring(sharedFailurePrefix.length),
+    ),
     _ => l.connectRetrying,
   };
 }

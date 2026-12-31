@@ -2159,6 +2159,141 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transportAuto => '自动（此网络上最快的）';
+
+  @override
+  String get sharedTitle => 'LOLO 共享账户';
+
+  @override
+  String get sharedActive => '正在通过 LOLO 共享账户连接，无需 Firefox 账户。';
+
+  @override
+  String get sharedModeAuto => '自动';
+
+  @override
+  String get sharedModeShared => 'LOLO 共享';
+
+  @override
+  String get sharedModeOwn => '我自己的账户';
+
+  @override
+  String get sharedModeHint => '“自动”会使用共享账户，直到你添加自己的账户。';
+
+  @override
+  String sharedDataLeft(String left) {
+    return '本月共享流量剩余：$left';
+  }
+
+  @override
+  String get sharedDataUnlimited => '共享流量：目前不限量';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return '本设备今日：$used';
+  }
+
+  @override
+  String get sharedCodeLabel => '访问码';
+
+  @override
+  String get sharedCodeHint => '此访问码由面板所有者提供。';
+
+  @override
+  String get sharedCodeSave => '保存访问码';
+
+  @override
+  String get sharedCodeRemove => '移除访问码';
+
+  @override
+  String get sharedCodeSaved => '访问码已保存';
+
+  @override
+  String sharedCodeKept(String code) {
+    return '访问码：$code';
+  }
+
+  @override
+  String get sharedOwnerTitle => '通过面板共享我的账户';
+
+  @override
+  String get sharedOwnerHint =>
+      '仅限所有者：将你的 Firefox 账户登录信息发送到你的 LOLO VPN 面板，让所有人通过它连接。它会加密保存在面板中，绝不会发送到其他设备。';
+
+  @override
+  String get sharedAdminPassword => '面板管理员密码';
+
+  @override
+  String get sharedOwnerButton => '共享我的账户';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '已通过面板共享 $email';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount => '请先在此设备上添加你的 Firefox 账户。';
+
+  @override
+  String get sharedWrongPassword => '管理员密码错误';
+
+  @override
+  String get welcomeConnectHow => '你想如何连接？';
+
+  @override
+  String get welcomeShared => '通过 LOLO 连接，无需账户';
+
+  @override
+  String get welcomeSharedHint => '立即通过 LOLO 共享账户开始使用。';
+
+  @override
+  String get welcomeOwn => '使用我自己的 Firefox 账户';
+
+  @override
+  String get welcomeOwnHint => '登录你的 Firefox 账户，获得你自己的每月流量。';
+
+  @override
+  String get sharedNotLinked => 'LOLO 共享账户尚未就绪。请稍后再试，或添加你自己的账户。';
+
+  @override
+  String get sharedRelink => 'LOLO 共享账户的所有者需要重新登录。请稍后再试，或添加你自己的账户。';
+
+  @override
+  String get sharedCodeRequired => '此 LOLO 面板需要访问码。请在“账户”页面输入。';
+
+  @override
+  String get sharedCodeInvalid => '该访问码无效。';
+
+  @override
+  String get sharedCodeDisabled => '该访问码已被停用。';
+
+  @override
+  String get sharedCodeExpired => '该访问码已过期。';
+
+  @override
+  String get sharedCodeQuota => '该访问码的流量已用完。';
+
+  @override
+  String get sharedCodeInUse => '该访问码正在另一台设备上使用。';
+
+  @override
+  String get sharedDeviceBlocked => '面板所有者已屏蔽此设备。';
+
+  @override
+  String get sharedCapDaily => '本设备今日的共享流量已用完，明天可再次连接。';
+
+  @override
+  String get sharedCapMonthly => '本设备本月的共享流量已用完。';
+
+  @override
+  String get sharedQuota => 'LOLO 共享账户本月流量已用完。';
+
+  @override
+  String get sharedRateLimited => 'LOLO 面板繁忙，稍后将自动重试。';
+
+  @override
+  String get sharedPanelFull => 'LOLO 面板不再接受更多设备。';
+
+  @override
+  String get sharedOther => 'LOLO 面板暂时无法提供连接，稍后将自动重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4317,4 +4452,139 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get transportAuto => '自動（此網路上最快的）';
+
+  @override
+  String get sharedTitle => 'LOLO 共用帳號';
+
+  @override
+  String get sharedActive => '正透過 LOLO 共用帳號連線，不需要 Firefox 帳號。';
+
+  @override
+  String get sharedModeAuto => '自動';
+
+  @override
+  String get sharedModeShared => 'LOLO 共用';
+
+  @override
+  String get sharedModeOwn => '我自己的帳號';
+
+  @override
+  String get sharedModeHint => '「自動」會使用共用帳號，直到你新增自己的帳號。';
+
+  @override
+  String sharedDataLeft(String left) {
+    return '本月共用流量剩餘：$left';
+  }
+
+  @override
+  String get sharedDataUnlimited => '共用流量：目前不限量';
+
+  @override
+  String sharedDeviceToday(String used) {
+    return '本裝置今日：$used';
+  }
+
+  @override
+  String get sharedCodeLabel => '存取碼';
+
+  @override
+  String get sharedCodeHint => '此存取碼由面板擁有者提供。';
+
+  @override
+  String get sharedCodeSave => '儲存存取碼';
+
+  @override
+  String get sharedCodeRemove => '移除存取碼';
+
+  @override
+  String get sharedCodeSaved => '已儲存存取碼';
+
+  @override
+  String sharedCodeKept(String code) {
+    return '存取碼：$code';
+  }
+
+  @override
+  String get sharedOwnerTitle => '透過面板共用我的帳號';
+
+  @override
+  String get sharedOwnerHint =>
+      '僅限擁有者：將你的 Firefox 帳號登入資訊傳送到你的 LOLO VPN 面板，讓所有人透過它連線。它會加密保存在面板中，絕不會傳送到其他裝置。';
+
+  @override
+  String get sharedAdminPassword => '面板管理員密碼';
+
+  @override
+  String get sharedOwnerButton => '共用我的帳號';
+
+  @override
+  String sharedOwnerDone(String email) {
+    return '已透過面板共用 $email';
+  }
+
+  @override
+  String get sharedOwnerNeedsAccount => '請先在此裝置上新增你的 Firefox 帳號。';
+
+  @override
+  String get sharedWrongPassword => '管理員密碼錯誤';
+
+  @override
+  String get welcomeConnectHow => '你想如何連線？';
+
+  @override
+  String get welcomeShared => '透過 LOLO 連線，不需要帳號';
+
+  @override
+  String get welcomeSharedHint => '立即透過 LOLO 共用帳號開始使用。';
+
+  @override
+  String get welcomeOwn => '使用我自己的 Firefox 帳號';
+
+  @override
+  String get welcomeOwnHint => '登入你的 Firefox 帳號，取得你自己的每月流量。';
+
+  @override
+  String get sharedNotLinked => 'LOLO 共用帳號尚未就緒。請稍後再試，或新增你自己的帳號。';
+
+  @override
+  String get sharedRelink => 'LOLO 共用帳號的擁有者需要重新登入。請稍後再試，或新增你自己的帳號。';
+
+  @override
+  String get sharedCodeRequired => '此 LOLO 面板需要存取碼。請在「帳號」頁面輸入。';
+
+  @override
+  String get sharedCodeInvalid => '該存取碼無效。';
+
+  @override
+  String get sharedCodeDisabled => '該存取碼已停用。';
+
+  @override
+  String get sharedCodeExpired => '該存取碼已過期。';
+
+  @override
+  String get sharedCodeQuota => '該存取碼的流量已用完。';
+
+  @override
+  String get sharedCodeInUse => '該存取碼正在另一台裝置上使用。';
+
+  @override
+  String get sharedDeviceBlocked => '面板擁有者已封鎖此裝置。';
+
+  @override
+  String get sharedCapDaily => '本裝置今日的共用流量已用完，明天可再次連線。';
+
+  @override
+  String get sharedCapMonthly => '本裝置本月的共用流量已用完。';
+
+  @override
+  String get sharedQuota => 'LOLO 共用帳號本月流量已用完。';
+
+  @override
+  String get sharedRateLimited => 'LOLO 面板忙碌中，稍後將自動重試。';
+
+  @override
+  String get sharedPanelFull => 'LOLO 面板不再接受更多裝置。';
+
+  @override
+  String get sharedOther => 'LOLO 面板暫時無法提供連線，稍後將自動重試。';
 }
