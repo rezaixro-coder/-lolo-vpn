@@ -354,6 +354,9 @@ type Network struct {
 	// cloudflare-ech.com); or the key itself, an ECHConfigList in base64.
 	APIRelayECHConfig string `json:"api_relay_ech_config"`
 	GuardianEndpoint  string `json:"guardian_endpoint"`
+	// SharedPanel, when set, is the LOLO VPN panel the shared account's
+	// passes come from in place of the built-in one (service.DefaultSharedServer).
+	SharedPanel string `json:"shared_panel,omitempty"`
 	// HelloSplit is how the TLS ClientHello of the connections to Mozilla
 	// and to the relay goes out, for a network that filters by server name:
 	// "off" (or empty: whole), "first-byte", "sni" (cut inside the name), or

@@ -185,6 +185,12 @@ type Daemon struct {
 	// TunSupported: the process hosting this daemon runs the TUN mode
 	// (system_proxy.mode "tun"; the desktop app's core on Windows).
 	TunSupported bool
+	// SharedServer is the LOLO VPN panel of the shared account (shared.go):
+	// devices without an account of their own connect through the Firefox
+	// Account its owner linked there; empty, there is none.
+	SharedServer string
+	sharedOnce   sync.Once
+	sharedK      *sharedKeeper
 	// TunInstalled reports whether the TUN service is installed, for the
 	// status.
 	TunInstalled func() bool
@@ -391,6 +397,7 @@ func (d *Daemon) Run() error {
 	go d.runRoutingUpdates()
 	go d.watchNetwork()
 	go d.recordUsage()
+	go d.runSharedUsage()
 	d.superviseEngine()
 	d.CloseTunListener()
 	d.signInProxy.close()
@@ -940,6 +947,12 @@ func (d *Daemon) accountsChanged() error {
 	}
 	engine := d.currentEngine()
 	if engine == nil {
+		d.RequestRestart()
+		return nil
+	}
+	// The first account of this device's own replaces the shared account
+	// in auto mode, and the shared account takes over when the last goes.
+	if (engine.upstream.PassSource != nil) != d.sharedActive() {
 		d.RequestRestart()
 		return nil
 	}

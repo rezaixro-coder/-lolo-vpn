@@ -198,6 +198,7 @@ func runConsole(paths service.DataPaths, verbose bool) error {
 	if err != nil {
 		return err
 	}
+	d.SharedServer = service.DefaultSharedServer
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
 	defer signal.Stop(signals)

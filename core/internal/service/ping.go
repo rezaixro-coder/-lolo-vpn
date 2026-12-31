@@ -156,11 +156,19 @@ func (d *Daemon) offPass(ctx context.Context) (string, error) {
 	if p := d.pingPass; p != nil && time.Until(p.ExpiresAt()) > offPassMargin {
 		return p.RawToken, nil
 	}
+	ctx, cancel := context.WithTimeout(ctx, proxy.PassRenewTimeout)
+	defer cancel()
+	if d.sharedActive() {
+		pass, err := d.sharedPass(ctx)
+		if err != nil {
+			return "", err
+		}
+		d.pingPass = pass
+		return pass.RawToken, nil
+	}
 	if d.mgr.Len() == 0 {
 		return "", errNoAccounts
 	}
-	ctx, cancel := context.WithTimeout(ctx, proxy.PassRenewTimeout)
-	defer cancel()
 	_, pass, err := d.pool.AcquirePass(ctx, d.config().Network.GuardianEndpoint)
 	if err != nil {
 		return "", err

@@ -38,3 +38,19 @@ func (e *PassRefusedError) Error() string {
 // describes, as a PassSource returns it: errors.Is guardian.ErrQuotaExceeded,
 // and the renewal waits for the reset.
 func NewQuotaError(usage *guardian.ProxyUsage) error { return &passQuotaError{usage: usage} }
+
+// WakePassFrom is WakePass, or, with source set (the shared account), the
+// pass source gives it; a pass whose quota is spent is a quota error.
+func (p *AccountPool) WakePassFrom(ctx context.Context, endpoint string, source PassSource) (*runtimeAuth, *guardian.ProxyPassInfo, error) {
+	if source == nil {
+		return p.WakePass(ctx, endpoint)
+	}
+	pass, err := source(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	if isQuotaExhausted(pass) {
+		return nil, nil, &passQuotaError{usage: pass.Usage}
+	}
+	return nil, pass, nil
+}

@@ -84,13 +84,21 @@ func (d *Daemon) startEngine() (*proxyEngine, error) {
 	if err != nil {
 		return nil, err
 	}
-	if d.mgr.Len() == 0 {
+	// The shared account (shared.go) needs no account of this device's.
+	passSource := d.sharedPassSource()
+	if passSource == nil && d.mgr.Len() == 0 {
 		_ = ln.Close()
 		return nil, errNoAccounts
 	}
-	if _, err := d.mgr.Candidate(nil); err != nil {
-		_ = ln.Close()
-		return nil, err
+	if passSource == nil {
+		if _, err := d.mgr.Candidate(nil); err != nil {
+			_ = ln.Close()
+			return nil, err
+		}
+	}
+	var pool *proxy.AccountPool
+	if passSource == nil {
+		pool = d.pool
 	}
 
 	engine := &proxyEngine{
@@ -101,7 +109,8 @@ func (d *Daemon) startEngine() (*proxyEngine, error) {
 			Transports: proxy.TransportOrder(engineTransport(cfg)),
 			Sessions:   cfg.Proxy.UpstreamConnections,
 			StatusFile: d.paths.Status,
-			Accounts:   d.pool,
+			Accounts:   pool,
+			PassSource: passSource,
 		},
 		statusFile: d.paths.Status,
 		listener:   ln,
@@ -187,7 +196,7 @@ func (d *Daemon) connectEngine(ctx context.Context, e *proxyEngine) (*proxy.Cont
 		}
 	}
 	passCtx, cancel := context.WithTimeout(ctx, proxy.PassRenewTimeout)
-	auth, pass, err := d.pool.WakePass(passCtx, e.upstream.Guardian)
+	auth, pass, err := d.pool.WakePassFrom(passCtx, e.upstream.Guardian, e.upstream.PassSource)
 	cancel()
 	if err != nil {
 		return nil, err
@@ -344,7 +353,7 @@ func (d *Daemon) connectEngine(ctx context.Context, e *proxyEngine) (*proxy.Cont
 		failed += " transport_set=" + set
 	}
 	logx.Info("connected to Mozilla upstream=%s location=%s selection_source=%s transport=%s account=%s session_took=%s proxy_pass_exp=%s%s",
-		selected.Addr, selected.CountryCodeOrUnknown(), selectionSource, controller.Transport(), logx.Email(d.pool.ActiveName()),
+		selected.Addr, selected.CountryCodeOrUnknown(), selectionSource, controller.Transport(), logx.Email(e.accountName()),
 		time.Since(sessionStart).Round(time.Millisecond), pass.ExpiresAt().Format(time.RFC3339), failed)
 	return controller, nil
 }
@@ -364,7 +373,7 @@ func (d *Daemon) reconnectEngine(ctx context.Context, e *proxyEngine) (*proxy.Co
 	// The server is known: it is connected to while the pass comes.
 	defer proxy.PrewarmUpstream(e.upstream.ProxyURL, e.upstream.Server, transports, e.upstream.Timeout)()
 	passCtx, cancel := context.WithTimeout(ctx, proxy.PassRenewTimeout)
-	auth, pass, err := d.pool.WakePass(passCtx, e.upstream.Guardian)
+	auth, pass, err := d.pool.WakePassFrom(passCtx, e.upstream.Guardian, e.upstream.PassSource)
 	cancel()
 	if err != nil {
 		return nil, err
@@ -650,4 +659,15 @@ func (e *proxyEngine) resetTransport() {
 		return
 	}
 	c.ResetTransport()
+}
+
+// accountName is the account the engine's passes come from.
+func (e *proxyEngine) accountName() string {
+	if e.upstream.PassSource != nil {
+		return proxy.SharedAccountName
+	}
+	if e.upstream.Accounts != nil {
+		return e.upstream.Accounts.ActiveName()
+	}
+	return ""
 }

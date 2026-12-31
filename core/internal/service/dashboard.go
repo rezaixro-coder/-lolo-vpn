@@ -259,6 +259,11 @@ func (s *dashboardServer) handler() http.Handler {
 	mux.HandleFunc("POST /api/update/download", s.handleUpdateDownload)
 	mux.HandleFunc("POST /api/update/install", s.handleUpdateInstall)
 
+	mux.HandleFunc("GET /api/shared", s.handleShared)
+	mux.HandleFunc("POST /api/shared/mode", s.handleSharedMode)
+	mux.HandleFunc("POST /api/shared/code", s.handleSharedCode)
+	mux.HandleFunc("POST /api/shared/link", s.handleSharedLink)
+
 	mux.HandleFunc("GET /api/logs", s.handleLogs)
 	mux.HandleFunc("GET /api/connections", s.handleConnections)
 	mux.HandleFunc("DELETE /api/connections", s.handleConnectionsClear)
