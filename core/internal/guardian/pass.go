@@ -125,3 +125,29 @@ func parseJWTClaims(token string) (*ProxyPassClaims, error) {
 	}
 	return &claims, nil
 }
+
+// NewProxyPassInfo makes the pass info for raw, a pass Guardian issued that
+// reached this program another way (the LOLO VPN panel's shared account),
+// received at receivedAt, with the account's quota as usage (nil when not
+// known). Its lifetime is anchored to receivedAt as for a pass fetched here.
+func NewProxyPassInfo(raw string, usage *ProxyUsage, receivedAt time.Time) (*ProxyPassInfo, error) {
+	claims, err := parseJWTClaims(raw)
+	if err != nil {
+		return nil, &proxyPassFormatError{fmt.Errorf("parsing JWT claims: %w", err)}
+	}
+	offset, err := anchorProxyPassClaims(*claims, receivedAt)
+	if err != nil {
+		return nil, &proxyPassFormatError{err}
+	}
+	info := &ProxyPassInfo{RawToken: raw, Claims: *claims, Usage: usage, ReceivedAt: receivedAt, claimTimeOffset: offset}
+	if usage == nil {
+		info.UsageErr = fmt.Errorf("quota not reported")
+	} else if !usage.Unlimited {
+		info.QuotaMax = fmt.Sprint(usage.Limit)
+		info.QuotaLeft = fmt.Sprint(usage.Remaining)
+		if !usage.Reset.IsZero() {
+			info.QuotaReset = usage.Reset.UTC().Format(time.RFC3339)
+		}
+	}
+	return info, nil
+}

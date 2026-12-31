@@ -163,6 +163,8 @@ func renewalFailureCode(err error) string {
 		return "token_rejected"
 	case errors.Is(err, context.DeadlineExceeded):
 		return "timeout"
+	case errors.As(err, new(*PassRefusedError)):
+		return "shared_refused"
 	case errors.Is(err, guardian.ErrServer):
 		return "guardian_server_error"
 	}
@@ -180,6 +182,13 @@ func RenewalRetryDelay(err error, now time.Time) time.Duration {
 			return terminalRenewalRetryDelay
 		}
 		return min(max(noAccount.RetryAt.Sub(now)+time.Second, proxyPassRetryDelay), maxQuotaResetWait)
+	}
+	var refused *PassRefusedError
+	if errors.As(err, &refused) {
+		if refused.RetryAfter > 0 {
+			return min(max(refused.RetryAfter, proxyPassRetryDelay), terminalRenewalRetryDelay)
+		}
+		return terminalRenewalRetryDelay
 	}
 	switch {
 	case errors.Is(err, guardian.ErrQuotaExceeded):
@@ -631,6 +640,18 @@ func (c *Controller) renewLocked(ctx context.Context) error {
 func (c *Controller) acquireUsablePass(ctx context.Context) (*runtimeAuth, *guardian.ProxyPassInfo, error) {
 	ctx, closeTunnel := c.withRenewalTunnel(ctx)
 	defer closeTunnel()
+	if c.passSource != nil {
+		pass, err := c.passSource(ctx)
+		if err != nil {
+			c.setUsage(guardian.UsageFromError(err))
+			return nil, nil, err
+		}
+		c.setUsage(pass.Usage)
+		if isQuotaExhausted(pass) {
+			return nil, nil, &passQuotaError{usage: pass.Usage}
+		}
+		return nil, pass, nil
+	}
 	if c.accounts != nil {
 		auth, pass, err := c.accounts.AcquirePass(ctx, c.guardian)
 		if err != nil {
@@ -721,6 +742,12 @@ func (c *Controller) RunQuotaMonitorLoop() {
 // rotates the account; when no other account supplies a pass, the account
 // set aside goes on with its current pass.
 func (c *Controller) checkQuota() {
+	if c.passSource != nil {
+		// The shared account's quota comes from the panel with each pass
+		// and usage report; there is no OAuth token here to read it with.
+		c.trafficSinceCheck.Store(0)
+		return
+	}
 	c.renewMu.Lock()
 	defer c.renewMu.Unlock()
 

@@ -55,6 +55,10 @@ type ControllerConfig struct {
 	Sessions   int
 	StatusFile string
 	Accounts   *AccountPool // optional; multi-account mode with threshold failover
+	// PassSource, when set, gives every pass instead of Accounts and Auth:
+	// the LOLO VPN panel's shared account, whose passes the panel mints.
+	// The quota comes with each pass; no OAuth token is held here.
+	PassSource PassSource
 	// ChosenLocation is set when the user chose the location (a country,
 	// not the recommended location or the fastest one): a refusal that a
 	// new pass does not cure is then reported as LocationRefusedError.
@@ -92,6 +96,7 @@ type Controller struct {
 	sessionFactory func(token string) (proxySession, error)
 	refreshSession func() error
 	accounts       *AccountPool
+	passSource     PassSource
 	// udp holds the connections that carry UDP (udp.go), opened when a client
 	// first sends some.
 	udp udpUpstream
@@ -204,6 +209,7 @@ func NewController(cfg ControllerConfig) (*Controller, error) {
 		auth:           cfg.Auth,
 		statusFile:     cfg.StatusFile,
 		accounts:       cfg.Accounts,
+		passSource:     cfg.PassSource,
 		chosenLocation: cfg.ChosenLocation,
 		location:       cfg.Location,
 		failover:       cfg.Failover,

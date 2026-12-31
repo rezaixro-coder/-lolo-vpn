@@ -47,6 +47,8 @@ func (c *Controller) CurrentStatus(reason string) RuntimeStatus {
 	status.LastError = c.lastError
 	if c.accounts != nil {
 		status.ActiveAccount = c.accounts.ActiveName()
+	} else if c.passSource != nil {
+		status.ActiveAccount = SharedAccountName
 	}
 	if !c.nextAttemptAt.IsZero() {
 		status.NextAttemptAt = c.nextAttemptAt.Format(time.RFC3339)
