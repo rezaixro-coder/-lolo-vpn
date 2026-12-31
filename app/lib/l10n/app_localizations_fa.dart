@@ -2264,7 +2264,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get sharedDataUnlimited => 'حجم اشتراکی: فعلاً بدون محدودیت';
+  String get sharedDataUnlimited => 'حجم اشتراکی: در حال حاضر بدون محدودیت';
 
   @override
   String sharedDeviceToday(String used) {
@@ -2335,11 +2335,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get sharedNotLinked =>
-      'حساب اشتراکی LOLO هنوز آماده نیست. بعداً دوباره امتحان کنید یا حساب خودتان را اضافه کنید.';
+      'حساب اشتراکی LOLO هنوز آماده نیست. بعدا دوباره امتحان کنید یا حساب خودتان را اضافه کنید.';
 
   @override
   String get sharedRelink =>
-      'صاحب حساب اشتراکی LOLO باید دوباره وارد شود. بعداً دوباره امتحان کنید یا حساب خودتان را اضافه کنید.';
+      'صاحب حساب اشتراکی LOLO باید دوباره وارد شود. بعدا دوباره امتحان کنید یا حساب خودتان را اضافه کنید.';
 
   @override
   String get sharedCodeRequired =>
