@@ -22,6 +22,7 @@ import 'connection_mode.dart';
 import 'format.dart';
 import 'live_stats.dart';
 import 'lolo_mascot.dart';
+import 'lolo_toss.dart';
 import 'port_dialog.dart';
 import 'widgets.dart';
 
@@ -2129,11 +2130,15 @@ class _OrbWithMascot extends StatelessWidget {
         PositionedDirectional(
           end: -size * 0.3,
           bottom: 0,
-          child: LoloMascot(
-            connected: connected,
-            mood: mood,
+          // Grab him and throw him about the screen (LoloTossable).
+          child: LoloTossable(
             size: size,
-            countConnect: settings.countConnect,
+            child: LoloMascot(
+              connected: connected,
+              mood: mood,
+              size: size,
+              countConnect: settings.countConnect,
+            ),
           ),
         ),
       ],
