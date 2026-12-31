@@ -2417,4 +2417,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get sharedOther =>
       'Панель LOLO сейчас не смогла дать подключение. Скоро будет новая попытка.';
+
+  @override
+  String get sharedUnreachable =>
+      'Панель LOLO сейчас недоступна. Добавьте свой аккаунт Firefox, чтобы подключиться.';
 }

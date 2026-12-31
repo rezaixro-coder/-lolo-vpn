@@ -32,7 +32,7 @@ import (
 // programs that ship set Daemon.SharedServer to it; network.shared_panel
 // in config.json replaces it. A Daemon without one (tests, other builds)
 // has no shared account.
-const DefaultSharedServer = "https://lolo-vpn-panel.rpalang268.workers.dev"
+const DefaultSharedServer = "https://lolo-vpn-panel.rexalolo44.workers.dev"
 
 // The shared account's modes (shared.json): auto uses it while this device
 // has no account of its own, shared always, own never.
@@ -51,7 +51,32 @@ const (
 	sharedTimeout      = 20 * time.Second
 	// sharedMaxReport is the most one report carries (the panel's cap).
 	sharedMaxReport = 5 << 30
+	// While auto mode falls back to this device's own sign-in, the panel
+	// is asked again this often whether the shared account works now:
+	// sooner when it could not be reached, later when it has no linked
+	// account (its owner links one once).
+	sharedProbeUnreachable = 2 * time.Minute
+	sharedProbeNotLinked   = 10 * time.Minute
 )
+
+// SharedFallbackUnreachable is the fallback reason when the panel could
+// not be reached and has never given this device a pass.
+const SharedFallbackUnreachable = "unreachable"
+
+// sharedFallbackReasons are the panel's refusals that make auto mode fall
+// back to this device's own Firefox Account sign-in: the shared account
+// does not work for anyone until its owner links (again).
+var sharedFallbackReasons = map[string]bool{
+	"not_linked":      true,
+	"relink_required": true,
+}
+
+// sharedUnreachableError is a pass request that got no answer from the
+// panel (no connection, a timeout, or a page that is not the panel's).
+type sharedUnreachableError struct{ err error }
+
+func (e *sharedUnreachableError) Error() string { return e.err.Error() }
+func (e *sharedUnreachableError) Unwrap() error { return e.err }
 
 // SharedQuota is the shared account's monthly data as the panel last read
 // it; times are Unix milliseconds.
@@ -120,6 +145,11 @@ type sharedKeeper struct {
 
 	mu    sync.Mutex
 	state sharedState
+	// unreachable is set when a pass request got no answer and the panel
+	// never gave this device a pass; probed is when the panel was last
+	// asked whether the shared account works (both in memory only).
+	unreachable bool
+	probed      time.Time
 }
 
 func newSharedKeeper(dir string) *sharedKeeper {
@@ -215,6 +245,107 @@ func (k *sharedKeeper) noteAnswer(a SharedAnswer) {
 
 func normalizeSharedCode(code string) string {
 	return strings.ToUpper(strings.TrimSpace(code))
+}
+
+// fallback is why the shared account does not work now ("not_linked",
+// "relink_required", or SharedFallbackUnreachable), empty when it may.
+func (k *sharedKeeper) fallback() string {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return k.fallbackLocked()
+}
+
+func (k *sharedKeeper) fallbackLocked() string {
+	if l := k.state.Last; l != nil && !l.OK && sharedFallbackReasons[l.Reason] {
+		return l.Reason
+	}
+	if k.unreachable {
+		return SharedFallbackUnreachable
+	}
+	return ""
+}
+
+// noteUnreachable records a pass request without an answer; it counts
+// only while the panel has never given this device a pass, so a device
+// that used the shared account keeps retrying it.
+func (k *sharedKeeper) noteUnreachable() bool {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if l := k.state.Last; l != nil && l.OK {
+		return false
+	}
+	k.unreachable = true
+	k.probed = time.Now()
+	return true
+}
+
+// probeDue reports whether the panel should be asked again whether the
+// shared account works.
+func (k *sharedKeeper) probeDue(now time.Time) bool {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	every := sharedProbeNotLinked
+	switch k.fallbackLocked() {
+	case "":
+		return false
+	case SharedFallbackUnreachable:
+		every = sharedProbeUnreachable
+	}
+	return now.Sub(k.probed) >= every
+}
+
+// probe asks the panel's /api/client/info whether an account is linked
+// (it registers no device) and keeps the answer: linked clears the
+// fallback, not linked keeps it, no answer leaves it as it was.
+func (k *sharedKeeper) probe(ctx context.Context, server string) error {
+	k.mu.Lock()
+	k.probed = time.Now()
+	k.mu.Unlock()
+	if server == "" {
+		return errors.New("no LOLO VPN panel is set")
+	}
+	ctx, cancel := context.WithTimeout(ctx, sharedTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(server, "/")+"/api/client/info", nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", "LOLO-VPN/"+version.Current)
+	resp, err := sharedRoundTrip(k, req)
+	if err != nil {
+		return fmt.Errorf("the LOLO VPN panel could not be reached: %w", err)
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	if err != nil {
+		return err
+	}
+	var info struct {
+		OK     bool         `json:"ok"`
+		Mode   string       `json:"mode"`
+		Linked *bool        `json:"linked"`
+		Quota  *SharedQuota `json:"quota"`
+	}
+	if err := json.Unmarshal(raw, &info); err != nil || !info.OK || info.Linked == nil {
+		return fmt.Errorf("the LOLO VPN panel answered HTTP %d without its info", resp.StatusCode)
+	}
+	a := SharedAnswer{OK: *info.Linked, PanelMode: info.Mode, Linked: info.Linked, Quota: info.Quota, At: time.Now()}
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.unreachable = false
+	if !*info.Linked {
+		a.Reason = "not_linked"
+		if l := k.state.Last; l != nil && sharedFallbackReasons[l.Reason] {
+			a.Reason, a.Message = l.Reason, l.Message
+		}
+	} else if l := k.state.Last; l != nil && l.OK {
+		// A pass answer says more (this device's use); keep it.
+		return nil
+	}
+	k.state.Last = &a
+	k.saveLocked()
+	return nil
 }
 
 // sharedAnswerBody is the panel's answer with the pass.
@@ -358,8 +489,13 @@ func (a SharedAnswer) refusal() error {
 func (k *sharedKeeper) pass(ctx context.Context, server string) (*guardian.ProxyPassInfo, error) {
 	out, status, err := k.post(ctx, server, "/api/client/pass", k.clientBody(nil))
 	if err != nil {
-		return nil, err
+		// No answer of the panel's own (post errs only without a reason).
+		return nil, &sharedUnreachableError{err: err}
 	}
+	k.mu.Lock()
+	k.unreachable = false
+	k.probed = time.Now() // the answer says as much as a probe
+	k.mu.Unlock()
 	k.noteAnswer(out.SharedAnswer)
 	if !out.OK {
 		if out.Reason == "" {
@@ -452,9 +588,17 @@ func (d *Daemon) sharedActive() bool {
 	case SharedModeShared:
 		return true
 	case SharedModeAuto:
-		return d.mgr.Len() == 0
+		return d.mgr.Len() == 0 && k.fallback() == ""
 	}
 	return false
+}
+
+// sharedFallsBack reports whether a failing shared account sends this
+// device to its own Firefox Account sign-in: auto mode with no account of
+// its own. Mode shared shows the panel's words instead.
+func (d *Daemon) sharedFallsBack() bool {
+	k := d.shared()
+	return k != nil && k.snapshot().Mode == SharedModeAuto && d.mgr.Len() == 0
 }
 
 // sharedPassSource is the engine's pass source in shared mode, nil else.
@@ -474,7 +618,17 @@ func (d *Daemon) sharedPass(ctx context.Context) (*guardian.ProxyPassInfo, error
 	}
 	pass, err := k.pass(ctx, d.sharedServer())
 	var refused *proxy.PassRefusedError
+	var unreachable *sharedUnreachableError
 	switch {
+	case errors.As(err, &refused) && sharedFallbackReasons[refused.Reason] && d.sharedFallsBack():
+		// Nobody can use the shared account yet: the app asks for this
+		// device's own sign-in, as before there was one.
+		logx.Info("shared account: the panel has no linked account; falling back to this device's own sign-in reason=%s", refused.Reason)
+		d.clearSharedFailure()
+		d.RequestRestart()
+	case errors.As(err, &unreachable) && d.sharedFallsBack() && k.noteUnreachable():
+		logx.Warn("shared account: the panel could not be reached; falling back to this device's own sign-in err=%s", logx.Err(err))
+		d.RequestRestart()
 	case errors.As(err, &refused) && sharedStops(refused.Reason):
 		go d.sharedStop(refused.Reason, refused.Message)
 	case errors.Is(err, guardian.ErrQuotaExceeded):
@@ -543,7 +697,27 @@ func (d *Daemon) runSharedUsage() {
 			return
 		case <-ticker.C:
 			d.reportSharedUsage(context.Background())
+			d.probeSharedFallback(context.Background(), false)
 		}
+	}
+}
+
+// probeSharedFallback asks the panel again, when due (or now), whether
+// the shared account works while auto mode falls back to this device's
+// own sign-in, and goes back to the shared account once it does.
+func (d *Daemon) probeSharedFallback(ctx context.Context, now bool) {
+	k := d.shared()
+	if k == nil || !d.sharedFallsBack() || k.fallback() == "" || (!now && !k.probeDue(time.Now())) {
+		return
+	}
+	if err := k.probe(ctx, d.sharedServer()); err != nil {
+		logx.Debug("shared account: asking the panel again failed err=%s", logx.Err(err))
+		return
+	}
+	if k.fallback() == "" && d.sharedActive() {
+		logx.Info("shared account: the panel has a linked account again; using the shared account")
+		d.clearSharedFailure()
+		d.RequestRestart()
 	}
 }
 
@@ -585,6 +759,10 @@ type SharedView struct {
 	Stopped     bool          `json:"stopped,omitempty"`
 	StopReason  string        `json:"stop_reason,omitempty"`
 	StopMessage string        `json:"stop_message,omitempty"`
+	// Fallback is set while auto mode uses this device's own sign-in
+	// because the shared account does not work: "not_linked",
+	// "relink_required", or "unreachable".
+	Fallback string `json:"fallback,omitempty"`
 }
 
 func maskCode(code string) string {
@@ -609,6 +787,9 @@ func (d *Daemon) SharedStatus() SharedView {
 	view.Last = s.Last
 	if s.Last != nil && !s.Last.OK && sharedStops(s.Last.Reason) {
 		view.Stopped, view.StopReason, view.StopMessage = true, s.Last.Reason, s.Last.Message
+	}
+	if s.Mode == SharedModeAuto && view.OwnAccounts == 0 {
+		view.Fallback = k.fallback()
 	}
 	return view
 }
@@ -638,6 +819,8 @@ func (s *dashboardServer) handleSharedMode(w http.ResponseWriter, r *http.Reques
 	}
 	logx.Info("shared account: mode=%s", in.Mode)
 	s.d.clearSharedFailure()
+	// Choosing a mode asks the panel again whether it works now.
+	s.d.probeSharedFallback(r.Context(), true)
 	if s.d.sharedActive() != before {
 		s.d.RequestRestart()
 	}

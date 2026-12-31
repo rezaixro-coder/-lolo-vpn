@@ -682,5 +682,6 @@
   "sharedQuota": "A LOLO közös fiókja elhasználta a havi adatot.",
   "sharedRateLimited": "A LOLO panel foglalt. Hamarosan újrapróbálja.",
   "sharedPanelFull": "A LOLO panel nem fogad több eszközt.",
-  "sharedOther": "A LOLO panel most nem tudott kapcsolatot adni. Hamarosan újrapróbálja."
+  "sharedOther": "A LOLO panel most nem tudott kapcsolatot adni. Hamarosan újrapróbálja.",
+  "sharedUnreachable": "A LOLO panel most nem érhető el. A csatlakozáshoz add hozzá a saját Firefox-fiókodat."
 }

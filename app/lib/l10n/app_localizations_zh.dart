@@ -2294,6 +2294,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sharedOther => 'LOLO 面板暂时无法提供连接，稍后将自动重试。';
+
+  @override
+  String get sharedUnreachable => '暂时无法连接 LOLO 面板。请添加你自己的 Firefox 账户来连接。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4587,4 +4590,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sharedOther => 'LOLO 面板暫時無法提供連線，稍後將自動重試。';
+
+  @override
+  String get sharedUnreachable => '暫時無法連線到 LOLO 面板。請新增你自己的 Firefox 帳戶來連線。';
 }

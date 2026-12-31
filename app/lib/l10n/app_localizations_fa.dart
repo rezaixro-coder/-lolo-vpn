@@ -2385,4 +2385,8 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get sharedOther =>
       'پنل LOLO الان نتوانست اتصال بدهد. به‌زودی دوباره امتحان می‌شود.';
+
+  @override
+  String get sharedUnreachable =>
+      'الان به پنل LOLO دسترسی نیست. برای اتصال، حساب Firefox خودتان را اضافه کنید.';
 }

@@ -2402,4 +2402,8 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get sharedOther =>
       'Bảng điều khiển LOLO hiện không thể cấp kết nối. Sẽ sớm thử lại.';
+
+  @override
+  String get sharedUnreachable =>
+      'Hiện không kết nối được tới bảng điều khiển LOLO. Hãy thêm tài khoản Firefox của bạn để kết nối.';
 }

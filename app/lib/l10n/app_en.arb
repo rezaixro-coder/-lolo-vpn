@@ -1346,5 +1346,6 @@
   "sharedQuota": "LOLO's shared account has used this month's data.",
   "sharedRateLimited": "LOLO's panel is busy. Trying again shortly.",
   "sharedPanelFull": "LOLO's panel takes no more devices.",
-  "sharedOther": "LOLO's panel couldn't give a connection right now. Trying again shortly."
+  "sharedOther": "LOLO's panel couldn't give a connection right now. Trying again shortly.",
+  "sharedUnreachable": "LOLO's panel can't be reached right now. Add your own Firefox Account to connect."
 }

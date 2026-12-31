@@ -781,6 +781,7 @@ class SharedInfo {
       stopped = _bool(j['stopped']),
       stopReason = _str(j['stop_reason']),
       stopMessage = _str(j['stop_message']),
+      fallback = _str(j['fallback']),
       last = switch (_mapOrNull(j['last'])) {
         final m? => SharedAnswer.fromJson(m),
         null => null,
@@ -804,6 +805,12 @@ class SharedInfo {
   final bool stopped;
   final String stopReason;
   final String stopMessage;
+
+  /// Why automatic mode uses this device's own sign-in now: the panel has
+  /// no linked account (`not_linked`, `relink_required`) or could not be
+  /// reached (`unreachable`); empty when it does not. The home page then
+  /// asks for a Firefox Account as before there was a shared account.
+  final String fallback;
   final SharedAnswer? last;
 
   /// The panel asks for an access code.

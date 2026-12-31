@@ -4217,6 +4217,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'LOLO\'s panel couldn\'t give a connection right now. Trying again shortly.'**
   String get sharedOther;
+
+  /// No description provided for @sharedUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'LOLO\'s panel can\'t be reached right now. Add your own Firefox Account to connect.'**
+  String get sharedUnreachable;
 }
 
 class _AppLocalizationsDelegate

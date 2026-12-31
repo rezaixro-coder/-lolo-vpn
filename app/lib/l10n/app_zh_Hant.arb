@@ -682,5 +682,6 @@
   "sharedQuota": "LOLO 共用帳號本月流量已用完。",
   "sharedRateLimited": "LOLO 面板忙碌中，稍後將自動重試。",
   "sharedPanelFull": "LOLO 面板不再接受更多裝置。",
-  "sharedOther": "LOLO 面板暫時無法提供連線，稍後將自動重試。"
+  "sharedOther": "LOLO 面板暫時無法提供連線，稍後將自動重試。",
+  "sharedUnreachable": "暫時無法連線到 LOLO 面板。請新增你自己的 Firefox 帳戶來連線。"
 }

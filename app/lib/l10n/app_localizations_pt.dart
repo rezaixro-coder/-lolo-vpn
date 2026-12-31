@@ -2418,4 +2418,8 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sharedOther =>
       'O painel da LOLO não conseguiu dar uma ligação agora. Vai tentar de novo em breve.';
+
+  @override
+  String get sharedUnreachable =>
+      'Não é possível chegar ao painel da LOLO agora. Adicione a sua própria conta Firefox para ligar.';
 }

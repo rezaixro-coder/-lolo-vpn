@@ -2394,4 +2394,8 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get sharedOther =>
       'LOLO প্যানেল এখন সংযোগ দিতে পারেনি। শীঘ্রই আবার চেষ্টা করা হবে।';
+
+  @override
+  String get sharedUnreachable =>
+      'এখন LOLO প্যানেলে পৌঁছানো যাচ্ছে না। সংযোগ করতে নিজের Firefox অ্যাকাউন্ট যোগ করুন।';
 }

@@ -682,5 +682,6 @@
   "sharedQuota": "A conta partilhada da LOLO usou os dados deste mês.",
   "sharedRateLimited": "O painel da LOLO está ocupado. Vai tentar de novo em breve.",
   "sharedPanelFull": "O painel da LOLO não aceita mais dispositivos.",
-  "sharedOther": "O painel da LOLO não conseguiu dar uma ligação agora. Vai tentar de novo em breve."
+  "sharedOther": "O painel da LOLO não conseguiu dar uma ligação agora. Vai tentar de novo em breve.",
+  "sharedUnreachable": "Não é possível chegar ao painel da LOLO agora. Adicione a sua própria conta Firefox para ligar."
 }

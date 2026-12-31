@@ -682,5 +682,6 @@
   "sharedQuota": "Akun bersama LOLO sudah memakai data bulan ini.",
   "sharedRateLimited": "Panel LOLO sedang sibuk. Akan dicoba lagi sebentar lagi.",
   "sharedPanelFull": "Panel LOLO tidak menerima perangkat lagi.",
-  "sharedOther": "Panel LOLO tidak bisa memberi koneksi sekarang. Akan dicoba lagi sebentar lagi."
+  "sharedOther": "Panel LOLO tidak bisa memberi koneksi sekarang. Akan dicoba lagi sebentar lagi.",
+  "sharedUnreachable": "Panel LOLO tidak bisa dijangkau sekarang. Tambahkan akun Firefox Anda sendiri untuk terhubung."
 }

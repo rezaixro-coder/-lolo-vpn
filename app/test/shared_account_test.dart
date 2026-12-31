@@ -20,6 +20,7 @@ const _reasons = [
   'quota',
   'rate_limited',
   'panel_full',
+  'unreachable',
 ];
 
 void main() {
@@ -71,6 +72,34 @@ void main() {
       0,
     );
     expect(CoreStatus.fromJson({}).shared, isNull);
+  });
+
+  test('a panel without a linked account falls back to the sign-in', () {
+    for (final reason in ['not_linked', 'relink_required', 'unreachable']) {
+      final status = CoreStatus.fromJson({
+        'accounts': {'total': 0},
+        'state': {'phase': 'waiting', 'code': 'no_accounts'},
+        'shared': {
+          'available': true,
+          'mode': 'auto',
+          'active': false,
+          'own_accounts': 0,
+          'fallback': reason,
+        },
+      });
+      expect(status.shared!.fallback, reason);
+      // No account to connect with: the power button opens the sign-in
+      // and the home page asks for an account, as before the panel.
+      expect(status.totalAccounts, 0, reason: reason);
+      final l = lookupAppLocalizations(const Locale('en'));
+      expect(sharedReasonText(l, reason), isNot(l.sharedOther));
+    }
+    expect(
+      CoreStatus.fromJson({
+        'shared': {'available': true, 'active': true},
+      }).shared!.fallback,
+      isEmpty,
+    );
   });
 
   test('every refusal of the panel has its words in every language', () {

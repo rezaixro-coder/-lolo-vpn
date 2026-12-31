@@ -2400,4 +2400,8 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get sharedOther =>
       'LOLO paneli şu an bağlantı veremedi. Kısa süre içinde yeniden denenecek.';
+
+  @override
+  String get sharedUnreachable =>
+      'LOLO paneline şu an ulaşılamıyor. Bağlanmak için kendi Firefox hesabınızı ekleyin.';
 }

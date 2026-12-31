@@ -2398,4 +2398,8 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sharedOther =>
       'Panel LOLO tidak bisa memberi koneksi sekarang. Akan dicoba lagi sebentar lagi.';
+
+  @override
+  String get sharedUnreachable =>
+      'Panel LOLO tidak bisa dijangkau sekarang. Tambahkan akun Firefox Anda sendiri untuk terhubung.';
 }

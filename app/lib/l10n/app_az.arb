@@ -682,5 +682,6 @@
   "sharedQuota": "LOLO-nun ortaq hesabı bu ayın trafikini istifadə edib.",
   "sharedRateLimited": "LOLO paneli məşğuldur. Tezliklə yenidən cəhd ediləcək.",
   "sharedPanelFull": "LOLO paneli daha çox cihaz qəbul etmir.",
-  "sharedOther": "LOLO paneli indi bağlantı verə bilmədi. Tezliklə yenidən cəhd ediləcək."
+  "sharedOther": "LOLO paneli indi bağlantı verə bilmədi. Tezliklə yenidən cəhd ediləcək.",
+  "sharedUnreachable": "LOLO panelinə indi qoşulmaq mümkün deyil. Qoşulmaq üçün öz Firefox hesabınızı əlavə edin."
 }

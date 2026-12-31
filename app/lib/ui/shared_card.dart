@@ -24,6 +24,7 @@ String sharedReasonText(AppLocalizations l, String reason) => switch (reason) {
   'quota' => l.sharedQuota,
   'rate_limited' => l.sharedRateLimited,
   'panel_full' => l.sharedPanelFull,
+  'unreachable' => l.sharedUnreachable,
   'unauthorized' => l.sharedWrongPassword,
   _ => l.sharedOther,
 };
@@ -179,6 +180,27 @@ class _SharedCardState extends State<SharedCard> {
                     shared.stopped
                         ? sharedReasonText(l, shared.stopReason)
                         : l.sharedActive,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          // Automatic fell back to this device's own sign-in: say why, so
+          // the sign-in below is the way on rather than a dead end.
+          if (!shared.active && shared.fallback.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    sharedReasonText(l, shared.fallback),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),

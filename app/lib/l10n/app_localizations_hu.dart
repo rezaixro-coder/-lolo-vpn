@@ -2417,4 +2417,8 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get sharedOther =>
       'A LOLO panel most nem tudott kapcsolatot adni. Hamarosan újrapróbálja.';
+
+  @override
+  String get sharedUnreachable =>
+      'A LOLO panel most nem érhető el. A csatlakozáshoz add hozzá a saját Firefox-fiókodat.';
 }

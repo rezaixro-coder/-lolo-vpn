@@ -2404,4 +2404,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sharedOther =>
       'تعذّر على لوحة LOLO توفير اتصال الآن. ستتم المحاولة مجددًا قريبًا.';
+
+  @override
+  String get sharedUnreachable =>
+      'لا يمكن الوصول إلى لوحة LOLO الآن. أضف حساب Firefox الخاص بك للاتصال.';
 }

@@ -28,6 +28,10 @@ type fakePanel struct {
 	usage   []map[string]any
 	links   []map[string]any
 	checked []map[string]any
+	// unlinked makes /api/client/info answer linked false; infos counts
+	// its requests.
+	unlinked bool
+	infos    int
 }
 
 func testPassToken() string {
@@ -52,6 +56,9 @@ func newFakePanel(t *testing.T) *fakePanel {
 		switch r.URL.Path {
 		case "/api/client/pass":
 			status, out = p.answer(body)
+		case "/api/client/info":
+			p.infos++
+			status, out = 200, map[string]any{"ok": true, "service": "lolo-vpn-panel", "mode": "open", "linked": !p.unlinked, "quota": nil}
 		case "/api/client/usage":
 			p.usage = append(p.usage, body)
 			status, out = 200, map[string]any{"ok": true, "mode": "open", "device": map[string]any{"day_bytes": body["bytes"]}}
@@ -192,6 +199,9 @@ func TestSharedRefusalsStopOrRetry(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.reason, func(t *testing.T) {
 			d, p := newSharedTestDaemon(t)
+			// Mode shared: the panel's words, never a fallback (auto
+			// mode's fallback is TestSharedFallsBack...).
+			_ = d.shared().setMode(SharedModeShared)
 			p.answer = func(map[string]any) (int, map[string]any) {
 				status := 200
 				if tc.reason == "rate_limited" {
@@ -334,5 +344,169 @@ func TestSharedEngineStartsWithoutAccounts(t *testing.T) {
 	_ = d.shared().setMode(SharedModeOwn)
 	if _, err := d.startEngine(); !errors.Is(err, errNoAccounts) {
 		t.Fatalf("own mode without accounts: %v", err)
+	}
+}
+
+func (p *fakePanel) infoCount() int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.infos
+}
+
+func notLinkedAnswer(map[string]any) (int, map[string]any) {
+	return 200, map[string]any{"ok": false, "reason": "not_linked", "message": "The panel owner has not linked a Firefox Account yet", "mode": "open", "quota": nil}
+}
+
+// A fresh install in auto mode whose panel has no linked account goes to
+// the normal Firefox Account sign-in (no accounts: the app's sign-in), not
+// a dead end, and back to the shared account once the owner links.
+func TestSharedFallsBackWhenNotLinked(t *testing.T) {
+	d, p := newSharedTestDaemon(t)
+	p.answer = notLinkedAnswer
+	p.mu.Lock()
+	p.unlinked = true
+	p.mu.Unlock()
+	d.mu.Lock()
+	d.off = false
+	d.mu.Unlock()
+	if !d.sharedActive() {
+		t.Fatal("a fresh install must try the shared account first")
+	}
+	_, err := d.sharedPass(context.Background())
+	var refused *proxy.PassRefusedError
+	if !errors.As(err, &refused) || refused.Reason != "not_linked" {
+		t.Fatalf("expected the not_linked refusal, got %v", err)
+	}
+	time.Sleep(50 * time.Millisecond)
+	d.mu.Lock()
+	off, failure := d.off, d.connectFailure
+	d.mu.Unlock()
+	if off || failure != "" {
+		t.Fatalf("not_linked must not stop the proxy in auto mode: off=%t failure=%q", off, failure)
+	}
+	if d.sharedActive() {
+		t.Fatal("auto mode must fall back while the panel has no linked account")
+	}
+	if v := d.SharedStatus(); v.Fallback != "not_linked" || v.Active {
+		t.Fatalf("status must say it fell back: %+v", v)
+	}
+	if _, err := d.startEngine(); !errors.Is(err, errNoAccounts) {
+		t.Fatalf("expected the no-accounts state (the app's sign-in), got %v", err)
+	}
+	// Kept across restarts.
+	if again := newSharedKeeper(d.paths.Dir); again.fallback() != "not_linked" {
+		t.Fatalf("fallback not kept: %q", again.fallback())
+	}
+	// Not asked again before it is due; still unlinked keeps it.
+	d.probeSharedFallback(context.Background(), false)
+	if p.infoCount() != 0 {
+		t.Fatalf("asked the panel again too soon: %d", p.infoCount())
+	}
+	d.probeSharedFallback(context.Background(), true)
+	if p.infoCount() != 1 || d.sharedActive() || d.SharedStatus().Fallback != "not_linked" {
+		t.Fatalf("an unlinked panel must keep the fallback: infos=%d %+v", p.infoCount(), d.SharedStatus())
+	}
+	// The owner links: due again, the shared account comes back.
+	d.shared().mu.Lock()
+	d.shared().probed = time.Now().Add(-sharedProbeNotLinked - time.Second)
+	d.shared().mu.Unlock()
+	p.mu.Lock()
+	p.unlinked = false
+	p.mu.Unlock()
+	d.probeSharedFallback(context.Background(), false)
+	if !d.sharedActive() || d.SharedStatus().Fallback != "" {
+		t.Fatalf("expected the shared account back once linked: %+v", d.SharedStatus())
+	}
+	engine, err := d.startEngine()
+	if err != nil {
+		t.Fatalf("the shared account must start the engine again: %v", err)
+	}
+	engine.stop()
+}
+
+// A panel that cannot be reached (blocked, offline) on a fresh install
+// also falls back to the sign-in, and is asked again sooner.
+func TestSharedFallsBackWhenUnreachable(t *testing.T) {
+	d, p := newSharedTestDaemon(t)
+	dead := httptest.NewServer(http.NotFoundHandler())
+	deadURL := dead.URL
+	dead.Close()
+	d.SharedServer = deadURL
+	d.mu.Lock()
+	d.off = false
+	d.mu.Unlock()
+	_, err := d.sharedPass(context.Background())
+	var unreachable *sharedUnreachableError
+	if !errors.As(err, &unreachable) {
+		t.Fatalf("expected an unreachable panel, got %v", err)
+	}
+	if d.sharedActive() || d.SharedStatus().Fallback != SharedFallbackUnreachable {
+		t.Fatalf("expected the unreachable fallback: %+v", d.SharedStatus())
+	}
+	if _, err := d.startEngine(); !errors.Is(err, errNoAccounts) {
+		t.Fatalf("expected the no-accounts state, got %v", err)
+	}
+	k := d.shared()
+	if k.probeDue(time.Now()) || !k.probeDue(time.Now().Add(sharedProbeUnreachable+time.Second)) {
+		t.Fatal("an unreachable panel is asked again after sharedProbeUnreachable")
+	}
+	// A failed probe keeps the fallback.
+	d.probeSharedFallback(context.Background(), true)
+	if d.sharedActive() {
+		t.Fatal("still unreachable, still the fallback")
+	}
+	// Reachable and linked: back to the shared account.
+	d.SharedServer = p.server.URL
+	d.probeSharedFallback(context.Background(), true)
+	if !d.sharedActive() || d.SharedStatus().Fallback != "" {
+		t.Fatalf("expected the shared account back: %+v", d.SharedStatus())
+	}
+}
+
+// A device the shared account has served keeps retrying it when the panel
+// cannot be reached for a while, rather than dropping to the sign-in.
+func TestSharedUnreachableAfterPassKeepsShared(t *testing.T) {
+	d, _ := newSharedTestDaemon(t)
+	if _, err := d.sharedPass(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	dead := httptest.NewServer(http.NotFoundHandler())
+	d.SharedServer = dead.URL
+	dead.Close()
+	if _, err := d.sharedPass(context.Background()); err == nil {
+		t.Fatal("expected an error")
+	}
+	if !d.sharedActive() || d.SharedStatus().Fallback != "" {
+		t.Fatalf("a device the panel served must keep the shared account: %+v", d.SharedStatus())
+	}
+}
+
+// Own accounts and mode own or shared never show a fallback; choosing a
+// mode asks the panel again.
+func TestSharedFallbackOnlyInAutoWithoutAccounts(t *testing.T) {
+	d, p := newSharedTestDaemon(t)
+	p.answer = notLinkedAnswer
+	p.mu.Lock()
+	p.unlinked = true
+	p.mu.Unlock()
+	_, _ = d.sharedPass(context.Background())
+	if d.SharedStatus().Fallback != "not_linked" {
+		t.Fatal("expected the fallback")
+	}
+	c := newDashboardClient(t, d)
+	p.mu.Lock()
+	p.unlinked = false
+	p.mu.Unlock()
+	if rec := c.do(http.MethodPost, "/api/shared/mode", map[string]string{"mode": "auto"}); rec.Code != http.StatusOK {
+		t.Fatalf("mode failed %d %s", rec.Code, rec.Body)
+	}
+	if p.infoCount() == 0 || !d.sharedActive() {
+		t.Fatalf("choosing a mode must ask the panel again: infos=%d %+v", p.infoCount(), d.SharedStatus())
+	}
+	p.answer = notLinkedAnswer
+	_, _ = d.sharedPass(context.Background())
+	addTestAccount(t, d, "own")
+	if v := d.SharedStatus(); v.Fallback != "" {
+		t.Fatalf("an own account needs no fallback: %+v", v)
 	}
 }
